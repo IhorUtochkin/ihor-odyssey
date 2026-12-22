@@ -111,7 +111,7 @@ const connect = [
       <rect x="74" y="36.5" width="7.5" height="5.5" rx=".8" fill="#11151e" stroke="#c9cdd2" stroke-width=".4"/>
       <circle cx="77.8" cy="39.2" r="1.5" fill="#2a3b52"/><circle cx="77.3" cy="38.7" r=".5" fill="#cfe6ff" opacity=".8"/>
       <rect x="88" y="37" width="10" height="2.2" rx=".6" fill="#e2793a"/>
-      <circle class="sat__led sat__led--g" cx="95" cy="42" r="1.1" fill="#7bd88f"/>
+      <circle cx="95" cy="42" r="2.6" fill="#7bd88f" opacity=".22" class="sat__led sat__led--g"/><circle class="sat__led sat__led--g" cx="95" cy="42" r="1.1" fill="#7bd88f"/>
       <path d="M71.4 63.5 H100.6" stroke="#ffd9a8" stroke-width=".8" opacity=".6"/>
       <path d="M71.5 64 h4 l1 3 h-6 z M96.5 64 h4 l1 3 h-6 z" fill="#3a2a1b"/>
       <!-- star tracker and whip antenna -->
@@ -129,7 +129,7 @@ const connect = [
         <path d="M-1.5 -8.1 h3 l-.6 2.5 h-1.8 z" fill="#3a2a1b"/>
         <path d="M-11 1.2 A12 5 0 0 0 11 1.5" fill="none" stroke="#ffd9a8" stroke-width=".7" opacity=".6"/>
       </g>
-      <circle class="sat__led" cx="105" cy="52" r="1.6" fill="#e2793a"/>
+      <circle cx="105" cy="52" r="3.4" fill="#e2793a" opacity=".22" class="sat__led"/><circle class="sat__led" cx="105" cy="52" r="1.6" fill="#e2793a"/>
     </svg></div></div>
     <p class="horizon__note"><span data-decode>The observable universe is 93 billion light-years across.</span><span data-decode>This page was the short version.</span></p>
     <svg class="horizon__planet" data-fplanet viewBox="0 0 1600 420" preserveAspectRatio="none">
@@ -212,7 +212,7 @@ const connect = [
   .sat__body { animation: satwobble 9s ease-in-out infinite; filter: drop-shadow(0 0 8px rgba(255, 214, 160, 0.25)); }
   .sat svg { display: block; width: 100%; }
   @keyframes satwobble { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(-2deg) translateY(-3px); } }
-  .sat__led { animation: caret 1.4s steps(1) infinite; filter: drop-shadow(0 0 2px currentColor); }
+  .sat__led { animation: caret 1.4s steps(1) infinite; }
   .sat__led--g { animation-duration: 2.6s; animation-delay: -0.7s; }
   /* light slides slowly across the solar cells */
   .sat__sheen { transform-box: fill-box; animation: satsheen 7s ease-in-out infinite; }

@@ -89,12 +89,21 @@ const C = 2 * Math.PI * 42;
           <p class="cell__k">{telemetry.degree.label}</p>
           <div class="gauge">
             <svg viewBox="0 0 100 100" aria-hidden="true">
+              <defs>
+                <!-- glow made inside the SVG: a CSS filter on an SVG part shows as a box in some browsers -->
+                <filter id="glowArc" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+                  <feGaussianBlur in="SourceGraphic" stdDeviation="4.2" result="wide" />
+                  <feGaussianBlur in="SourceGraphic" stdDeviation="1.1" result="near" />
+                  <feColorMatrix in="near" type="matrix" values="1 0 0 0 0.35  0 1 0 0 0.45  0 0 1 0 0.45  0 0 0 1 0" result="hot" />
+                  <feMerge><feMergeNode in="wide" /><feMergeNode in="wide" /><feMergeNode in="hot" /><feMergeNode in="SourceGraphic" /></feMerge>
+                </filter>
+              </defs>
               <circle cx="50" cy="50" r="42" class="gauge__track" />
               {Array.from({ length: 40 }, (_, i) => {
                 const a = (i / 40) * Math.PI * 2 - Math.PI / 2;
                 return <line x1={50 + Math.cos(a) * 47} y1={50 + Math.sin(a) * 47} x2={50 + Math.cos(a) * 49.5} y2={50 + Math.sin(a) * 49.5} class="gauge__tick" />;
               })}
-              <circle cx="50" cy="50" r="42" class="gauge__arc" data-gauge={pct} style={`stroke-dasharray:${C};stroke-dashoffset:${C * (1 - pct / 100)}`} />
+              <circle cx="50" cy="50" r="42" class="gauge__arc" filter="url(#glowArc)" data-gauge={pct} style={`stroke-dasharray:${C};stroke-dashoffset:${C * (1 - pct / 100)}`} />
             </svg>
             <p class="gauge__v"><span data-gauge-num>{pct}</span><small>%</small></p>
           </div>
@@ -105,8 +114,16 @@ const C = 2 * Math.PI * 42;
           <p class="cell__k">{telemetry.crew.label}</p>
           <p class="cell__v">{telemetry.crew.value}</p>
           <svg class="formation" viewBox="0 0 120 50" aria-hidden="true">
+            <defs>
+              <filter id="glowLead" x="-300%" y="-300%" width="700%" height="700%" color-interpolation-filters="sRGB">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="wide" />
+                <feGaussianBlur in="SourceGraphic" stdDeviation="1.2" result="near" />
+                <feColorMatrix in="near" type="matrix" values="1 0 0 0 0.35  0 1 0 0 0.45  0 0 1 0 0.45  0 0 0 1 0" result="hot" />
+                <feMerge><feMergeNode in="wide" /><feMergeNode in="wide" /><feMergeNode in="hot" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
             <path d="M60 10 L30 30 M60 10 L90 30 M30 30 L60 42 M90 30 L60 42" />
-            <circle cx="60" cy="10" r="5" class="lead" /><circle cx="30" cy="30" r="4" /><circle cx="90" cy="30" r="4" /><circle cx="60" cy="42" r="4" />
+            <circle cx="60" cy="10" r="5" class="lead" filter="url(#glowLead)" /><circle cx="30" cy="30" r="4" /><circle cx="90" cy="30" r="4" /><circle cx="60" cy="42" r="4" />
           </svg>
           <p class="cell__n">{telemetry.crew.note}</p>
         </div>
@@ -204,13 +221,13 @@ const C = 2 * Math.PI * 42;
   .gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); }
   .gauge__track { fill: none; stroke: var(--line-strong); stroke-width: 4; }
   .gauge__tick { stroke: var(--faint); stroke-width: 0.8; }
-  .gauge__arc { fill: none; stroke: var(--spice); stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 2px rgba(255, 220, 180, 1)) drop-shadow(0 0 10px rgba(226, 121, 58, 0.9)); }
+  .gauge__arc { fill: none; stroke: var(--spice); stroke-width: 4; stroke-linecap: round; }
   .gauge__v { position: absolute; inset: 0; display: grid; place-content: center; grid-auto-flow: column; align-items: baseline; font: 400 28px/1 var(--display); }
   .gauge__v small { font: 400 14px/1 var(--body); color: var(--dim); margin-left: 3px; }
   .formation { width: 140px; height: 58px; }
   .formation path { fill: none; stroke: var(--line-strong); stroke-dasharray: 2 3; }
   .formation circle { fill: var(--panel); stroke: var(--sand); stroke-width: 1.4; }
-  .formation .lead { fill: var(--spice); stroke: var(--spice); filter: drop-shadow(0 0 2.5px rgba(255, 220, 180, 1)) drop-shadow(0 0 10px rgba(226, 121, 58, 0.95)); }
+  .formation .lead { fill: var(--spice); stroke: var(--spice); }
 
   .tk { margin-top: 34px; padding-top: 24px; border-top: 1px dashed var(--line-strong); }
   .tk__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 26px 22px; margin-top: 18px; }
