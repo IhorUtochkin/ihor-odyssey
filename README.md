@@ -64,7 +64,11 @@ Open the site with `#admin` at the end of the link, for example `https://your-si
 3. *Settings* → *Variables and Secrets* → *Add* → type **Secret**, name `ADMIN_PASSWORD`, value: a strong password you choose.
 4. Redeploy. Now `/#admin` asks for that password, and saved edits are shown to everyone.
 
-Without these steps (for example on the local dev server) the panel still works, but edits are saved only in your own browser. You can use Export there and Import on the live site.
+**Security**
+- The password is only in the `ADMIN_PASSWORD` secret in Cloudflare. It is never in this code or on GitHub.
+- On any real address the panel always asks for the password. If the secret or the KV binding is missing, or the site is not deployed as a Pages project, the panel stays **locked** and says what is missing.
+- Lock-out: after **5 wrong passwords** from one visitor, that visitor is blocked for **15 minutes** (even the right password is refused). Saving uses the same check. A correct login resets the count.
+- Only on your own computer (`localhost`) can the panel run without the server; edits are then saved in that browser only. You can use Export there and Import on the live site.
 
 How it works: `src/scripts/admin.ts` (panel), `functions/api/content.ts` (read: public, write: password), `functions/api/login.ts`, `functions/api/_auth.ts` (constant-time password check).
 

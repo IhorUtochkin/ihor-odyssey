@@ -16,7 +16,12 @@ type Content = { texts: Record<string, string>; images: Record<string, string>; 
 const LS = 'iu-content-v1';
 const empty = (): Content => ({ texts: {}, images: {}, worlds: {}, extra: [], v: 1 });
 let content: Content = empty();
-let server = false; // is the Cloudflare API available?
+let server = false; // is the Cloudflare API available and set up?
+// Browser-only "preview mode" (no password) is allowed ONLY on your own computer while developing.
+// On any real address the admin needs the server and the password, or it stays locked.
+const LOCAL_DEV = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+type Status = { found: boolean; ready: boolean; reason?: string | null };
+let status: Status = { found: false, ready: false };
 let password = '';
 let editing = false;
 
@@ -111,27 +116,46 @@ export function applyContent() {
 function loadLocal() { try { const raw = localStorage.getItem(LS); if (raw) content = { ...empty(), ...JSON.parse(raw) }; } catch {} }
 function saveLocal() { try { localStorage.setItem(LS, JSON.stringify(content)); } catch { toast('This browser refused to store the changes (storage full or blocked).', 'Admin'); } }
 
+async function loadStatus() {
+  try {
+    const r = await fetch('/api/login', { cache: 'no-store' });
+    const d = r.ok && (r.headers.get('content-type') || '').includes('json') ? await r.json() : null;
+    if (d && d.admin) status = { found: true, ready: !!d.ready, reason: d.reason };
+  } catch { /* no server here */ }
+  server = status.found && status.ready;
+}
+
 async function loadServer() {
   try {
     const r = await fetch('/api/content', { cache: 'no-store' });
-    if (!r.ok) return;
+    if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) return;
     const data = await r.json();
-    server = true;
-    if (data && typeof data === 'object' && data.v) { content = { ...empty(), ...data }; saveLocal(); applyContent(); }
-  } catch { /* no server here: local mode */ }
+    if (data && typeof data === 'object' && data.v) { content = { ...empty(), ...data }; if (LOCAL_DEV) saveLocal(); applyContent(); }
+  } catch { /* no server here */ }
+}
+
+/* Plain-language answer for a refused password */
+async function refusal(r: Response | null): Promise<string> {
+  if (!r) return 'Could not reach the server. Check your connection and try again.';
+  let d: { reason?: string; left?: number; retry?: number } = {};
+  try { d = await r.json(); } catch {}
+  if (r.status === 429 || d.reason === 'locked') return `Too many wrong passwords. Admin is locked for ${Math.max(1, Math.ceil((d.retry || 900) / 60))} min.`;
+  if (r.status === 401) return d.left ? `Wrong password. ${d.left} ${d.left === 1 ? 'try' : 'tries'} left before a 15-minute lock.` : 'Wrong password.';
+  if (d.reason === 'no-secret') return 'Admin is locked: the ADMIN_PASSWORD secret is not set in Cloudflare.';
+  if (d.reason === 'no-kv') return 'Admin is locked: the CONTENT storage (KV) is not connected in Cloudflare.';
+  return `Server error ${r.status}.`;
 }
 
 async function saveServer(): Promise<boolean> {
   const r = await fetch('/api/content', { method: 'PUT', headers: { 'content-type': 'application/json', authorization: `Bearer ${password}` }, body: JSON.stringify(content) });
-  if (r.status === 401) { toast('Wrong password. Nothing was saved.', 'Admin'); return false; }
-  if (!r.ok) { toast(`Server error ${r.status}. Nothing was saved.`, 'Admin'); return false; }
+  if (!r.ok) { toast(`${await refusal(r)} Nothing was saved.`, 'Admin'); return false; }
   return true;
 }
 
-async function save() {
-  saveLocal();
-  if (server) { if (await saveServer()) toast('Saved for every visitor.', 'Admin'); }
-  else toast('Saved in this browser (preview mode — deploy with the API to publish edits).', 'Admin');
+async function save(): Promise<boolean> {
+  if (server) { const ok = await saveServer(); if (ok) toast('Saved for every visitor.', 'Admin'); return ok; }
+  if (LOCAL_DEV) { saveLocal(); toast('Saved in this browser (local development).', 'Admin'); return true; }
+  return false;
 }
 
 /* ── Admin UI ── */
@@ -236,7 +260,7 @@ function panel() {
       try { await navigator.clipboard.writeText(JSON.stringify(content)); toast('Exported (download started, and copied to clipboard).', 'Admin'); } catch { toast('Export download started.', 'Admin'); }
     }
     if (a === 'import') { const f = await pickFile('application/json'); if (!f) return; try { content = { ...empty(), ...JSON.parse(await f.text()) }; applyContent(); toast('Imported. Press Save to keep it.', 'Admin'); } catch { toast('That file is not valid JSON.', 'Admin'); } }
-    if (a === 'reset') { if (!root.dataset.confirm) { root.dataset.confirm = '1'; toast('Press Reset again to remove ALL your edits (then Save).', 'Admin'); setTimeout(() => delete root.dataset.confirm, 4000); return; } content = empty(); saveLocal(); location.reload(); }
+    if (a === 'reset') { if (!root.dataset.confirm) { root.dataset.confirm = '1'; toast('Press Reset again to remove ALL your edits for everyone.', 'Admin'); setTimeout(() => delete root.dataset.confirm, 4000); return; } content = empty(); if (server) { if (await save()) location.reload(); } else { saveLocal(); location.reload(); } }
     if (a === 'save') await save();
     if (a === 'exit') { setEditing(false); root.remove(); document.documentElement.classList.remove('adm-open'); history.replaceState(null, '', location.pathname); }
   });
@@ -261,20 +285,43 @@ function panel() {
 }
 
 function login() {
-  if (document.querySelector('.adm-login')) return;
+  if (document.querySelector('.adm-login') || document.querySelector('.adm')) return;
+  const local = !server && LOCAL_DEV;          // only on your own computer
+  const locked = !server && !LOCAL_DEV;        // real site without a working server: no way in
+  const why = !status.found
+    ? 'The admin server was not found on this site. Deploy it as a Cloudflare Pages project (the functions folder must run).'
+    : status.reason === 'no-secret' ? 'The ADMIN_PASSWORD secret is not set in Cloudflare. Add it, then redeploy.'
+    : status.reason === 'no-kv' ? 'The CONTENT storage (KV) is not connected in Cloudflare. Add the binding, then redeploy.'
+    : 'The admin server is not ready.';
   const box = el('div', 'adm-login');
-  box.innerHTML = `<form><svg class="adm__cadet" viewBox="${crewBox.cadet}" aria-hidden="true">${cadet('wave', 'adm')}</svg><p class="adm__h">${server ? 'Mission control' : 'Mission control · preview mode'}</p>
-    <p class="adm__note">${server ? 'Enter the admin password.' : 'No server found here, so edits are saved in this browser only. Deploy with the API (see README) to edit the live site.'}</p>
+  box.innerHTML = `<form><svg class="adm__cadet" viewBox="${crewBox.cadet}" aria-hidden="true">${cadet(locked ? 'startle' : 'wave', 'adm')}</svg>
+    <p class="adm__h">${locked ? 'Mission control · locked' : local ? 'Mission control · local preview' : 'Mission control'}</p>
+    <p class="adm__note">${locked ? why : local ? 'Local development: edits are saved in this browser only.' : 'Enter the admin password.'}</p>
     ${server ? '<input type="password" name="pw" autocomplete="current-password" placeholder="Password" required>' : ''}
-    <div class="adm__row"><button type="submit">${server ? 'Unlock' : 'Open admin'}</button><button type="button" data-close>Cancel</button></div></form>`;
+    <p class="adm__note adm__err" role="alert" aria-live="polite"></p>
+    <div class="adm__row">${locked ? '' : `<button type="submit">${server ? 'Unlock' : 'Open admin'}</button>`}<button type="button" data-close>${locked ? 'Close' : 'Cancel'}</button></div></form>`;
   document.body.appendChild(box);
-  box.querySelector('[data-close]')!.addEventListener('click', () => { box.remove(); history.replaceState(null, '', location.pathname); });
+  const err = box.querySelector('.adm__err') as HTMLElement;
+  const close = () => { box.remove(); history.replaceState(null, '', location.pathname + location.search); };
+  box.querySelector('[data-close]')!.addEventListener('click', close);
+  (box.querySelector('input') as HTMLInputElement | null)?.focus();
   box.querySelector('form')!.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (locked) return;
     if (server) {
-      password = String(new FormData(e.target as HTMLFormElement).get('pw') || '');
-      const r = await fetch('/api/login', { method: 'POST', headers: { authorization: `Bearer ${password}` } }).catch(() => null);
-      if (!r || !r.ok) { toast('Access denied.', 'Admin'); return; }
+      const input = box.querySelector('input') as HTMLInputElement;
+      const btn = box.querySelector('button[type=submit]') as HTMLButtonElement;
+      const pw = input.value;
+      btn.disabled = true; err.textContent = '';
+      const r = await fetch('/api/login', { method: 'POST', headers: { authorization: `Bearer ${pw}` } }).catch(() => null);
+      btn.disabled = false;
+      if (!r || !r.ok) {
+        err.textContent = await refusal(r);
+        input.value = ''; input.focus();
+        if (r && r.status === 429) { btn.disabled = true; input.disabled = true; }
+        return;
+      }
+      password = pw;
     }
     box.remove();
     panel();
@@ -282,9 +329,8 @@ function login() {
 }
 
 export function initAdmin() {
-  loadLocal();
-  applyContent();
+  if (LOCAL_DEV) { loadLocal(); applyContent(); } // browser-saved drafts only while developing
   document.addEventListener('input', onInput, true);
-  loadServer().finally(() => { if (location.hash === '#admin') login(); });
+  Promise.all([loadStatus(), loadServer()]).finally(() => { if (location.hash === '#admin') login(); });
   addEventListener('hashchange', () => { if (location.hash === '#admin') login(); });
 }
