@@ -46,9 +46,25 @@ let speaker: Id | null = null, speakUntil = 0, inScene = false;
 const readTime = (t: string) => clamp(1300 + t.replace(/\[|\]/g, '').length * 58, 2200, 5400);
 const busy = () => speaker !== null && performance.now() < speakUntil;
 const others = (id: Id) => (Object.keys(voices) as Id[]).filter((o) => o !== id);
+/* Keep a bubble fully on screen: slide it sideways if it would cross an edge,
+   and move its tail so it still points at the cadet who speaks. */
+function fitBubble(b: HTMLElement) {
+  const host = b.parentElement; if (!host) return;
+  b.style.setProperty('--sx', '0px'); b.style.removeProperty('--tl');
+  const w = b.offsetWidth; if (!w) return;
+  const r = host.getBoundingClientRect();
+  const centre = r.left + r.width / 2;           // the bubble is centred on its cadet
+  const m = 10, vw = document.documentElement.clientWidth;
+  const left = centre - w / 2;
+  const sx = clamp(left, m, Math.max(m, vw - m - w)) - left;
+  if (Math.abs(sx) < 0.5) return;
+  b.style.setProperty('--sx', `${Math.round(sx)}px`);
+  b.style.setProperty('--tl', `${Math.round(clamp(w / 2 - sx, 16, w - 16))}px`);
+}
 function show(id: Id, text: string) {
   const v = voices[id]!, ms = readTime(text);
   v.bubble.innerHTML = censor(text);
+  fitBubble(v.bubble);
   v.bubble.classList.add('is-on');
   speaker = id; speakUntil = performance.now() + ms;
   const p = v.pos();

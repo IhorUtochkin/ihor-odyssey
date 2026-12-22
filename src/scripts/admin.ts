@@ -183,12 +183,24 @@ function onInput(ev: Event) {
   if (!t.matches('[data-split]')) t.dataset.final = content.texts[t.dataset.ekey!];
 }
 
+// Opens the file chooser. The input is placed in the page (hidden) because some phone browsers
+// ignore a click on an input that is not in the document.
 async function pickFile(accept: string): Promise<File | null> {
-  return new Promise((res) => { const i = el('input'); i.type = 'file'; i.accept = accept; i.onchange = () => res(i.files?.[0] || null); i.click(); });
+  return new Promise((res) => {
+    const i = el('input'); i.type = 'file'; i.accept = accept;
+    i.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+    document.body.appendChild(i);
+    let done = false;
+    const finish = (f: File | null) => { if (done) return; done = true; i.remove(); res(f); };
+    i.addEventListener('change', () => finish(i.files?.[0] || null));
+    i.addEventListener('cancel', () => finish(null));
+    i.click();
+  });
 }
 async function shrinkImage(f: File, max = 1400): Promise<string> {
   const url = URL.createObjectURL(f);
-  const img = new Image(); img.src = url; await img.decode();
+  const img = new Image(); img.src = url;
+  try { await img.decode(); } catch { URL.revokeObjectURL(url); throw new Error('decode'); }
   const s = Math.min(1, max / Math.max(img.width, img.height));
   const c = el('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
   c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
@@ -221,6 +233,19 @@ function panel() {
   const showDrawer = (html: string) => { drawer.innerHTML = html; drawer.hidden = false; };
 
   root.addEventListener('click', async (e) => {
+    // An image button in the Images drawer (it has data-img-pick, not data-a)
+    const pick = (e.target as HTMLElement).closest<HTMLElement>('[data-img-pick]');
+    if (pick) {
+      const k = pick.dataset.imgPick!;
+      const f = await pickFile('image/*'); if (!f) return;
+      toast('Processing image…', 'Admin');
+      try { content.images[k] = await shrinkImage(f); }
+      catch { toast('This image format could not be read. Please use a JPG or PNG.', 'Admin'); return; }
+      applyContent();
+      document.querySelector(`[data-img="${k}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast('Image replaced. Press Save to keep it.', 'Admin');
+      return;
+    }
     const a = (e.target as HTMLElement).closest<HTMLElement>('[data-a]')?.dataset.a;
     if (!a) return;
     if (a === 'edit') { setEditing(!editing); (e.target as HTMLElement).classList.toggle('is-on', editing); toast(editing ? 'Click any text on the page and type. Press Save when done.' : 'Text editing off.', 'Admin'); }
@@ -228,11 +253,6 @@ function panel() {
       const slots = Array.from(document.querySelectorAll<HTMLElement>('[data-img]'));
       if (!slots.length) { toast('No image slots on this page. The crew photo and photo frames are on the home page.', 'Admin'); return; }
       showDrawer(`<p class="adm__h">Images on this page</p><div class="adm__list">${slots.map((s) => `<button data-img-pick="${s.dataset.img}">${s.dataset.imgLabel || s.dataset.img}</button>`).join('')}</div>`);
-    }
-    if ((e.target as HTMLElement).dataset.imgPick) {
-      const k = (e.target as HTMLElement).dataset.imgPick!;
-      const f = await pickFile('image/*'); if (!f) return;
-      content.images[k] = await shrinkImage(f); applyContent(); toast('Image replaced. Press Save to keep it.', 'Admin');
     }
     if (a === 'planets') {
       const patches = Array.from(document.querySelectorAll<SVGSVGElement>('[data-patch]'));
