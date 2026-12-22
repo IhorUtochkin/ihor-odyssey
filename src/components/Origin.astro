@@ -218,13 +218,13 @@ const C = 2 * Math.PI * 42;
   .chip--h { color: var(--ivory); border-color: rgba(226, 121, 58, 0.5); background: rgba(226, 121, 58, 0.08); }
   .cell--gauge { align-items: flex-start; }
   .gauge { position: relative; width: 120px; height: 120px; }
-  .gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; } /* let the glow spill past the edge instead of being cut */
   .gauge__track { fill: none; stroke: var(--line-strong); stroke-width: 4; }
   .gauge__tick { stroke: var(--faint); stroke-width: 0.8; }
   .gauge__arc { fill: none; stroke: var(--spice); stroke-width: 4; stroke-linecap: round; }
   .gauge__v { position: absolute; inset: 0; display: grid; place-content: center; grid-auto-flow: column; align-items: baseline; font: 400 28px/1 var(--display); }
   .gauge__v small { font: 400 14px/1 var(--body); color: var(--dim); margin-left: 3px; }
-  .formation { width: 140px; height: 58px; }
+  .formation { width: 140px; height: 58px; overflow: visible; }
   .formation path { fill: none; stroke: var(--line-strong); stroke-dasharray: 2 3; }
   .formation circle { fill: var(--panel); stroke: var(--sand); stroke-width: 1.4; }
   .formation .lead { fill: var(--spice); stroke: var(--spice); }

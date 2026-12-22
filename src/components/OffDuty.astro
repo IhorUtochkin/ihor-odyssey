@@ -76,7 +76,7 @@ import { scenes } from '../lib/scenes';
   .arrow:hover { background: var(--ivory); color: var(--void); }
   .sample { margin-top: 18px; }
   .film__strip {
-    display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; margin-top: 14px; padding: 8px 8px 16px; /* room for the corner brackets when they open on hover */
+    display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 6px -10px 0; padding: 16px 18px 20px; scroll-padding-inline: 18px; /* room for the brackets and glows, so nothing is cut at the strip edge */
     scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
   }
 
