@@ -1,0 +1,68 @@
+---
+import Chapter from './Chapter.astro';
+import { log } from '../data/site';
+---
+<section class="section flog" id="log" data-chapter="Flight log · Experience">
+  <div class="wrap flog__in">
+    <div class="flog__head">
+      <Chapter id="log" />
+      <h2 data-split>Where I’ve<br />been so far.</h2>
+      <p class="lede">From supporting players of the games I loved, to designing assets abroad, to shipping a production system on my own.</p>
+    </div>
+    <ol class="tl" data-tl>
+      <span class="tl__rail" aria-hidden="true" data-tl-rail><i data-tl-fill></i><b class="tl__head" data-tl-head></b></span>
+      {log.map((e) => (
+        <li class="tl__item" data-reveal data-tl-item>
+          <span class="tl__node" aria-hidden="true"></span>
+          <p class="label">{e.when}</p>
+          <h3 class="tl__role">{e.role}</h3>
+          <p class="tl__org">{e.org}</p>
+          <p class="tl__x">{e.text}</p>
+          <a class="tl__more" href={`log-${e.slug}.html`} data-hover>Open log entry <i>→</i></a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .flog__in { display: grid; gap: 64px; }
+  @media (min-width: 980px) {
+    .flog__in { grid-template-columns: 0.9fr 1.1fr; gap: 80px; align-items: start; }
+    .flog__head { position: sticky; top: 140px; }
+  }
+  .tl { position: relative; list-style: none; margin: 0; padding: 0 0 0 38px; display: grid; gap: 56px; }
+  .tl__rail { position: absolute; left: 6px; top: 6px; bottom: 6px; width: 1px; background: var(--line); }
+  .tl__rail i { display: block; width: 1px; height: 100%; background: linear-gradient(rgba(226, 121, 58, 0.5), var(--spice) 80%, #ffcf96); transform-origin: top; transform: scaleY(0); }
+  .tl__item { position: relative; }
+  .tl__node { position: absolute; left: -38px; top: 3px; width: 13px; height: 13px; border-radius: 50%; border: 1px solid var(--sand); background: var(--void); }
+  .tl__node { transition: background-color 0.35s, border-color 0.35s, transform 0.5s var(--ease), box-shadow 0.5s; z-index: 1; }
+  .tl__node::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 1.5px solid var(--spice); opacity: 0; pointer-events: none; }
+  .tl__item:global(.is-lit) .tl__node { background: var(--spice); border-color: var(--spice); transform: scale(1.2); }
+  .tl__item:global(.is-lit) .tl__node::after { animation: burst 0.9s var(--ease) forwards; }
+  .tl__item:first-of-type:global(.is-lit) .tl__node { box-shadow: 0 0 0 6px rgba(226, 121, 58, 0.15); }
+  @keyframes burst { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(3.4); opacity: 0; } }
+  .tl__role, .tl__org { transition: opacity 0.6s var(--ease); }
+  .tl__item:not(:global(.is-lit)) .tl__role, .tl__item:not(:global(.is-lit)) .tl__org { opacity: 0.5; }
+  .tl__head {
+    position: absolute; left: -3px; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: #fff3df; opacity: 0;
+    box-shadow: 0 0 8px 2px rgba(255, 190, 120, 0.9), 0 0 22px 6px rgba(226, 121, 58, 0.4); will-change: transform;
+    transition: opacity 1.2s var(--ease);
+  }
+  .tl__head:global(.is-on) { opacity: 1; }
+  /* At the end of the line the comet stays, breathing softly */
+  .tl__head:global(.is-docked) { animation: dockglow 2.6s ease-in-out infinite; }
+  .tl__head:global(.is-docked)::before { opacity: 0; }
+  .tl__head::before { transition: opacity 1.4s var(--ease); }
+  @keyframes dockglow {
+    0%, 100% { box-shadow: 0 0 8px 2px rgba(255, 190, 120, 0.9), 0 0 22px 6px rgba(226, 121, 58, 0.4); }
+    50% { box-shadow: 0 0 12px 4px rgba(255, 190, 120, 1), 0 0 36px 12px rgba(226, 121, 58, 0.5); }
+  }
+  .tl__head::before { content: ''; position: absolute; left: 3px; bottom: 6px; width: 1px; height: 60px; background: linear-gradient(to top, rgba(255, 214, 170, 0.9), transparent); }
+  .tl__role { font-size: clamp(18px, 1.8vw, 23px); margin-top: 10px; }
+  .tl__org { color: var(--sand); margin-top: 6px; }
+  .tl__more { display: inline-block; margin-top: 14px; font: 400 12px/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--spice); padding-block: 6px; }
+  .tl__more i { display: inline-block; font-style: normal; transition: transform 0.5s var(--ease); }
+  .tl__more:hover i { transform: translateX(6px); }
+  .tl__x { color: var(--dim); margin-top: 10px; font-size: 15.5px; max-width: 56ch; }
+</style>

@@ -1,0 +1,224 @@
+---
+import Chapter from './Chapter.astro';
+import { manifesto, telemetry, toolkit, crew, person, now } from '../data/site';
+const words = manifesto.split(' ');
+
+const t0 = new Date(telemetry.degree.start).getTime();
+const t1 = new Date(telemetry.degree.end).getTime();
+const pct = Math.max(0, Math.min(100, Math.round(((Date.now() - t0) / (t1 - t0)) * 100)));
+const C = 2 * Math.PI * 42;
+---
+<section class="section origin" id="origin" data-chapter="Origin · About">
+  <div class="wrap">
+    <Chapter id="origin" />
+
+    <div class="intro">
+      <!-- Crew ID card: your photo lives here -->
+      <figure class="idcard" data-idcard>
+        <div class="idcard__top">
+          <span class="label">Crew ID</span>
+          <span class="label idcard__sig">{crew.callsign}</span>
+        </div>
+        <div class="idcard__photo" data-img="crew" data-img-label="Your portrait (crew card)">
+          {crew.photo
+            ? <img src={crew.photo} alt={`Portrait of ${person.name}`} loading="lazy" />
+            : (
+              <div class="idcard__ph">
+                <svg viewBox="0 0 100 120" aria-hidden="true"><circle cx="50" cy="44" r="20" /><path d="M14 120 C 16 88 32 76 50 76 C 68 76 84 88 86 120 Z" /></svg>
+                <span class="label">Your photo goes here</span>
+              </div>
+            )}
+          <span class="br br--tl"></span><span class="br br--tr"></span><span class="br br--bl"></span><span class="br br--br"></span>
+          <span class="idcard__scan" aria-hidden="true"></span>
+        </div>
+        <figcaption class="idcard__cap">
+          <p class="idcard__name">{person.name}</p>
+          <dl>
+            <div><dt>Role</dt><dd>{crew.role}</dd></div>
+            <div><dt>Base</dt><dd>{crew.base}</dd></div>
+          </dl>
+          <span class="idcard__code" aria-hidden="true"></span>
+        </figcaption>
+      </figure>
+
+      <p class="manifesto" data-manifesto>
+        {words.map((w) => <span class="w">{w} </span>)}
+      </p>
+    </div>
+
+    <!-- Flight console: telemetry + toolkit -->
+    <div class="now" aria-labelledby="now-h">
+      <div class="now__h">
+        <p class="now__k" id="now-h"><i class="live"></i>Current orbit</p>
+        <p class="label" data-decode>Updated {now.updated}</p>
+      </div>
+      <ul class="now__list">
+        {now.items.map((it) => (
+          <li data-reveal><span class="now__lk">{it.k}</span><span class="now__lv">{it.v}</span></li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="console" data-console>
+      <span class="cb cb--tl"></span><span class="cb cb--tr"></span><span class="cb cb--bl"></span><span class="cb cb--br"></span>
+      <div class="console__bar">
+        <span class="console__title"><i class="live"></i>Telemetry</span>
+        <span class="label">All systems nominal</span>
+      </div>
+
+      <div class="inst">
+        <div class="cell" data-reveal>
+          <p class="cell__k">{telemetry.production.label}</p>
+          <p class="cell__v">{telemetry.production.value}</p>
+          <div class="bars" aria-hidden="true">{Array.from({ length: 28 }, (_, i) => <i style={`--d:${(i * 0.13) % 2.4}s`}></i>)}</div>
+          <p class="cell__n">{telemetry.production.note}</p>
+        </div>
+
+        <div class="cell" data-reveal>
+          <p class="cell__k">Languages — human / code</p>
+          <p class="cell__v">{telemetry.languages.human.length}<span class="slash">/</span>{telemetry.languages.code.length}</p>
+          <div class="chips">
+            {telemetry.languages.human.map((l) => <span class="chip chip--h">{l}</span>)}
+          </div>
+          <div class="chips">
+            {telemetry.languages.code.map((l) => <span class="chip">{l}</span>)}
+          </div>
+        </div>
+
+        <div class="cell cell--gauge" data-reveal>
+          <p class="cell__k">{telemetry.degree.label}</p>
+          <div class="gauge">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="42" class="gauge__track" />
+              {Array.from({ length: 40 }, (_, i) => {
+                const a = (i / 40) * Math.PI * 2 - Math.PI / 2;
+                return <line x1={50 + Math.cos(a) * 47} y1={50 + Math.sin(a) * 47} x2={50 + Math.cos(a) * 49.5} y2={50 + Math.sin(a) * 49.5} class="gauge__tick" />;
+              })}
+              <circle cx="50" cy="50" r="42" class="gauge__arc" data-gauge={pct} style={`stroke-dasharray:${C};stroke-dashoffset:${C * (1 - pct / 100)}`} />
+            </svg>
+            <p class="gauge__v"><span data-gauge-num>{pct}</span><small>%</small></p>
+          </div>
+          <p class="cell__n">{telemetry.degree.note}</p>
+        </div>
+
+        <div class="cell" data-reveal>
+          <p class="cell__k">{telemetry.crew.label}</p>
+          <p class="cell__v">{telemetry.crew.value}</p>
+          <svg class="formation" viewBox="0 0 120 50" aria-hidden="true">
+            <path d="M60 10 L30 30 M60 10 L90 30 M30 30 L60 42 M90 30 L60 42" />
+            <circle cx="60" cy="10" r="5" class="lead" /><circle cx="30" cy="30" r="4" /><circle cx="90" cy="30" r="4" /><circle cx="60" cy="42" r="4" />
+          </svg>
+          <p class="cell__n">{telemetry.crew.note}</p>
+        </div>
+      </div>
+
+      <div class="tk">
+        <p class="tk__h"><span class="label">Toolkit</span></p>
+        <div class="tk__grid">
+          {toolkit.map((g) => (
+            <div class="tk__g" data-reveal>
+              <p class="tk__gn">{g.group}</p>
+              <ul>{g.items.map((it) => <li>{it}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .now { display: grid; gap: 22px 48px; margin: clamp(64px, 8vw, 110px) 0 clamp(40px, 5vw, 64px); padding-top: 26px; border-top: 1px solid var(--line); }
+  @media (min-width: 860px) { .now { grid-template-columns: 260px 1fr; } }
+  .now__h { display: grid; gap: 10px; align-content: start; }
+  .now__k { display: flex; align-items: center; gap: 10px; font: 400 clamp(18px, 1.8vw, 22px)/1.2 var(--display); }
+  .now__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  @media (min-width: 640px) { .now__list { grid-template-columns: 1fr 1fr; column-gap: 40px; } }
+  .now__list li { display: grid; gap: 6px; padding: 16px 0; border-bottom: 1px dashed var(--line-strong); }
+  .now__lk { font: 400 12.5px/1 var(--mono); color: var(--spice); letter-spacing: 0.06em; text-transform: uppercase; }
+  .now__lv { font-size: 16.5px; line-height: 1.45; }
+
+  /* Intro: crew card + manifesto */
+  .intro { display: grid; gap: 56px; align-items: start; }
+  @media (min-width: 980px) { .intro { grid-template-columns: minmax(280px, 340px) 1fr; gap: clamp(56px, 7vw, 110px); } .idcard { position: sticky; top: 120px; } }
+  .manifesto { font: 400 clamp(24px, 3.1vw, 44px)/1.32 var(--body); letter-spacing: -0.01em; }
+  .w { opacity: 0.16; }
+
+  .idcard {
+    margin: 0; padding: 16px; border: 1px solid var(--line-strong); border-radius: 22px; max-width: 360px;
+    background: linear-gradient(160deg, #141823, #0a0c12 70%); box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transform-style: preserve-3d; will-change: transform;
+  }
+  .idcard__top { display: flex; justify-content: space-between; padding: 2px 4px 12px; }
+  .idcard__sig { color: var(--spice); }
+  .idcard__photo { position: relative; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; background: radial-gradient(120% 80% at 70% 10%, rgba(226, 121, 58, 0.25), transparent 60%), #0e1119; }
+  .idcard__photo img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.04) saturate(0.92); }
+  .idcard__photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(5, 6, 10, 0.55), transparent 40%); pointer-events: none; }
+  .idcard__ph { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 14px; }
+  .idcard__ph svg { width: 46%; fill: rgba(237, 229, 213, 0.08); stroke: rgba(237, 229, 213, 0.25); }
+  .br { position: absolute; width: 16px; height: 16px; border: 1.5px solid var(--sand); z-index: 2; }
+  .br--tl { top: 10px; left: 10px; border-right: 0; border-bottom: 0; }
+  .br--tr { top: 10px; right: 10px; border-left: 0; border-bottom: 0; }
+  .br--bl { bottom: 10px; left: 10px; border-right: 0; border-top: 0; }
+  .br--br { bottom: 10px; right: 10px; border-left: 0; border-top: 0; }
+  .idcard__scan { position: absolute; left: 0; right: 0; height: 30%; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, transparent, rgba(156, 195, 221, 0.1), transparent); animation: scan 5s var(--ease) infinite; }
+  @keyframes scan { from { transform: translateY(-100%); } to { transform: translateY(340%); } }
+  .idcard__cap { padding: 16px 4px 2px; }
+  .idcard__name { font: 400 18px/1.2 var(--display); }
+  .idcard__cap dl { margin: 12px 0 0; display: grid; gap: 6px; }
+  .idcard__cap dl div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+  .idcard__cap dt { font: 400 12.5px/1.6 var(--mono); color: var(--faint); }
+  .idcard__cap dd { margin: 0; color: var(--dim); }
+  .idcard__code { display: block; height: 22px; margin-top: 14px; opacity: 0.35; background: repeating-linear-gradient(90deg, var(--ivory) 0 1px, transparent 1px 3px, var(--ivory) 3px 5px, transparent 5px 6px, var(--ivory) 6px 7px, transparent 7px 11px); }
+
+  /* Console */
+  .console { position: relative; margin-top: clamp(90px, 11vw, 150px); padding: 26px clamp(18px, 3vw, 36px) 34px; border-radius: 6px; background: linear-gradient(180deg, rgba(16, 19, 27, 0.92), rgba(9, 10, 15, 0.92)); border: 1px solid var(--line); }
+  .cb { position: absolute; width: 22px; height: 22px; border: 1.5px solid var(--spice); }
+  .cb--tl { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+  .cb--tr { top: -1px; right: -1px; border-left: 0; border-bottom: 0; }
+  .cb--bl { bottom: -1px; left: -1px; border-right: 0; border-top: 0; }
+  .cb--br { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+  .console__bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-bottom: 20px; border-bottom: 1px dashed var(--line-strong); }
+  .console__title { display: flex; align-items: center; gap: 10px; font: 400 13px/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; }
+  .live { width: 7px; height: 7px; border-radius: 50%; background: #7bd88f; box-shadow: 0 0 10px #7bd88f; animation: blink 2.4s infinite; }
+  @keyframes blink { 50% { opacity: 0.3; } }
+
+  .inst { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 14px; margin-top: 24px; }
+  .cell { display: flex; flex-direction: column; gap: 12px; padding: 22px 20px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.015); min-height: 230px; }
+  .cell__k { font: 400 12.5px/1.4 var(--mono); color: var(--dim); }
+  .cell__v { font: 400 clamp(40px, 4vw, 54px)/1 var(--display); color: var(--ivory); }
+  .slash { color: var(--spice); margin-inline: 0.12em; font-size: 0.7em; text-shadow: 0 0 0.06em rgba(255, 200, 150, 0.9), 0 0 0.3em rgba(226, 121, 58, 0.95); }
+  /* telemetry readouts glow like the neon name */
+  .cell__v, .gauge__v { text-shadow: var(--neon-text); }
+  .console__title { text-shadow: var(--neon-small); }
+  .bars i { box-shadow: 0 0 9px rgba(123, 216, 143, 0.8); }
+  .cell__n { margin-top: auto; font-size: 14px; color: var(--sand); }
+  .bars { display: flex; align-items: flex-end; gap: 3px; height: 30px; }
+  .bars i { flex: 1; height: 100%; border-radius: 1px; background: #7bd88f; opacity: 0.75; transform-origin: bottom; animation: bar 2.4s ease-in-out var(--d) infinite; }
+  @keyframes bar { 0%, 100% { transform: scaleY(0.55); } 50% { transform: scaleY(1); opacity: 0.95; } }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { font: 400 12px/1 var(--mono); padding: 5px 7px; border-radius: 6px; border: 1px solid var(--line); color: var(--dim); }
+  .chip--h { color: var(--ivory); border-color: rgba(226, 121, 58, 0.5); background: rgba(226, 121, 58, 0.08); }
+  .cell--gauge { align-items: flex-start; }
+  .gauge { position: relative; width: 120px; height: 120px; }
+  .gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .gauge__track { fill: none; stroke: var(--line-strong); stroke-width: 4; }
+  .gauge__tick { stroke: var(--faint); stroke-width: 0.8; }
+  .gauge__arc { fill: none; stroke: var(--spice); stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 2px rgba(255, 220, 180, 1)) drop-shadow(0 0 10px rgba(226, 121, 58, 0.9)); }
+  .gauge__v { position: absolute; inset: 0; display: grid; place-content: center; grid-auto-flow: column; align-items: baseline; font: 400 28px/1 var(--display); }
+  .gauge__v small { font: 400 14px/1 var(--body); color: var(--dim); margin-left: 3px; }
+  .formation { width: 140px; height: 58px; }
+  .formation path { fill: none; stroke: var(--line-strong); stroke-dasharray: 2 3; }
+  .formation circle { fill: var(--panel); stroke: var(--sand); stroke-width: 1.4; }
+  .formation .lead { fill: var(--spice); stroke: var(--spice); filter: drop-shadow(0 0 2.5px rgba(255, 220, 180, 1)) drop-shadow(0 0 10px rgba(226, 121, 58, 0.95)); }
+
+  .tk { margin-top: 34px; padding-top: 24px; border-top: 1px dashed var(--line-strong); }
+  .tk__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 26px 22px; margin-top: 18px; }
+  .tk__gn { font: 400 13px/1.3 var(--display); letter-spacing: 0.04em; color: var(--sand); }
+  .tk__g ul { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px; }
+  .tk__g li {
+    font-size: 14px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ivory);
+    transition: border-color 0.3s, background-color 0.3s, color 0.3s;
+  }
+  .tk__g li:hover { border-color: var(--spice); background: rgba(226, 121, 58, 0.1); }
+</style>

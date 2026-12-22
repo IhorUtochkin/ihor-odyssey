@@ -1,0 +1,89 @@
+---
+import Chapter from './Chapter.astro';
+import { strengths, weaknesses, albums } from '../data/site';
+import AlbumCard from './AlbumCard.astro';
+import AlbumData from './AlbumData.astro';
+import { scenes } from '../lib/scenes';
+
+
+---
+<section class="section off" id="off-duty" data-chapter="Off duty · Hobbies">
+  <div class="wrap">
+    <Chapter id="off-duty" />
+    <h2 data-split>The human<br />behind the console.</h2>
+
+    <div class="sw">
+      <div class="sw__col" data-reveal>
+        <h3 class="sw__h"><span class="sw__sig sw__sig--up" aria-hidden="true">▲</span>Strengths</h3>
+        <ul>{strengths.map((s) => <li>{s}</li>)}</ul>
+      </div>
+      <div class="sw__col" data-reveal>
+        <h3 class="sw__h"><span class="sw__sig" aria-hidden="true">▼</span>Weaknesses</h3>
+        <ul>{weaknesses.map((s) => <li>{s}</li>)}</ul>
+      </div>
+    </div>
+
+    <div class="film">
+      <div class="film__head">
+        <div>
+          <h3 class="sub">Exposures</h3>
+          <p class="lede">I shoot professionally in my free time — portraits, events and the Atlantic light around Sligo.</p>
+        </div>
+        <div class="film__nav">
+          <button class="arrow" data-film-prev aria-label="Previous album" data-hover>←</button>
+          <button class="arrow" data-film-next aria-label="Next album" data-hover>→</button>
+        </div>
+      </div>
+      <p class="label sample">Sample albums — your own photos go here. Open one to look through it.</p>
+      <div class="film__strip" data-film tabindex="0" aria-label="Photo albums">
+        {albums.map((a, i) => <AlbumCard album={a} i={i} cls="frame" />)}
+      </div>
+    </div>
+
+    <AlbumData />
+    <div class="also">
+      <div class="also__item" data-reveal>
+        <p class="also__k">Brown belt</p>
+        <p class="also__v">Goju-ryu Karate-do — twelve years of discipline, started at age four.</p>
+      </div>
+      <div class="also__item" data-reveal>
+        <p class="also__k">White belt</p>
+        <p class="also__v">Brazilian Jiu-Jitsu in Ireland — learning to be comfortable being uncomfortable.</p>
+      </div>
+      <div class="also__item" data-reveal>
+        <p class="also__k">Line sketches</p>
+        <p class="also__v">Drawing when there is time, in a quiet line-sketching style.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .sw { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 18px; margin-top: 60px; }
+  .sw__col { padding: 32px 30px; border: 1px solid var(--line); border-radius: 20px; background: rgba(13, 15, 21, 0.7); }
+  .sw__h { display: flex; align-items: center; gap: 12px; font-size: 18px; }
+  .sw__sig { font-size: 12px; color: var(--dim); }
+  .sw__sig--up { color: #7bd88f; }
+  .sw ul { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 14px; }
+  .sw li { padding-bottom: 14px; border-bottom: 1px solid var(--line); color: var(--ivory); }
+  .sw li:last-child { border-bottom: 0; padding-bottom: 0; }
+
+  .sub { font-size: clamp(20px, 2.2vw, 28px); }
+  .film { margin-top: clamp(90px, 11vw, 140px); }
+  .film__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+  .film__nav { display: flex; align-items: center; gap: 10px; }
+  .arrow { width: 52px; height: 52px; border: 1px solid var(--line-strong); border-radius: 50%; font-size: 18px; transition: background-color 0.4s, color 0.4s; }
+  .arrow:hover { background: var(--ivory); color: var(--void); }
+  .sample { margin-top: 18px; }
+  .film__strip {
+    display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; margin-top: 14px; padding: 8px 8px 16px; /* room for the corner brackets when they open on hover */
+    scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+  }
+
+  .also { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); margin-top: clamp(80px, 10vw, 130px); border-block: 1px solid var(--line); }
+  .also__item { padding: 30px 24px 30px 0; }
+  .also__item + .also__item { padding-left: 24px; border-left: 1px solid var(--line); }
+  @media (max-width: 600px) { .also__item + .also__item { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); } }
+  .also__k { font: 400 clamp(20px, 2vw, 26px)/1.2 var(--display); color: var(--sand); }
+  .also__v { margin-top: 12px; color: var(--dim); font-size: 15.5px; }
+</style>

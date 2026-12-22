@@ -1,0 +1,66 @@
+---
+import Sub from '../layouts/Sub.astro';
+import { disciplines, missions, albums } from '../data/site';
+import AlbumCard from '../components/AlbumCard.astro';
+import AlbumData from '../components/AlbumData.astro';
+import { scenes } from '../lib/scenes';
+import { sigils } from '../lib/sigils';
+import { patchSVG } from '../lib/planet';
+
+export function getStaticPaths() {
+  return disciplines.map((d, i) => ({ params: { slug: d.key }, props: { i } }));
+}
+const { i } = Astro.props;
+const d = disciplines[i];
+const prev = disciplines[(i - 1 + disciplines.length) % disciplines.length];
+const next = disciplines[(i + 1) % disciplines.length];
+const related = missions.filter((m) => m.disc.includes(d.key));
+---
+<Sub title={d.title} description={d.line} back={{ href: 'index.html#disciplines', label: 'All disciplines' }}>
+  <section class="dos wrap">
+    <div class="dos__hero">
+      <div class="dos__patch dos__patch--sigil" data-bigpatch><svg class="sigil" viewBox="0 0 120 120" aria-hidden="true" set:html={sigils[d.key]} /></div>
+      <div>
+        <p class="chapter"><span>Discipline</span><em>Skills</em></p>
+        <h1 class="dos__t" data-title>{d.title}</h1>
+        <p class="dos__lede dos__lede--accent">{d.line}</p>
+        <p class="dos__lede">{d.body}</p>
+      </div>
+    </div>
+
+    {d.key === 'photo' && (
+      <div class="dos__block" data-reveal>
+        <p class="dos__h">Albums</p>
+        <div class="pgal">
+          {albums.map((a, k) => <AlbumCard album={a} i={k} />)}
+        </div>
+        <p class="label pgal__note">Sample albums made from illustrated frames for now. Open one to look through it.</p>
+        <AlbumData />
+      </div>
+    )}
+
+    <div class="dos__block" data-reveal>
+      <p class="dos__h">Tools and topics</p>
+      <div class="dos__tags">{d.tags.map((t) => <span class="tag">{t}</span>)}</div>
+    </div>
+
+    {related.length > 0 && (
+      <div class="dos__block" data-reveal>
+        <p class="dos__h">Missions in this field</p>
+        <div class="dos__mini">
+          {related.map((m) => (
+            <a class="mini" href={`mission-${m.code.toLowerCase()}.html`} data-hover>
+              <svg viewBox="0 0 120 120" aria-hidden="true" data-patch={m.code} data-world={m.world} data-year={m.year} set:html={patchSVG(m)} />
+              <span><span class="label">{m.status} · {m.year}</span><strong>{m.name}</strong></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+
+    <nav class="dos__pn" aria-label="Other disciplines">
+      <a href={`field-${prev.key}.html`} class="dos__pnl" data-hover><span class="label">← Previous field</span><strong>{prev.title}</strong></a>
+      <a href={`field-${next.key}.html`} class="dos__pnl dos__pnl--r" data-hover><span class="label">Next field →</span><strong>{next.title}</strong></a>
+    </nav>
+  </section>
+</Sub>

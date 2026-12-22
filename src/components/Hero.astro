@@ -1,0 +1,310 @@
+---
+import { person } from '../data/site';
+import { cadet, box, ACCENT } from '../lib/mascots';
+---
+<section class="hero" id="launch" aria-label="Introduction">
+  <!-- The picture: separate layers so each moves on the GPU with no redraw -->
+  <div class="scene" aria-hidden="true">
+    <div class="sky-glow" data-layer="sky"></div>
+
+    <!-- Ringed star -->
+    <div class="sun" data-layer="sun">
+      <div class="sun__rays"></div>
+      <svg class="sun__svg" viewBox="-300 -300 600 600">
+        <defs>
+          <radialGradient id="sunCorona">
+            <stop offset="0" stop-color="#fff1d6" stop-opacity=".9" />
+            <stop offset=".12" stop-color="#ffd08f" stop-opacity=".55" />
+            <stop offset=".3" stop-color="#e2793a" stop-opacity=".18" />
+            <stop offset=".62" stop-color="#e2793a" stop-opacity=".05" />
+            <stop offset="1" stop-color="#e2793a" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="sunBody" cx="42%" cy="38%" r="62%">
+            <stop offset="0" stop-color="#fffdf7" />
+            <stop offset=".45" stop-color="#ffeccb" />
+            <stop offset=".8" stop-color="#ffc07a" />
+            <stop offset="1" stop-color="#e8873f" />
+          </radialGradient>
+          <linearGradient id="ringA" x1="0" x2="1">
+            <stop offset="0" stop-color="#9cc3dd" stop-opacity="0" />
+            <stop offset=".18" stop-color="#cfe2ee" stop-opacity=".55" />
+            <stop offset=".5" stop-color="#fff1d6" stop-opacity="1" />
+            <stop offset=".82" stop-color="#ffd8a8" stop-opacity=".6" />
+            <stop offset="1" stop-color="#e2793a" stop-opacity="0" />
+          </linearGradient>
+          <radialGradient id="bloom">
+            <stop offset=".4" stop-color="#fff3dc" stop-opacity=".5" />
+            <stop offset=".6" stop-color="#ffd8a0" stop-opacity=".18" />
+            <stop offset="1" stop-color="#ffb066" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <circle r="300" fill="url(#sunCorona)" />
+        <g transform="rotate(-11)">
+          <!-- back half of the rings (behind the star) -->
+          <path d="M -230 0 A 230 34 0 0 1 230 0" fill="none" stroke="url(#ringA)" stroke-width="7" opacity=".28" />
+          <path d="M -230 0 A 230 34 0 0 1 230 0" fill="none" stroke="url(#ringA)" stroke-width="1.6" opacity=".7" />
+          <path d="M -275 0 A 275 44 0 0 1 275 0" fill="none" stroke="url(#ringA)" stroke-width="1" opacity=".35" />
+        </g>
+        <circle r="120" fill="url(#bloom)" />
+        <circle r="58" fill="url(#sunBody)" />
+        <g transform="rotate(-11)">
+          <!-- front half of the rings (crossing in front of the star) -->
+          <path d="M -230 0 A 230 34 0 0 0 230 0" fill="none" stroke="url(#ringA)" stroke-width="9" opacity=".32" />
+          <path d="M -230 0 A 230 34 0 0 0 230 0" fill="none" stroke="url(#ringA)" stroke-width="2.2" />
+          <path d="M -206 0 A 206 29 0 0 0 206 0" fill="none" stroke="url(#ringA)" stroke-width="1" opacity=".55" />
+          <path d="M -275 0 A 275 44 0 0 0 275 0" fill="none" stroke="url(#ringA)" stroke-width="1" opacity=".45" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Moon -->
+    <svg class="moon" data-layer="moon" data-hover viewBox="-30 -30 60 60">
+      <defs>
+        <radialGradient id="moonLit" cx="72%" cy="28%" r="85%">
+          <stop offset="0" stop-color="#e9d6b4" />
+          <stop offset=".45" stop-color="#7a6650" />
+          <stop offset="1" stop-color="#14110f" />
+        </radialGradient>
+      </defs>
+      <circle r="20" fill="url(#moonLit)" />
+      <circle cx="-5" cy="4" r="3.2" fill="#000" opacity=".18" />
+      <circle cx="6" cy="-6" r="2" fill="#000" opacity=".14" />
+      <circle r="20" fill="none" stroke="#ffe6c2" stroke-opacity=".25" />
+    </svg>
+
+    <!-- Spacecraft on an orbit: rises from behind the horizon, sets on the far side -->
+    <svg class="layer layer--orbit" data-layer="orbit" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+      <defs>
+          <radialGradient id="exGlow">
+            <stop offset="0" stop-color="#ffcf8a" stop-opacity=".7" />
+            <stop offset=".45" stop-color="#e2793a" stop-opacity=".28" />
+            <stop offset="1" stop-color="#e2793a" stop-opacity="0" />
+          </radialGradient>
+          <!-- in a vacuum the exhaust has no air to push against: it fans out into a wide, faint cone and is gone in a moment -->
+          <linearGradient id="exPlume" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ffd7a6" stop-opacity=".5"/><stop offset=".25" stop-color="#ff9a45" stop-opacity=".22"/><stop offset=".7" stop-color="#c4531c" stop-opacity=".07"/><stop offset="1" stop-color="#c4531c" stop-opacity="0"/></linearGradient>
+          <linearGradient id="exCore" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff1cf" stop-opacity=".45"/><stop offset=".5" stop-color="#ffb070" stop-opacity=".12"/><stop offset="1" stop-color="#ffb070" stop-opacity="0"/></linearGradient>
+          <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f1ebdf" />
+            <stop offset=".45" stop-color="#b9b2a5" />
+            <stop offset="1" stop-color="#3d3a35" />
+          </linearGradient>
+          <linearGradient id="wing" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8c867c" />
+            <stop offset="1" stop-color="#2b2925" />
+          </linearGradient>
+        </defs>
+      <path id="orbitPath" d="M 430 900 C 640 400, 1280 360, 1560 900" fill="none" />
+      <g class="trails">
+        <path class="trail" data-trail="30" d="M 430 900 C 640 400, 1280 360, 1560 900" style="stroke-width:2.6;stroke-opacity:.06" />
+        <path class="trail" data-trail="60" d="M 430 900 C 640 400, 1280 360, 1560 900" style="stroke-width:2.2;stroke-opacity:.06" />
+        <path class="trail" data-trail="100" d="M 430 900 C 640 400, 1280 360, 1560 900" style="stroke-width:1.9;stroke-opacity:.06" />
+        <path class="trail" data-trail="160" d="M 430 900 C 640 400, 1280 360, 1560 900" style="stroke-width:1.6;stroke-opacity:.06" />
+        <path class="trail" data-trail="240" d="M 430 900 C 640 400, 1280 360, 1560 900" style="stroke-width:1.3;stroke-opacity:.06" />
+        <path class="trail" data-trail="340" d="M 430 900 C 640 400, 1280 360, 1560 900" style="stroke-width:1.05;stroke-opacity:.06" />
+        <path class="trail" data-trail="480" d="M 430 900 C 640 400, 1280 360, 1560 900" style="stroke-width:0.85;stroke-opacity:.06" />
+        <path class="trail" data-trail="700" d="M 430 900 C 640 400, 1280 360, 1560 900" style="stroke-width:0.65;stroke-opacity:.06" />
+      </g>
+      <g id="orbiter" transform="translate(-400 -400)">
+        <g transform="scale(0.3) translate(-140 -35)">
+        <g class="exhaust">
+          <path class="ex__plume" d="M141 30 C 90 18, 10 -6, -90 -22 C -70 10, -70 60, -90 92 C 10 76, 90 52, 141 40 Z" fill="url(#exPlume)" />
+          <path class="ex__plume ex__plume--core" d="M141 32 C 100 27, 40 18, -20 12 C -8 28, -8 42, -20 58 C 40 52, 100 43, 141 38 Z" fill="url(#exCore)" />
+          <ellipse class="ex__glow" cx="122" cy="35" rx="44" ry="17" fill="url(#exGlow)" />
+          <path class="fl fl--out" d="M140 27 C 122 20, 94 25, 58 35 C 94 45, 122 50, 140 43 Z" fill="#c4531c" />
+          <path class="fl fl--mid" d="M140 29.5 C 125 26.5, 106 30, 82 35 C 106 40, 125 43.5, 140 40.5 Z" fill="#ff9a45" />
+          <path class="fl fl--in" d="M140 31.6 C 131 32.6, 120 34, 104 35 C 120 36, 131 37.4, 140 38.4 Z" fill="#fff1cf" />
+        </g>
+        <path d="M176 44 L214 62 L240 62 L222 44 Z" fill="url(#wing)" />
+        <path d="M138 27 L160 22 L262 23 Q304 28 318 35 Q304 42 262 47 L160 48 L138 43 Z" fill="url(#hull)" />
+        <path d="M160 22 L262 23 Q304 28 318 35" fill="none" stroke="#fff6e6" stroke-opacity=".8" stroke-width="1" />
+        <path d="M168 23 L192 8 L214 8 L206 23 Z" fill="url(#wing)" />
+        <path d="M272 29 Q292 30 302 35 L272 35 Z" fill="#9cc3dd" />
+        <path d="M274 30 Q288 31 295 33" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="1" />
+        <path d="M160 38 L250 38" stroke="#e2793a" stroke-width="2.2" />
+        <path d="M188 24 L188 47 M226 23.5 L226 47.5" stroke="#000" stroke-opacity=".22" />
+        <path d="M138 28.5 L148 30.5 L148 39.5 L138 41.5 Z" fill="#2b2925" stroke="#8c867c" stroke-width=".8" />
+        <circle class="craft__nav" cx="203" cy="8" r="2.4" fill="#e2793a" />
+        </g>
+      </g>
+    </svg>
+
+    <!-- Planet + dunes: same coordinate system, separate layers -->
+    <svg class="layer layer--planet" data-layer="planet" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <radialGradient id="atmo" gradientUnits="userSpaceOnUse" cx="800" cy="2330" r="1800">
+          <stop offset=".9" stop-color="#ffcf96" stop-opacity="0" />
+          <stop offset=".93" stop-color="#ffd7a6" stop-opacity=".5" />
+          <stop offset=".955" stop-color="#e2793a" stop-opacity=".16" />
+          <stop offset="1" stop-color="#e2793a" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="pBody" gradientUnits="userSpaceOnUse" x1="0" y1="650" x2="0" y2="1150">
+          <stop offset="0" stop-color="#e3be86" />
+          <stop offset=".18" stop-color="#b5824c" />
+          <stop offset=".5" stop-color="#5c3a20" />
+          <stop offset="1" stop-color="#120c08" />
+        </linearGradient>
+        <radialGradient id="pLit" gradientUnits="userSpaceOnUse" cx="1250" cy="620" r="900">
+          <stop offset="0" stop-color="#fff0d6" stop-opacity=".45" />
+          <stop offset="1" stop-color="#fff0d6" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="pShade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1600" y2="0">
+          <stop offset="0" stop-color="#05060a" stop-opacity=".6" />
+          <stop offset=".45" stop-color="#05060a" stop-opacity="0" />
+        </linearGradient>
+        <clipPath id="pClip"><circle cx="800" cy="2330" r="1680" /></clipPath>
+      </defs>
+      <circle cx="800" cy="2330" r="1800" fill="url(#atmo)" />
+      <circle cx="800" cy="2330" r="1680" fill="url(#pBody)" />
+      <g clip-path="url(#pClip)" fill="none" stroke="#3b2414">
+        <circle cx="800" cy="2330" r="1640" stroke-width="26" stroke-opacity=".1" />
+        <circle cx="800" cy="2330" r="1590" stroke-width="44" stroke-opacity=".08" />
+        <circle cx="800" cy="2330" r="1520" stroke-width="70" stroke-opacity=".07" />
+      </g>
+      <circle cx="800" cy="2330" r="1680" fill="url(#pLit)" />
+      <circle cx="800" cy="2330" r="1680" fill="url(#pShade)" />
+      <circle cx="800" cy="2330" r="1683" fill="none" stroke="#ffd9a6" stroke-width="7" stroke-opacity=".28" />
+      <circle cx="800" cy="2330" r="1680" fill="none" stroke="#fff1db" stroke-width="1.6" stroke-opacity=".9" />
+    </svg>
+
+    <svg class="layer layer--far" data-layer="far" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="duneFar" gradientUnits="userSpaceOnUse" x1="0" y1="700" x2="0" y2="1000">
+          <stop offset="0" stop-color="#c99c64" />
+          <stop offset=".45" stop-color="#5e3d22" />
+          <stop offset="1" stop-color="#0d0a08" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#duneFar)" d="M0 762 C 180 722 300 747 430 737 C 600 722 700 692 860 714 C 1010 734 1120 702 1260 718 C 1400 734 1500 710 1600 722 L1600 1700 L0 1700 Z" />
+      <path fill="none" stroke="#ffe2b8" stroke-opacity=".35" stroke-width="1.2" d="M430 737 C 600 722 700 692 860 714 C 1010 734 1120 702 1260 718" />
+    </svg>
+
+    <svg class="layer layer--near" data-layer="near" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="duneNear" gradientUnits="userSpaceOnUse" x1="0" y1="780" x2="0" y2="1020">
+          <stop offset="0" stop-color="#8a5e37" />
+          <stop offset=".35" stop-color="#3a2516" />
+          <stop offset=".8" stop-color="#0b0907" />
+          <stop offset="1" stop-color="#05060a" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#duneNear)" d="M0 822 C 140 792 260 802 380 810 C 540 820 640 780 820 792 C 960 802 1080 832 1220 814 C 1380 794 1480 807 1600 800 L1600 1700 L0 1700 Z" />
+      <path fill="none" stroke="#ffcf96" stroke-opacity=".3" stroke-width="1.2" d="M640 780 C 700 778 760 786 820 792 C 960 802 1080 832 1220 814" />
+    </svg>
+
+    <div class="hero__fade"></div>
+  </div>
+
+  <div class="hero__body wrap" data-hero-body>
+    <p class="label hero__kicker" data-hero-fade>{person.coords} · {person.location}</p>
+    <h1 class="hero__title" aria-label={person.name}>
+      <span class="hero__line" data-hero-line aria-hidden="true">{person.first}</span>
+      <span class="hero__line hero__line--b" data-hero-line aria-hidden="true">{person.last}</span>
+    </h1>
+    <!-- Cadet 01 sits on the H, Cadet 02 on the R, Cadet 03 hangs from the T (placed and animated by scripts/crew.ts) -->
+    <div class="cadet cadet--h" data-cadet1>
+      <div class="cadet__pose" data-pose>
+        <button type="button" class="mascot cadet__btn" aria-label="Cadet 01, on the H: click to see what he does next"><svg viewBox={box.cadet} aria-hidden="true" set:html={cadet('lean', 'k1', true, ACCENT.c1, { num: '01', rod: true })} /></button>
+        <svg class="cadet__fx" viewBox={box.cadet} aria-hidden="true"><path data-fishline d="" fill="none" stroke="rgba(237,229,213,.75)" stroke-width="1.1"/><circle data-bob r="2.6" fill="#e2793a" stroke="#fff" stroke-width=".8"/><path data-star d="M0 -5.5 L1.5 -1.5 L5.5 0 L1.5 1.5 L0 5.5 L-1.5 1.5 L-5.5 0 L-1.5 -1.5 Z" fill="#ffd27a" opacity="0"/></svg>
+      </div>
+      <span class="cadet__zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>
+      <p class="fly__say" aria-hidden="true" data-say></p>
+    </div>
+    <div class="cadet cadet--sit" data-cadet2>
+      <button type="button" class="mascot cadet__btn" aria-label="Cadet 02, sitting on the R: say hello"><svg viewBox={box.cadet} aria-hidden="true" set:html={cadet('sit', 'k2', false, ACCENT.c2, { num: '02', thigh: 0.42 })} /></button>
+      <p class="fly__say" aria-hidden="true" data-say></p>
+    </div>
+    <div class="cadet cadet--hang" data-cadet3>
+      <div class="cadet__swing" data-swing><button type="button" class="mascot cadet__btn" aria-label="Cadet 03, hanging from the T: say hello"><svg viewBox={box.cadet} aria-hidden="true" set:html={cadet('hang1', 'k3', false, ACCENT.c3, { num: '03', arm: 1.45 })} /></button></div>
+      <p class="fly__say" aria-hidden="true" data-say></p>
+    </div>
+    <p class="hero__sub" data-hero-fade>Software engineer charting a course through</p>
+    <p class="hero__role" data-hero-fade aria-live="polite"><span data-rotor>{person.roles[0]}</span></p>
+    <div class="hero__cta" data-hero-fade>
+      <a class="btn btn--solid" href="#missions" data-hover data-magnetic>View projects</a>
+      <a class="btn" href="#comms" data-hover data-magnetic>Get in touch</a>
+    </div>
+  </div>
+
+  <div class="hero__foot wrap" data-hero-fade>
+    <p class="label"><span class="pip"></span>{person.status}</p>
+    <p class="label scrollcue">Scroll to begin descent <i></i></p>
+  </div>
+</section>
+
+<script define:vars={{ roles: person.roles }}>
+  window.__ROLES__ = roles;
+</script>
+
+<style>
+  .hero { position: relative; height: 100svh; min-height: 640px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+  .scene { position: absolute; inset: 0; }
+  .scene > * { position: absolute; will-change: transform; }
+  .layer { inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .layer, .sky-glow, .hero__fade, .sun__rays { pointer-events: none; }
+  .layer--orbit :global(#orbiter) { pointer-events: visiblePainted; cursor: pointer; }
+  .sky-glow {
+    inset: -20% -20% auto auto; width: 90vw; height: 90vw; max-width: 1400px; max-height: 1400px; right: -28vw; top: -48vw;
+    background: radial-gradient(circle at center, rgba(255, 190, 120, 0.16), rgba(226, 121, 58, 0.06) 35%, transparent 62%);
+  }
+  .sun { right: -4vw; top: -7vh; width: clamp(300px, 36vw, 600px); aspect-ratio: 1; }
+  .sun__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .sun__rays {
+    position: absolute; inset: 8%; border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg, rgba(255, 222, 180, 0.09) 0deg 1.4deg, transparent 1.4deg 9deg);
+    -webkit-mask: radial-gradient(circle, #000 12%, transparent 52%); mask: radial-gradient(circle, #000 12%, transparent 52%);
+    animation: spin 160s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .moon { left: 52%; top: 12%; width: clamp(26px, 2.6vw, 40px); height: auto; }
+
+  .layer--orbit .trail { fill: none; stroke: #ffcf96; stroke-linecap: round; }
+  .fl { transform-box: fill-box; transform-origin: 100% 50%; animation: hfl 0.12s steps(2) infinite alternate; }
+  .fl--mid { animation-duration: 0.09s; }
+  .fl--in { animation-duration: 0.07s; }
+  @keyframes hfl { from { transform: scaleX(1.12) scaleY(0.94); } to { transform: scaleX(0.84) scaleY(1.05); } }
+  .ex__plume { transform-box: fill-box; transform-origin: 100% 50%; animation: hplume 0.22s ease-in-out infinite alternate; }
+  .ex__plume--core { animation-duration: 0.15s; }
+  @keyframes hplume { from { opacity: 1; transform: scaleY(1.04); } to { opacity: 0.72; transform: scaleY(0.94) scaleX(0.96); } }
+  .ex__glow { transform-box: fill-box; transform-origin: 80% 50%; animation: hglow 0.5s ease-in-out infinite alternate; }
+  @keyframes hglow { to { transform: scale(0.8); opacity: 0.75; } }
+  .craft__nav { animation: navlight 1.6s steps(1) infinite; }
+  @keyframes navlight { 0% { opacity: 1; } 12% { opacity: 0.15; } }
+
+  .hero__fade { left: 0; right: 0; bottom: -1px; height: 42%; background: linear-gradient(to bottom, color-mix(in srgb, var(--void) 0%, transparent), color-mix(in srgb, var(--void) 55%, transparent) 55%, var(--void)); }
+
+  .hero__body { position: relative; z-index: 2; margin-top: -6vh; pointer-events: none; max-width: 1560px; }
+  .hero__body a, .hero__body button { pointer-events: auto; }
+  .moon, .sun__svg { cursor: pointer; }
+  .hero__kicker { margin-bottom: 22px; }
+  /* "UTOCHKIN" is ~7.9em wide (Michroma + tracking). 10.4vw keeps it inside the content width at every size; the hero row is wider (1560px) so it can reach 156px on large screens. */
+  .hero__title { font-size: clamp(30px, 10.4vw, 156px); line-height: 0.98; letter-spacing: 0.04em; text-transform: uppercase; }
+  .hero__line { display: block; }
+  .hero__line--b { color: transparent; -webkit-text-stroke: 1.4px rgba(237, 229, 213, 0.95); }
+  /* neon: a warm glow around the tubes (solid letters: text-shadow; outline letters: drop-shadow follows the stroke) */
+  /* the glow is drawn once into the title's own layer, then just moved when the hero scrolls */
+  .hero__title { will-change: transform; }
+  /* two glow layers: as strong as it can be while scrolling stays smooth (a third layer doubled the slow frames) */
+  .hero__line { text-shadow: var(--neon-text); }
+  .hero__line--b { text-shadow: none; filter: drop-shadow(0 0 0.045em rgba(255, 236, 214, 1)) drop-shadow(0 0 0.22em rgba(226, 121, 58, 0.8)); }
+  :global(html[data-theme='day']) .hero__line { text-shadow: 0 0 0.12em rgba(226, 121, 58, 0.22); }
+  :global(html[data-theme='day']) .hero__line--b { filter: none; }
+  .hero__sub { margin-top: 28px; font-size: clamp(16px, 1.5vw, 19px); color: var(--dim); }
+  .hero__role { display: block; overflow: hidden; height: 1.5em; margin-top: 6px; font: 400 clamp(16px, 2.1vw, 28px)/1.5 var(--display); color: var(--sand); }
+  .hero__role span { display: block; white-space: nowrap; }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+  .hero__foot {
+    position: absolute; left: 0; right: 0; bottom: calc(9vh + 18px); z-index: 2;
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; max-width: none;
+  }
+  .pip { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--spice); margin-right: 10px; box-shadow: 0 0 12px var(--spice); }
+  .scrollcue { display: flex; align-items: center; gap: 12px; }
+  .scrollcue i { position: relative; width: 1px; height: 34px; background: var(--line-strong); overflow: hidden; }
+  .scrollcue i::after { content: ''; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: var(--ivory); animation: drip 2s var(--ease) infinite; }
+  @keyframes drip { to { top: 110%; } }
+  @media (max-width: 640px) {
+    .hero__body { margin-top: -12vh; }
+    .scrollcue { display: none; }
+    .sun { right: -150px; top: -70px; width: 320px; }
+    .moon { left: 18%; top: 14%; }
+  }
+</style>

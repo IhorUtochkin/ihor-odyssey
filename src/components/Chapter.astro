@@ -1,0 +1,6 @@
+---
+import { chapters } from '../data/site';
+const { id } = Astro.props;
+const c = chapters[id];
+---
+<p class="chapter"><span>Chapter {c.num} — {c.label}</span><em>{c.plain}</em></p>

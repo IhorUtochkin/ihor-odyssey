@@ -1,0 +1,14 @@
+---
+// Cadet, the site's astronaut (see scripts/crew.ts for his story).
+// Two drawings: hanging on to the screen edge, and floating in zero gravity.
+// Hover (the camera drone) is paused for now; his code stays in scripts/crew.ts.
+import { cadet, box } from '../lib/mascots';
+---
+<!-- The floating Cadet 01 is off for now (he sits on the H in the hero instead). To bring him back, restore:
+<div class="fly fly- -cadet" data-fly-cadet>
+  <button type="button" class="mascot fly__body" data-mascot="cadet" aria-label="Cadet, the astronaut: say hello">
+    <svg viewBox={box.cadet} aria-hidden="true" set:html={cadet('hang', 'k1')} />
+  </button>
+  <p class="fly__say" aria-hidden="true" data-say></p>
+</div>
+  and call startCadet() in scripts/crew.ts -->

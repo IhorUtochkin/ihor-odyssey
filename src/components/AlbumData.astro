@@ -1,0 +1,8 @@
+---
+// The albums and the scenes they use, as data for the viewer (one copy per page).
+import { albums } from '../data/site';
+import { scenes } from '../lib/scenes';
+const used = [...new Set(albums.flatMap((a) => a.photos.map((p) => p.scene)))];
+const json = JSON.stringify({ albums, scenes: Object.fromEntries(used.map((k) => [k, scenes[k]])) }).replace(/</g, '\\u003c');
+---
+<script type="application/json" id="album-data" set:html={json} />

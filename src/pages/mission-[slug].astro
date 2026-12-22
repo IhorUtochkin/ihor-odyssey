@@ -1,0 +1,90 @@
+---
+import Sub from '../layouts/Sub.astro';
+import { missions, disciplines } from '../data/site';
+import { patchSVG } from '../lib/planet';
+
+export function getStaticPaths() {
+  return missions.map((m, i) => ({ params: { slug: m.code.toLowerCase() }, props: { i } }));
+}
+const { i } = Astro.props;
+const m = missions[i];
+const prev = missions[(i - 1 + missions.length) % missions.length];
+const next = missions[(i + 1) % missions.length];
+const worldName: Record<string, string> = { ocean: 'Ocean world', gas: 'Gas giant', desert: 'Arena desert', forest: 'Forest world', ice: 'Ice world', data: 'Survey world', lava: 'Lava world', crystal: 'Crystal world', earth: 'Small world', bloom: 'Bloom world' };
+const steps = m.story ? [['The problem', m.story.problem], ['My role', m.story.role], ['How I built it', m.story.approach], ['Result', m.story.result], ['What I learned', m.story.learned]] : [];
+// Media slots: real files from data first, then empty slots that can be filled in /#admin.
+const slots = m.status === 'Deployed' || m.status === 'In flight' ? 3 : 0;
+const media = Array.from({ length: Math.max(slots, m.media?.length || 0) }, (_, k) => m.media?.[k]);
+const fields = m.disc.map((k) => disciplines.find((d) => d.key === k)).filter(Boolean);
+---
+<Sub title={m.name} description={m.text} back={{ href: 'index.html#missions', label: 'All missions' }}>
+  <section class="dos wrap">
+    <div class="dos__hero">
+      <div class="dos__patch" data-bigpatch><svg viewBox="0 0 120 120" aria-hidden="true" data-patch={m.code} data-world={m.world} data-year={m.year} set:html={patchSVG(m)} /></div>
+      <div>
+        <p class="chapter"><span>Mission {m.code}</span><em>Project</em></p>
+        <p class="label dos__kind">{m.kind}</p>
+        <h1 class="dos__t" data-title>{m.name}</h1>
+        <p class="dos__lede">{m.text}</p>
+        {(m.link || m.repo) && (
+          <div class="dos__ctas">
+            {m.link && <a class="btn btn--solid" href={m.link} target="_blank" rel="noopener" data-hover>Visit ↗</a>}
+            {m.repo && <a class="btn" href={m.repo} target="_blank" rel="noopener" data-hover>Source code ↗</a>}
+          </div>
+        )}
+      </div>
+    </div>
+
+    <dl class="dos__params" data-reveal>
+      <div class="dos__param"><dt>Status</dt><dd><span class={`dot dot--${m.status.replace(' ', '-').toLowerCase()}`}></span>{m.status}</dd></div>
+      <div class="dos__param"><dt>Window</dt><dd>{m.year}</dd></div>
+      <div class="dos__param"><dt>World</dt><dd>{worldName[m.world || 'data']}</dd></div>
+      <div class="dos__param"><dt>Fields</dt><dd>{fields.map((f, k) => <>{k > 0 && ' · '}<a href={`field-${f!.key}.html`} data-hover>{f!.title}</a></>)}</dd></div>
+    </dl>
+
+    {media.length > 0 && (
+      <div class="dos__gal" data-reveal>
+        {media.map((md, k) => (
+          <figure class={`dos__fig${md ? '' : ' is-empty'}${k === 0 ? ' dos__fig--wide' : ''}`} data-lightbox>
+            <div class="dos__shot" data-img={`m-${m.code}-${k}`} data-img-label={`${m.code} screenshot ${k + 1}`}>
+              {md ? <img src={md.src} alt={md.caption} loading="lazy" /> : <span class="label">Screenshot {k + 1}</span>}
+            </div>
+            {md && <figcaption class="label">{md.caption}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    )}
+
+    {steps.length > 0 && (
+      <div class="dos__block" data-reveal>
+        <p class="dos__h">Case study</p>
+        <div class="case">
+          {steps.map(([h, t], k) => (
+            <div class="case__row">
+              <span class="case__n">{String(k + 1).padStart(2, '0')}</span>
+              <h2 class="case__h">{h}</h2>
+              <p class="case__t">{t}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {m.notes && (
+      <div class="dos__block" data-reveal>
+        <p class="dos__h">{m.story ? 'Key points' : (m.status === 'Planned' || m.status === 'Concept' ? 'Flight plan' : 'Mission notes')}</p>
+        <ol class="dos__notes">{m.notes.map((n) => <li>{n}</li>)}</ol>
+      </div>
+    )}
+
+    <div class="dos__block" data-reveal>
+      <p class="dos__h">Systems on board</p>
+      <div class="dos__tags">{m.stack.map((s) => <span class="tag">{s}</span>)}</div>
+    </div>
+
+    <nav class="dos__pn" aria-label="Other missions">
+      <a href={`mission-${prev.code.toLowerCase()}.html`} class="dos__pnl" data-hover><span class="label">← Previous mission</span><strong>{prev.name}</strong></a>
+      <a href={`mission-${next.code.toLowerCase()}.html`} class="dos__pnl dos__pnl--r" data-hover><span class="label">Next mission →</span><strong>{next.name}</strong></a>
+    </nav>
+  </section>
+</Sub>

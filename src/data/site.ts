@@ -1,0 +1,414 @@
+// ─────────────────────────────────────────────────────────────
+//  All site content lives here. Edit this file to change text.
+// ─────────────────────────────────────────────────────────────
+
+export const person = {
+  name: 'Ihor Utochkin',
+  first: 'Ihor',
+  last: 'Utochkin',
+  email: 'utochkinihor@gmail.com',
+  // TODO: put your real profile links here
+  linkedin: '#',
+  github: '#',
+  cvUrl: '#', // e.g. '/Ihor_Utochkin_CV.pdf' after you add it to /public
+  location: 'Sligo, Ireland',
+  coords: '54.2766° N · 8.4761° W',
+  timezone: 'Europe/Dublin',
+  status: 'Seeking 2027 internships · open to relocation',
+  roles: [
+    'software engineering',
+    'AI & machine learning',
+    'applied mathematics',
+    'aerospace',
+    'game development',
+    'photography',
+  ],
+};
+
+// `label` is the themed name; `plain` is the plain-English meaning for recruiters.
+export const nav = [
+  { id: 'origin', label: 'Origin', plain: 'About me' },
+  { id: 'missions', label: 'Missions', plain: 'Projects' },
+  { id: 'disciplines', label: 'Disciplines', plain: 'Skills' },
+  { id: 'log', label: 'Flight log', plain: 'Experience' },
+  { id: 'trajectory', label: 'Trajectory', plain: 'Goals' },
+  { id: 'comms', label: 'Contact', plain: 'Get in touch' },
+];
+
+export const chapters: Record<string, { num: string; label: string; plain: string }> = {
+  origin: { num: 'I', label: 'Origin', plain: 'About me' },
+  missions: { num: 'II', label: 'Missions', plain: 'Projects' },
+  disciplines: { num: 'III', label: 'Disciplines', plain: 'Skills' },
+  log: { num: 'IV', label: 'Flight log', plain: 'Experience' },
+  trajectory: { num: 'V', label: 'Trajectory', plain: 'Goals & roadmap' },
+  'off-duty': { num: 'VI', label: 'Off duty', plain: 'Hobbies' },
+  comms: { num: 'VII', label: 'Contact', plain: 'Get in touch' },
+};
+
+export const manifesto =
+  'I started out building games. Somewhere between a pathfinding algorithm and a linear algebra lecture, I noticed the games were never the point — the systems underneath them were. Today I ship production software, study the mathematics of machine learning, and point everything I learn at one horizon: intelligent systems that think, decide and, one day, fly.';
+
+// Origin "flight console": four instruments. Degree progress is calculated live.
+export const telemetry = {
+  production: { value: '01', label: 'Production system, built solo', note: 'Future Cast · on Azure' },
+  languages: { human: ['EN', 'UK', 'RU', 'BG'], code: ['C#', 'TS', 'JS', 'SQL', 'Kotlin', 'Python', 'C++', 'Java'] },
+  degree: { start: '2024-09-01', end: '2028-05-31', label: 'BSc (Hons) progress', note: 'Graduating May 2028' },
+  crew: { value: '04', label: 'Engineers on the team I lead', note: 'Project 300' },
+};
+
+// "Now": what you are doing this month. Update it (or edit it in /#admin) every few weeks.
+export const now = {
+  updated: 'December 2026',
+  items: [
+    { k: 'Leading', v: 'Project 300 — a four-person multiplayer MOBA in Unity' },
+    { k: 'Shipping', v: 'Future Cast production system — solo, on Azure' },
+    { k: 'Studying', v: 'CS50 AI with Python and mathematics for machine learning' },
+    { k: 'Training', v: 'Goju-ryu karate and Brazilian Jiu-Jitsu' },
+  ],
+};
+
+export const toolkit = [
+  { group: 'Languages', items: ['C#', 'TypeScript', 'JavaScript', 'SQL', 'Kotlin', 'Python', 'C++', 'Java'] },
+  { group: 'Frameworks & engines', items: ['ASP.NET Core', 'EF Core', 'React', 'Jetpack Compose', 'Unity', 'Unreal Engine'] },
+  { group: 'Cloud, data & tools', items: ['Azure', 'SQL Server', 'Git', 'GitHub', 'Blender'] },
+  { group: 'Foundations', items: ['Data structures', 'Algorithms', 'OOP', 'Linear algebra', 'Probability'] },
+];
+
+// Your photo for the crew card in "Origin / About me".
+// Put the file in /public (for example /public/ihor.jpg) and set photo: '/ihor.jpg'.
+export const crew = {
+  photo: '',
+  callsign: 'UTOCHKIN-01',
+  role: 'Software engineer',
+  base: 'Sligo, Ireland',
+};
+
+
+export const disciplines = [
+  {
+    key: 'software',
+    title: 'Software engineering',
+    line: 'Production systems, from database schema to cloud deployment.',
+    body: 'Sole developer of a live management system at Future Cast — architecture, data models, APIs, front end and Azure deployment.',
+    tags: ['ASP.NET Core', 'EF Core', 'React', 'TypeScript', 'SQL Server', 'Azure'],
+  },
+  {
+    key: 'ai',
+    title: 'AI & machine learning',
+    line: 'Learning how machines learn — and how to make them decide well.',
+    body: 'Working through CS50 AI and Harvard ML with Python, building search, analytics and prediction systems on the way to a Master’s.',
+    tags: ['Python', 'Search & planning', 'Predictive modelling', 'Data analytics'],
+  },
+  {
+    key: 'math',
+    title: 'Applied mathematics',
+    line: 'The language underneath everything else on this page.',
+    body: 'Mathematics I–IV at ATU, plus DeepLearning.AI’s Mathematics for ML: linear algebra, calculus and probability, each paired with a build.',
+    tags: ['Linear algebra', 'Calculus', 'Probability', 'Numerical computing'],
+  },
+  {
+    key: 'aero',
+    title: 'Aerospace',
+    line: 'The direction my eyes go when I stop looking at a screen.',
+    body: 'Explored seriously as a Master’s route. I bring that curiosity into autonomy, simulation and decision-making under uncertainty.',
+    tags: ['Autonomy', 'Simulation', 'Flight dynamics (interest)', 'Control (interest)'],
+  },
+  {
+    key: 'games',
+    title: 'Game development',
+    line: 'Where it all started — and still the best playground for systems.',
+    body: 'Leading a four-person multiplayer game in Unity with server-side replication. Also Unreal, Blender and pixel art.',
+    tags: ['Unity', 'C#', 'Netcode for GameObjects', 'Unreal Engine', 'Blender'],
+  },
+  {
+    key: 'photo',
+    title: 'Photography',
+    line: 'Light, framing and patience — the same skills, a different lens.',
+    body: 'Professional shoots in my free time, and the go-to photographer for Future Cast when a quick shoot and edit is needed.',
+    tags: ['Portrait', 'Events', 'Editing', 'Composition'],
+  },
+];
+
+export type MissionStatus = 'Deployed' | 'In flight' | 'Planned' | 'Concept';
+
+export const missions: {
+  code: string;
+  name: string;
+  kind: string;
+  status: MissionStatus;
+  disc: string[];
+  year: string;
+  text: string;
+  stack: string[];
+  flagship?: boolean;
+  link?: string;
+  notes?: string[];
+  world?: 'ocean' | 'gas' | 'desert' | 'forest' | 'ice' | 'data' | 'lava' | 'crystal' | 'earth' | 'bloom'; // the planet on the patch
+  // Case study (optional). Shown on the mission page. Write it in your own words.
+  story?: { problem: string; role: string; approach: string; result: string; learned: string };
+  // Screenshots / video stills (optional): files in /public/media, e.g. { src: 'media/fc-dashboard.jpg', caption: 'Dashboard' }.
+  // Empty slots can also be filled from /#admin.
+  media?: { src: string; caption: string }[];
+  repo?: string;
+}[] = [
+  {
+    code: 'FC-01',
+    notes: ['Designed SQL Server data models for HR, projects and reporting', 'Built the back end with ASP.NET Core and EF Core services', 'Developed React and TypeScript interfaces from stakeholder feedback', 'Deployed and maintain the system on Azure — as the sole developer'],
+    world: 'ocean',
+    name: 'Future Cast production system',
+    kind: 'Professional',
+    status: 'Deployed',
+    disc: ['software'],
+    year: '2026',
+    text: 'A production management platform for HR, projects and reporting. I designed and built it alone — SQL Server models, ASP.NET Core and EF Core services, a React interface shaped with stakeholders — and deployed it on Azure.',
+    stack: ['ASP.NET Core', 'EF Core', 'SQL Server', 'React', 'TypeScript', 'Azure'],
+    // DRAFT — check every line and make it yours.
+    story: {
+      problem: 'Future Cast ran HR, projects and reporting across separate tools and spreadsheets. The team needed one system that matched how the company actually works.',
+      role: 'Sole developer, end to end: requirements with stakeholders, data model, back end, front end, deployment and maintenance.',
+      approach: 'SQL Server models first, then ASP.NET Core and EF Core services on top. The React and TypeScript interface was shaped in short feedback rounds with the people who use it.',
+      result: 'Live in production on Azure. I keep maintaining it and ship new features as the company’s needs change.',
+      learned: 'How to own a real system: talk to users early, keep the data model clean, and treat deployment and maintenance as part of the product.',
+    },
+  },
+  {
+    code: 'ODY',
+    notes: ['Literature review and choosing a research supervisor', 'Formulating the research question and hypothesis', 'Methodology and experimental design', 'System implementation and model development', 'Controlled experiments against baselines, then statistical evaluation', 'Scientific report aimed at a conference or journal'],
+    world: 'gas',
+    name: 'Project Odyssey',
+    kind: 'Flagship research',
+    status: 'Planned',
+    disc: ['ai', 'aero', 'math'],
+    year: '2027–28',
+    text: 'Intelligent autonomous decision-making under uncertainty. A full research cycle: literature review, hypothesis, controlled experiments against baselines, statistical evaluation and a paper aimed at a conference or journal.',
+    stack: ['Python', 'Reinforcement learning', 'Probabilistic models', 'Experiment design'],
+    flagship: true,
+  },
+  {
+    code: 'P300',
+    notes: ['Leading a four-person team as Year 3 project lead', 'Server replication with Netcode for GameObjects', 'Server and client both simulate; the server verifies they agree', 'Designed to stay free to play online, with no player-count limit'],
+    world: 'desert',
+    name: 'Project 300 — multiplayer arena',
+    kind: 'Team lead · 4 people',
+    status: 'In flight',
+    disc: ['games', 'software'],
+    year: '2026',
+    text: 'A competitive multiplayer game in Unity. I lead the team and built server replication with Netcode for GameObjects, where server and client both simulate and the server verifies they agree.',
+    stack: ['Unity', 'C#', 'Netcode for GameObjects'],
+    // DRAFT — check every line and make it yours.
+    story: {
+      problem: 'A competitive multiplayer game must feel instant for every player, but stay fair: no client should be able to decide the outcome alone.',
+      role: 'Project lead of a four-person team (Year 3 thesis project) and the engineer behind networking and replication.',
+      approach: 'Server-authoritative design with Netcode for GameObjects. Server and clients both simulate; the server verifies that they agree and corrects them when they do not.',
+      result: 'In development. Core replication works; the aim is a game that stays free to play online with no player-count limit.',
+      learned: 'Leading people is its own engineering problem: clear ownership, small milestones and honest stand-ups matter as much as code.',
+    },
+  },
+  {
+    code: 'HWT',
+    notes: ['Native Android app in Kotlin with Jetpack Compose and Material 3', 'Local CRUD storage for habits and wellness entries', 'Camera capture with CameraX', 'Adaptive layouts from phone to tablet'],
+    world: 'forest',
+    name: 'Habit & Wellness Tracker',
+    kind: 'Independent Android app',
+    status: 'In flight',
+    disc: ['software'],
+    year: '2026',
+    text: 'A native Android app with local CRUD, camera capture and layouts that adapt from phone to tablet.',
+    stack: ['Kotlin', 'Jetpack Compose', 'Material 3', 'CameraX'],
+  },
+  {
+    code: 'PTH',
+    notes: ['Planned after Harvard CS50 AI with Python', 'Interactive maps where you watch search algorithms think', 'Compare A*, BFS and other strategies side by side'],
+    world: 'ice',
+    name: 'Pathfinder',
+    kind: 'AI build',
+    status: 'Planned',
+    disc: ['ai'],
+    year: '2027',
+    text: 'An interactive simulator for intelligent navigation and search algorithms — watch A*, BFS and friends reason through a map.',
+    stack: ['Python', 'Search', 'Visualisation'],
+  },
+  {
+    code: 'TLM',
+    notes: ['Planned after Introduction to Data Science with Python', 'Generate flight-like telemetry from a simulation', 'Clean, analyse and forecast it with predictive models'],
+    world: 'data',
+    name: 'Telemetry',
+    kind: 'Data build',
+    status: 'Planned',
+    disc: ['ai', 'aero'],
+    year: '2027',
+    text: 'Simulation data analytics and predictive modelling: generate flight-like telemetry, clean it, and forecast what happens next.',
+    stack: ['Python', 'pandas', 'Modelling'],
+  },
+  {
+    code: 'SNT',
+    notes: ['Planned after Harvard\'s Machine Learning and AI with Python', 'End-to-end: dataset, features, model, evaluation', 'A risk prediction system with honest metrics'],
+    world: 'lava',
+    name: 'Sentinel',
+    kind: 'ML build',
+    status: 'Planned',
+    disc: ['ai'],
+    year: '2027',
+    text: 'A machine-learning risk prediction system, built end to end from dataset to evaluated model.',
+    stack: ['Python', 'scikit-learn', 'Evaluation'],
+  },
+  {
+    code: 'AXM',
+    notes: ['Each build pairs with a DeepLearning.AI mathematics course', 'Axiom I — linear algebra and numerical computing', 'Axiom II — calculus and numerical optimisation', 'Axiom III — probability and uncertainty modelling'],
+    world: 'crystal',
+    name: 'Axiom I · II · III',
+    kind: 'Mathematics builds',
+    status: 'Planned',
+    disc: ['math', 'ai'],
+    year: '2027',
+    text: 'Three builds that turn maths into code: linear algebra and numerical computing, calculus and numerical optimisation, probability and uncertainty modelling.',
+    stack: ['Python', 'NumPy', 'Optimisation'],
+  },
+  {
+    code: 'ASW',
+    notes: ['My previous portfolio, still live', 'A small procedural 3D planet you can walk around', 'Procedural assets only — no imported models'],
+    world: 'earth',
+    name: 'A Small World',
+    kind: 'Previous portfolio',
+    status: 'Deployed',
+    disc: ['games', 'software'],
+    year: '2025',
+    text: 'My earlier portfolio: a small procedural 3D planet you can walk around.',
+    stack: ['Three.js', 'Procedural 3D'],
+    link: 'https://ihorutochkin.pages.dev',
+  },
+  {
+    code: 'KND',
+    notes: ['A long-term personal game project', 'The only objective: leave the world a little better than you found it', 'The spirit of this whole site comes from it'],
+    world: 'bloom',
+    name: 'Kindness Simulator',
+    kind: 'Long-term game',
+    status: 'Concept',
+    disc: ['games'],
+    year: '∞',
+    text: 'A game where your only objective is to leave the world a little better than you found it.',
+    stack: ['Game design'],
+  },
+];
+
+export const log = [
+  {
+    slug: 'future-cast',
+    when: 'Apr 2026 — now',
+    notes: ['Sole developer of a production management system, from architecture to deployment on Azure', 'Built SQL Server data models and ASP.NET Core / EF Core services for HR, projects and reporting', 'Developed React and TypeScript interfaces based on stakeholder requirements and feedback', 'Also the go-to photographer for quick shoots and edits'],
+    role: 'Software Development Engineer Intern',
+    org: 'Future Cast R&D Centre · Ireland',
+    text: 'Sole developer of a production management system, from architecture to deployment on Azure.',
+  },
+  {
+    slug: 'atu',
+    when: 'Sep 2024 — May 2028',
+    notes: ['BSc (Hons) in Computing in Software Development (Level 8), expected May 2028', 'BSc in Computing in Games Development (Level 7), expected May 2027', 'Coursework: Mathematics I–IV, Data Structures and Algorithms, OOP, Software Quality and Testing, Database Technology', 'Upcoming: AI, Machine Learning, Data Analytics, Advanced Programming, Cloud and Secure Software Development', 'Student Senator, Faculty of Science representative and Student Ambassador'],
+    role: 'BSc (Hons) Computing in Software Development',
+    org: 'Atlantic Technological University · Sligo',
+    text: 'Level 8 honours, with a Level 7 BSc in Games Development in May 2027. Student Senator, Faculty of Science representative and Student Ambassador.',
+  },
+  {
+    slug: 'vitalis',
+    when: 'Jan — Feb 2024',
+    notes: ['Erasmus+ international placement in Germany', 'Created pixel art, Blender 3D models and digital assets'],
+    role: 'Graphic Design Intern (Erasmus+)',
+    org: 'Vitalis · Germany',
+    text: 'Pixel art, Blender 3D models and digital assets during an international placement.',
+  },
+  {
+    slug: 'telus',
+    when: 'Feb 2022 — Jan 2023',
+    notes: ['Supported players of Epic Games Store, Fortnite and Rocket League', 'Resolved issues while meeting performance targets'],
+    role: 'Technical Support Agent',
+    org: 'TELUS International · Bulgaria',
+    text: 'Solved Epic Games Store, Fortnite and Rocket League issues while meeting performance targets.',
+  },
+];
+
+export const trajectory = [
+  {
+    when: 'Now',
+    title: 'Foundations',
+    here: true,
+    items: ['Year 3, BSc at ATU Sligo', 'Harvard CS50 AI with Python', 'DeepLearning.AI — Mathematics for ML (in progress)'],
+  },
+  {
+    when: '2027',
+    title: 'Three parallel tracks',
+    items: [
+      'AI & ML: Pathfinder → Telemetry → Sentinel, HarvardX certificate',
+      'Mathematics: Axiom I → II → III, DeepLearning.AI specialization',
+      'ATU: Year 4 Honours — AI, ML, data analytics, advanced programming',
+    ],
+  },
+  {
+    when: '2027 — 28',
+    title: 'Research',
+    items: ['Literature review and supervisor', 'Project Odyssey: experiments against baselines', 'Paper for a conference or journal'],
+  },
+  {
+    when: '2028',
+    title: 'First-class honours',
+    items: ['Project Horizon research portfolio', 'Reproducible work on GitHub', 'Academic recommendation letters'],
+  },
+  {
+    when: '2028 →',
+    title: 'Master’s in AI & ML',
+    items: ['Graduate programme applications', 'Funding and scholarships', 'A research lab to call home'],
+  },
+];
+
+// Dream destinations — edit freely. status: 'docked' | 'plotted' | 'scanning'
+export const dreamJobs = [
+  { org: 'Future Cast R&D', role: 'Software engineer', status: 'docked' },
+  { org: 'Google DeepMind', role: 'Research engineer', status: 'plotted' },
+  { org: 'European Space Agency', role: 'Autonomy & AI', status: 'plotted' },
+  { org: 'NASA JPL', role: 'Flight software', status: 'scanning' },
+  { org: 'SpaceX', role: 'Software engineer', status: 'scanning' },
+  { org: 'Anywhere building things that fly and think', role: 'Whatever they need', status: 'scanning' },
+];
+
+export const strengths = [
+  'Undefeated against Magnus Carlsen.',
+  'Brown belt in Goju-ryu karate — code reviews stay very polite.',
+  'Ships production software alone without panicking. Mostly.',
+  'Speaks English, Ukrainian, Russian and Bulgarian.',
+];
+
+export const weaknesses = [
+  'Cannot leave a scroll animation alone.',
+  'Will reframe your photo before looking at it.',
+  'Believes every problem is secretly a linear algebra problem.',
+  'White belt in Brazilian Jiu-Jitsu — still tapping. A lot.',
+];
+
+// Photo albums. Sample albums for now, built from illustrated scenes: replace them with your own photos.
+// Each photo is a scene, optionally re-framed: zoom (1 = as is), x / y shift, flip (mirror), tone (mono, warm, cool).
+export type AlbumPhoto = { scene: string; zoom?: number; x?: number; y?: number; flip?: boolean; tone?: 'mono' | 'warm' | 'cool'; cap?: string };
+export type Album = { title: string; place: string; kind: string; photos: AlbumPhoto[] };
+export const albums: Album[] = [
+  { title: 'Atlantic light', place: 'Sligo', kind: 'Landscape', photos: [
+    { scene: 'coast' }, { scene: 'coast', zoom: 1.35, x: -40, y: 20 }, { scene: 'bluehour' }, { scene: 'coast', flip: true },
+    { scene: 'bluehour', zoom: 1.25, y: 30, flip: true }, { scene: 'coast', tone: 'mono' }, { scene: 'coast', zoom: 1.6, x: 50, y: -10, tone: 'warm' },
+  ] },
+  { title: 'Table mountain', place: 'Benbulben', kind: 'Landscape', photos: [
+    { scene: 'mountain' }, { scene: 'mountain', flip: true, zoom: 1.2 }, { scene: 'mountain', zoom: 1.5, x: 30, y: 40 },
+    { scene: 'mountain', tone: 'cool' }, { scene: 'mountain', tone: 'mono', zoom: 1.15, flip: true }, { scene: 'bluehour', zoom: 1.1 },
+  ] },
+  { title: 'Portrait sessions', place: 'Studio', kind: 'Portraits', photos: [
+    { scene: 'portrait' }, { scene: 'portrait', tone: 'mono' }, { scene: 'portrait', flip: true }, { scene: 'portrait', zoom: 1.4, y: -40 },
+    { scene: 'portrait', tone: 'warm', zoom: 1.15 }, { scene: 'portrait', zoom: 1.25, flip: true, tone: 'mono' }, { scene: 'portrait', tone: 'cool' },
+  ] },
+  { title: 'Event night', place: 'Ireland', kind: 'Events', photos: [
+    { scene: 'event' }, { scene: 'event', flip: true }, { scene: 'event', zoom: 1.4, x: -30 }, { scene: 'event', tone: 'warm' },
+    { scene: 'portrait', zoom: 1.3, tone: 'warm' }, { scene: 'event', tone: 'mono', zoom: 1.2 }, { scene: 'event', zoom: 1.6, x: 60, y: 20 }, { scene: 'event', tone: 'cool', flip: true },
+  ] },
+  { title: 'Blue hour', place: 'Atlantic coast', kind: 'Night', photos: [
+    { scene: 'bluehour' }, { scene: 'bluehour', flip: true }, { scene: 'bluehour', zoom: 1.4, y: 40 }, { scene: 'coast', tone: 'cool' }, { scene: 'bluehour', tone: 'mono' },
+  ] },
+  { title: 'Grain & dust', place: 'Somewhere warm', kind: 'Travel', photos: [
+    { scene: 'dunes' }, { scene: 'dunes', flip: true }, { scene: 'dunes', zoom: 1.45, x: -30, y: 30 }, { scene: 'dunes', tone: 'warm' },
+    { scene: 'dunes', tone: 'mono', zoom: 1.2 }, { scene: 'mountain', tone: 'warm', zoom: 1.2 },
+  ] },
+];

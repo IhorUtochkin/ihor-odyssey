@@ -1,0 +1,11 @@
+---
+// One crew member, ready to drop anywhere. Clicking it gives a short line (see scripts/crew.ts).
+import { cadet, hover, box, type CadetPose, type HoverPose } from '../lib/mascots';
+interface Props { kind: 'cadet' | 'hover'; pose?: string; id: string; class?: string; label?: string; static?: boolean }
+const { kind, pose, id, class: cls = '', label, static: still = false } = Astro.props;
+const svg = kind === 'cadet' ? cadet((pose as CadetPose) || 'wave', id) : hover((pose as HoverPose) || 'idle', id);
+const names = { cadet: 'Cadet, the astronaut', hover: 'Hover, the camera drone' };
+---
+{still
+  ? <span class={`mascot mascot--${kind} ${cls}`} aria-hidden="true"><svg viewBox={box[kind]} set:html={svg} /></span>
+  : <button type="button" class={`mascot mascot--${kind} ${cls}`} data-mascot={kind} aria-label={label || `${names[kind]}: say hello`} data-hover><svg viewBox={box[kind]} aria-hidden="true" set:html={svg} /></button>}

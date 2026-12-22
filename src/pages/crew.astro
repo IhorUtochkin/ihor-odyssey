@@ -1,0 +1,58 @@
+---
+// Model sheet for the crew (not linked from the site). Used to review the characters at every size.
+import Sub from '../layouts/Sub.astro';
+import { cadet, hover, box, ACCENT } from '../lib/mascots';
+const rows = [
+  { name: 'Cadet 01', role: 'Spice · brown belt · the clumsy one', poses: ['wave', 'point', 'float', 'hang', 'flail', 'jet', 'reach', 'startle'].map((q) => [q, cadet(q as any, `a${q}`)]) },
+  { name: 'Cadet 02', role: 'Ice · sits on the R', poses: [['sit', cadet('sit', 'b1', false, ACCENT.c2, { num: '02', thigh: 0.42 })], ['wave', cadet('wave', 'b2', false, ACCENT.c2, { num: '02' })], ['point', cadet('point', 'b3', false, ACCENT.c2, { num: '02' })]] },
+  { name: 'Cadet 03', role: 'Gold · hangs on the T', poses: [['hang1', cadet('hang1', 'd1', false, ACCENT.c3, { num: '03', arm: 1.2 })], ['wave', cadet('wave', 'd2', false, ACCENT.c3, { num: '03' })], ['float', cadet('float', 'd3', false, ACCENT.c3, { num: '03' })]] },
+  { name: 'Hover', role: 'Camera drone · the helper', poses: [['idle', hover('idle', 'h1')], ['fly', hover('fly', 'h2')], ['photo', hover('photo', 'h3')]] },
+];
+---
+<Sub title="Crew — model sheet" description="Character model sheet">
+  <meta name="robots" content="noindex" />
+  <section class="ms wrap">
+    <p class="chapter"><span>Model sheet</span><em>The crew</em></p>
+    {rows.map((r) => (
+      <div class="ms__row">
+        <div class="ms__h"><h2>{r.name}</h2><p class="label">{r.role}</p></div>
+        <div class="ms__poses">
+          {r.poses.map(([p, svg]) => (
+            <figure class="ms__f"><svg viewBox={box.cadet} set:html={svg} /><figcaption class="label">{p}</figcaption></figure>
+          ))}
+        </div>
+      </div>
+    ))}
+    <div class="ms__row">
+      <div class="ms__h"><h2>Small sizes</h2><p class="label">64 · 40 · 28 px</p></div>
+      <div class="ms__small">
+        {[64, 40, 28].map((s) => (
+          <div class="ms__sz">
+            <svg height={s} viewBox={box.cadet} set:html={cadet('wave', `cs${s}`)} />
+            <svg height={s} viewBox={box.hover} set:html={hover('idle', `hs${s}`)} />
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="ms__row ms__row--sand">
+      <div class="ms__h"><h2>On the sand</h2><p class="label">Goals section background</p></div>
+      <div class="ms__poses">
+        <svg viewBox="0 0 200 200" set:html={cadet('point', 'cd')} />
+        <svg viewBox="0 0 200 200" set:html={hover('photo', 'hd')} />
+      </div>
+    </div>
+  </section>
+</Sub>
+<style is:global>
+  .ms { padding-top: 130px; }
+  .ms__row { display: grid; gap: 18px; padding: 34px 0; border-bottom: 1px solid var(--line); }
+  @media (min-width: 900px) { .ms__row { grid-template-columns: 220px 1fr; align-items: center; } }
+  .ms__h h2 { font-size: 26px; }
+  .ms__h .label { margin-top: 8px; }
+  .ms__poses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .ms__poses > svg, .ms__f svg { width: 100%; height: auto; background: #0b0d13; border-radius: 14px; border: 1px solid var(--line); }
+  .ms__f { margin: 0; display: grid; gap: 8px; text-align: center; }
+  .ms__row--sand .ms__poses > svg { background: #d2b483; }
+  .ms__small { display: flex; flex-wrap: wrap; gap: 28px; }
+  .ms__sz { display: flex; align-items: end; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #0b0d13; }
+</style>

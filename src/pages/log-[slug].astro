@@ -1,0 +1,54 @@
+---
+import Sub from '../layouts/Sub.astro';
+import { log, missions } from '../data/site';
+import { patchSVG } from '../lib/planet';
+
+export function getStaticPaths() {
+  return log.map((e, i) => ({ params: { slug: e.slug }, props: { i } }));
+}
+const { i } = Astro.props;
+const e = log[i];
+const prev = log[(i - 1 + log.length) % log.length];
+const next = log[(i + 1) % log.length];
+const relatedCodes: Record<string, string[]> = { 'future-cast': ['FC-01'], atu: ['P300', 'ODY', 'AXM'], vitalis: [], telus: [] };
+const related = missions.filter((m) => (relatedCodes[e.slug] || []).includes(m.code));
+---
+<Sub title={e.role} description={e.text} back={{ href: 'index.html#log', label: 'Flight log' }}>
+  <section class="dos wrap">
+    <div class="dos__hero dos__hero--log">
+      <div>
+        <p class="chapter"><span>Flight log entry</span><em>Experience</em></p>
+        <p class="label dos__kind">{e.when}</p>
+        <h1 class="dos__t" data-title>{e.role}</h1>
+        <p class="dos__lede dos__lede--accent">{e.org}</p>
+        <p class="dos__lede">{e.text}</p>
+      </div>
+    </div>
+
+    {e.notes && (
+      <div class="dos__block" data-reveal>
+        <p class="dos__h">Log notes</p>
+        <ol class="dos__notes">{e.notes.map((n) => <li>{n}</li>)}</ol>
+      </div>
+    )}
+
+    {related.length > 0 && (
+      <div class="dos__block" data-reveal>
+        <p class="dos__h">Related missions</p>
+        <div class="dos__mini">
+          {related.map((m) => (
+            <a class="mini" href={`mission-${m.code.toLowerCase()}.html`} data-hover>
+              <svg viewBox="0 0 120 120" aria-hidden="true" data-patch={m.code} data-world={m.world} data-year={m.year} set:html={patchSVG(m)} />
+              <span><span class="label">{m.status} · {m.year}</span><strong>{m.name}</strong></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+
+    <nav class="dos__pn" aria-label="Other entries">
+      <a href={`log-${prev.slug}.html`} class="dos__pnl" data-hover><span class="label">← Previous entry</span><strong>{prev.role}</strong></a>
+      <a href={`log-${next.slug}.html`} class="dos__pnl dos__pnl--r" data-hover><span class="label">Next entry →</span><strong>{next.role}</strong></a>
+    </nav>
+  </section>
+</Sub>

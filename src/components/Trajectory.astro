@@ -1,0 +1,396 @@
+---
+import Chapter from './Chapter.astro';
+import { trajectory, dreamJobs } from '../data/site';
+const statusLabel: Record<string, string> = { docked: 'Docked', plotted: 'Course plotted', scanning: 'Long-range scan' };
+---
+<section class="traj" id="trajectory" data-chapter="Trajectory · Goals" data-sand>
+  <!-- Arrival: the planet's limb and atmosphere, flattening as we descend -->
+  <div class="edge edge--top" aria-hidden="true">
+    <svg class="edge__l" data-limb-glow viewBox="0 0 1600 400" preserveAspectRatio="none">
+      <path fill="#ffd9a6" fill-opacity=".05" d="M0 400 L0 170 Q800 -170 1600 170 L1600 400 Z" />
+      <path fill="#ffd9a6" fill-opacity=".08" d="M0 400 L0 215 Q800 -80 1600 215 L1600 400 Z" />
+      <path fill="#ffe2bb" fill-opacity=".14" d="M0 400 L0 250 Q800 -10 1600 250 L1600 400 Z" />
+    </svg>
+    <svg class="edge__l" data-limb viewBox="0 0 1600 400" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="limbFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e9cf9f" />
+          <stop offset=".55" stop-color="#dcc194" />
+          <stop offset="1" stop-color="#d8bd8f" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#limbFill)" d="M0 400 L0 270 Q800 30 1600 270 L1600 400 Z" />
+      <path fill="#fff4de" fill-opacity=".75" d="M0 270 Q800 30 1600 270 L1600 276 Q800 38 0 276 Z" />
+    </svg>
+  </div>
+
+  <div class="traj__body section wrap">
+    <Chapter id="trajectory" />
+    <div class="t-head">
+      <h2 data-split>Next stop:<br />a Master’s in AI&nbsp;&amp;&nbsp;ML.</h2>
+      <p class="lede">My working roadmap to 2028 and beyond. Three tracks run in parallel, then converge into research and graduate applications.</p>
+    </div>
+
+    <ol class="route" data-route>
+      <span class="route__rail" aria-hidden="true"><i data-route-fill></i></span>
+      <span class="route__craft" aria-hidden="true" data-craft>
+        <span class="rc__smoke"><i></i><i></i><i></i><i></i></span>
+        <span class="rc__glow"></span>
+        <svg viewBox="0 0 28 64">
+          <defs>
+            <linearGradient id="rcBody" x1="0" x2="1"><stop offset="0" stop-color="#5a4632" /><stop offset=".4" stop-color="#2a1e13" /><stop offset="1" stop-color="#0e0a06" /></linearGradient>
+          </defs>
+          <path class="rc__flame" d="M7.5 15.5 C 7.5 9, 11.5 4.5, 14 0 C 16.5 4.5, 20.5 9, 20.5 15.5 Z" fill="#c4531c" />
+          <path class="rc__flame rc__flame--mid" d="M9.5 15.5 C 10 10.5, 12.5 7, 14 3.5 C 15.5 7, 18 10.5, 18.5 15.5 Z" fill="#ff9a45" />
+          <path class="rc__flame rc__flame--in" d="M11.5 15.5 C 12 12.5, 13 10, 14 8 C 15 10, 16 12.5, 16.5 15.5 Z" fill="#fff1cf" />
+          <g class="rc__legs"><path d="M10 22 L4 15.2 M18 22 L24 15.2" stroke="#2a1e13" stroke-width="1.5" stroke-linecap="round" /><path d="M10 26 L6 19 M18 26 L22 19" stroke="#2a1e13" stroke-width=".8" stroke-opacity=".7" /><path d="M2 15.2 L6 15.2 M22 15.2 L26 15.2" stroke="#2a1e13" stroke-width="1.8" stroke-linecap="round" /></g>
+          <path d="M10 15 L18 15 L17 19.5 L11 19.5 Z" fill="#3a2a1b" />
+          <path d="M9 21 L3 30.5 L3 35 L9 31 Z M19 21 L25 30.5 L25 35 L19 31 Z" fill="#a03f13" />
+          <path d="M9 19.5 L19 19.5 L19 46 C 19 54, 16.5 59, 14 63.5 C 11.5 59, 9 54, 9 46 Z" fill="url(#rcBody)" />
+          <path d="M10.4 21 L10.4 46 C 10.4 52, 12 57, 13.4 60.5" fill="none" stroke="#f3e2c4" stroke-opacity=".35" stroke-width=".8" />
+          <rect x="9" y="25" width="10" height="2.2" fill="#a03f13" />
+          <circle cx="14" cy="38" r="2.6" fill="#d8bd8f" stroke="#1d150c" stroke-width="1" />
+        </svg>
+      </span>
+      {trajectory.map((s) => (
+        <li class:list={['step', { 'step--here': s.here }]} data-step>
+          <span class="step__node" aria-hidden="true"></span>
+          <p class="step__when">{s.when}</p>
+          <div>
+            <h3 class="step__t">{s.title}{s.here && <span class="here">You are here · <span data-today>21.12.2026</span></span>}</h3>
+            <ul class="step__list">{s.items.map((i) => <li>{i}</li>)}</ul>
+          </div>
+        </li>
+      ))}
+      <li class="station" aria-label="Station 2028: the rocket lands and refuels for the next mission, research and a Master’s" data-station>
+        <svg class="station__art" viewBox="0 0 285 112" aria-hidden="true">
+          <defs>
+            <radialGradient id="stHeat"><stop offset="0" stop-color="#ffd08f" stop-opacity=".95" /><stop offset=".35" stop-color="#e2793a" stop-opacity=".55" /><stop offset="1" stop-color="#e2793a" stop-opacity="0" /></radialGradient>
+            <linearGradient id="stTank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3826" /><stop offset=".45" stop-color="#2a1e13" /><stop offset="1" stop-color="#170f08" /></linearGradient>
+            <linearGradient id="stDeck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d2d1d" /><stop offset="1" stop-color="#1d150c" /></linearGradient>
+          </defs>
+
+          <!-- ground: horizon line, a little drifted sand, pebbles -->
+          <path d="M0 104.5 L285 104.5" stroke="#1d150c" stroke-opacity=".4" />
+          <path d="M0 105 C 50 103.5 90 107 150 105 S 240 106.5 285 104.8 L285 112 L0 112 Z" fill="#1d150c" fill-opacity=".07" />
+          <ellipse cx="60" cy="105" rx="56" ry="2.6" fill="#1d150c" fill-opacity=".16" />
+          <g fill="#1d150c" fill-opacity=".35"><ellipse cx="121" cy="104" rx="2.2" ry="1" /><ellipse cx="126" cy="104.2" rx="1.2" ry=".6" /><ellipse cx="226" cy="104" rx="1.8" ry=".8" /></g>
+
+          <!-- landing pad: braced legs, deck, hazard ends, target ring, edge lights -->
+          <g class="st__pad">
+            <g stroke="#2a1e13" stroke-linecap="round">
+              <path d="M22 63 L14 104 M98 63 L106 104" stroke-width="2.4" />
+              <path d="M40 63 L40 104 M80 63 L80 104" stroke-width="1.6" />
+              <path d="M40 70 L80 96 M80 70 L40 96 M22 80 L40 86 M98 80 L80 86" stroke-width=".9" stroke-opacity=".75" />
+              <path d="M10 104 L18 104 M102 104 L110 104" stroke-width="2.2" />
+            </g>
+            <rect x="8" y="56" width="104" height="8" rx="1.6" fill="url(#stDeck)" />
+            <path d="M9 56.6 L111 56.6" stroke="#6b5136" stroke-width=".8" />
+            <g fill="#e2793a"><path d="M8 56 h7 l-4.5 8 h-2.5 Z" /><path d="M18 56 h5 l-4.5 8 h-5 Z" opacity=".55" /><path d="M112 56 h-7 l4.5 8 h2.5 Z" /><path d="M102 56 h-5 l4.5 8 h5 Z" opacity=".55" /></g>
+            <ellipse cx="60" cy="56" rx="24" ry="2.2" fill="none" stroke="#e8cf9f" stroke-opacity=".75" stroke-dasharray="2.5 2.5" />
+            <path d="M54 56 L66 56" stroke="#e8cf9f" stroke-opacity=".8" stroke-width=".9" />
+            <g class="st__edge">{Array.from({ length: 7 }, (_, i) => <circle cx={18 + i * 14} cy="60.4" r="1.25" style={`--i:${i}`} />)}</g>
+          </g>
+          <ellipse class="st__heat" cx="60" cy="55.5" rx="36" ry="6.5" fill="url(#stHeat)" />
+          <g class="st__plume"><ellipse cx="38" cy="53" rx="14" ry="4.2" /><ellipse cx="82" cy="53" rx="14" ry="4.2" /></g>
+          <g class="st__steam"><circle cx="14" cy="58" r="3" /><circle cx="106" cy="58" r="3" /><circle cx="20" cy="58" r="2.2" /><circle cx="100" cy="58" r="2.2" /></g>
+
+          <!-- service tower: lattice, two platforms, ladder, mast with beacon -->
+          <g class="st__tower" stroke="#2a1e13" fill="none" stroke-linecap="round">
+            <path d="M132 104 L132 14 M150 104 L150 14 M129 14 L153 14" stroke-width="1.8" />
+            <path d="M132 20 L150 30 L132 40 L150 50 L132 60 L150 70 L132 80 L150 90 L132 100" stroke-width="1" stroke-opacity=".8" />
+            <path d="M127 44 L156 44 M127 74 L156 74" stroke-width="1.6" />
+            <path d="M127 44 L127 40 M156 44 L156 40 M127 74 L127 70 M156 74 L156 70" stroke-width=".8" />
+            <path d="M154 46 L154 103 M158 46 L158 103" stroke-width=".8" />
+            <path d="M154 52 L158 52 M154 58 L158 58 M154 64 L158 64 M154 70 L158 70 M154 82 L158 82 M154 88 L158 88 M154 94 L158 94 M154 100 L158 100" stroke-width=".7" />
+            <path d="M141 14 L141 5" stroke-width="1.2" />
+          </g>
+          <circle class="st__beacon" cx="141" cy="4" r="2.2" />
+
+          <!-- service arm: swings down from the tower, clamps the rocket, feeds fuel through the umbilical -->
+          <g class="st__arm">
+            <g stroke="#2a1e13" fill="none" stroke-linecap="round">
+              <path d="M132 27 L71 27 M132 32 L73 32" stroke-width="1.5" />
+              <path d="M129 27 L124 32 L119 27 L114 32 L109 27 L104 32 L99 27 L94 32 L89 27 L84 32 L79 27 L74 32" stroke-width=".7" stroke-opacity=".8" />
+            </g>
+            <path class="st__hose" d="M131 35 C 112 48 90 46 72 35" fill="none" stroke="#2a1e13" stroke-width="2.2" stroke-linecap="round" />
+            <path class="st__flow" d="M131 35 C 112 48 90 46 72 35" fill="none" stroke="#ffb066" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="2 4" />
+            <rect x="65.5" y="25.5" width="7" height="11" rx="1.6" fill="#2a1e13" />
+            <circle class="st__clampled" cx="69" cy="28.5" r="1.1" />
+          </g>
+          <circle cx="132" cy="29.5" r="2.4" fill="#2a1e13" /><circle cx="132" cy="29.5" r=".9" fill="#a03f13" />
+
+          <!-- propellant farm: pipe, valve, horizontal tank with sight glass, small upright tank -->
+          <g stroke="#2a1e13" fill="none" stroke-linecap="round">
+            <path d="M150 97 L166 97" stroke-width="2.2" />
+            <circle cx="160" cy="92" r="3.4" stroke-width="1.1" /><path d="M160 88.6 L160 95.4 M156.6 92 L163.4 92 M160 95.4 L160 97" stroke-width=".8" />
+            <path d="M174 98 L170 104 M202 98 L206 104" stroke-width="1.6" />
+          </g>
+          <rect x="164" y="78" width="48" height="20" rx="10" fill="url(#stTank)" />
+          <path d="M170 80.5 L206 80.5" stroke="#8a6a45" stroke-opacity=".6" stroke-width=".8" stroke-linecap="round" />
+          <path d="M176 78 L176 98 M200 78 L200 98" stroke="#5a4632" stroke-width="1" />
+          <rect x="179" y="86" width="18" height="4" rx="2" fill="#e8cf9f" fill-opacity=".14" />
+          <rect class="st__level" x="179" y="86" width="18" height="4" rx="2" />
+          <rect x="216" y="82" width="12" height="22" rx="6" fill="url(#stTank)" />
+          <path d="M212 90 L216 90" stroke="#2a1e13" stroke-width="1.6" />
+
+          <!-- control hut with a lit window -->
+          <path d="M233 104 L233 88 L253 88 L253 104 Z" fill="#2a1e13" />
+          <path d="M231 88 L255 88" stroke="#1d150c" stroke-width="2" stroke-linecap="round" />
+          <rect class="st__win" x="237" y="92" width="7" height="4.5" rx=".8" />
+          <rect x="247" y="94" width="4" height="10" fill="#1d150c" />
+          <path d="M250 88 L250 82" stroke="#2a1e13" stroke-width=".8" /><circle class="st__ping" cx="250" cy="81.5" r="1.2" />
+
+          <!-- dish: tracks the rocket on approach, sends a signal when ready -->
+          <path d="M270 104 L270 88 M265 104 L275 104" stroke="#2a1e13" stroke-width="1.6" stroke-linecap="round" />
+          <g class="st__dish">
+            <path d="M259 81 Q 270 95 281 81 Z" fill="#2a1e13" />
+            <path d="M270 88 L270 75" stroke="#2a1e13" stroke-width="1" />
+            <circle cx="270" cy="74" r="1.6" fill="#e2793a" />
+            <g class="st__sig" fill="none" stroke="#a03f13" stroke-linecap="round"><path d="M265 69 Q 270 65 275 69" /><path d="M262 65 Q 270 59 278 65" /><path d="M259 61 Q 270 53 281 61" /></g>
+          </g>
+        </svg>
+
+        <div class="station__info">
+          <p class="station__k">Station 2028</p>
+          <p class="station__s" data-station-status>Standing by</p>
+          <div class="station__fuel"><span class="label">Propellant</span><div class="station__gauge" aria-hidden="true"><i></i></div><span class="label" data-fuel>0%</span></div>
+          <p class="station__n">Refuelling for the next mission: research, then a Master’s.</p>
+        </div>
+      </li>
+    </ol>
+
+    <div class="dream">
+      <div class="dream__head">
+        <h3 class="sub">Dream destinations</h3>
+        <p class="note">A wish list, not a résumé.</p>
+      </div>
+      <ul class="dream__list">
+        {dreamJobs.map((j) => (
+          <li class="dream__row" data-reveal>
+            <span class="dream__org">{j.org}</span>
+            <span class="dream__role">{j.role}</span>
+            <span class={`dstat dstat--${j.status}`}>{statusLabel[j.status]}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Departure: dune ridges falling away into night -->
+  <div class="edge edge--bot" aria-hidden="true">
+    <svg class="edge__l" data-dune="1" viewBox="0 0 1600 400" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="d1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#c4a171" />
+          <stop offset=".35" stop-color="#9b7146" />
+          <stop offset=".62" stop-color="#2a1a0e" />
+          <stop offset=".86" stop-color="#05060a" />
+          <stop offset="1" stop-color="#05060a" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <rect width="1600" height="400" fill="url(#d1)" />
+      <path fill="#d8bd8f" fill-opacity=".35" d="M0 0 L1600 0 L1600 90 C 1400 130 1250 80 1050 110 C 850 140 700 90 480 120 C 300 145 150 110 0 130 Z" />
+    </svg>
+    <svg class="edge__l" data-dune="2" viewBox="0 0 1600 400" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="d2" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#8a6038" /><stop offset=".62" stop-color="#3a2516" /><stop offset=".82" stop-color="#05060a" /><stop offset="1" stop-color="#05060a" stop-opacity="0" /></linearGradient>
+      </defs>
+      <path fill="url(#d2)" d="M0 400 L0 190 C 200 160 330 205 520 185 C 720 165 860 215 1060 195 C 1260 175 1420 205 1600 185 L1600 400 Z" />
+      <path fill="none" stroke="#ffd9a6" stroke-opacity=".35" stroke-width="1.5" vector-effect="non-scaling-stroke" d="M0 190 C 200 160 330 205 520 185 C 720 165 860 215 1060 195 C 1260 175 1420 205 1600 185" />
+    </svg>
+    <svg class="edge__l" data-dune="3" viewBox="0 0 1600 400" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="d3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24170d" /><stop offset=".55" stop-color="#05060a" /><stop offset="1" stop-color="#05060a" stop-opacity="0" /></linearGradient>
+      </defs>
+      <path fill="url(#d3)" d="M0 400 L0 270 C 260 240 420 290 640 262 C 860 236 1020 285 1240 258 C 1400 240 1500 262 1600 250 L1600 400 Z" />
+    </svg>
+  </div>
+</section>
+
+<style>
+  .traj {
+    --ink: #1d150c; --rust: #a03f13; --tline: rgba(29, 21, 12, 0.2);
+    position: relative; color: var(--ink); margin-block: 44vh 34vh; isolation: isolate;
+    background: linear-gradient(180deg, #d8bd8f, #d3b685 60%, #c4a171);
+  }
+  .edge { position: absolute; left: 0; right: 0; height: 32vh; pointer-events: none; }
+  .edge--top { bottom: calc(100% - 4px); }
+  .edge--bot { top: calc(100% - 4px); height: 36vh; }
+  @media (max-width: 640px) { .edge { height: 20vh; } .edge--bot { height: 24vh; } }
+  .edge__l { position: absolute; inset: 0; width: 100%; height: 100%; display: block; will-change: transform; transform-origin: 50% 100%; }
+  .edge--bot .edge__l { transform-origin: 50% 0%; }
+  .edge--top .edge__l { bottom: -1px; }
+  .edge--bot .edge__l { top: -1px; }
+
+  .traj__body { position: relative; z-index: 1; padding-top: clamp(40px, 6vw, 80px); }
+  .traj :global(.chapter::before) { background: var(--rust); }
+  .traj :global(.chapter span) { color: var(--rust); }
+  .traj :global(.chapter em) { color: var(--ink); border-color: var(--tline); }
+  .traj .lede { color: #5b4a35; }
+  .t-head { display: grid; gap: 10px; }
+  @media (min-width: 980px) { .t-head { grid-template-columns: 1.2fr 1fr; align-items: end; gap: 60px; } .t-head .lede { margin: 0 0 8px; } }
+
+  .route { position: relative; list-style: none; padding: 0 0 0 54px; margin: 90px 0 0; display: grid; gap: 64px; }
+  .route__rail { position: absolute; left: 14px; top: 8px; bottom: calc(var(--st-h) - 56px * var(--st-s)); width: 2px; background: var(--tline); }
+  .route__rail i { display: block; width: 2px; height: 100%; background: linear-gradient(to bottom, rgba(160, 63, 19, 0.35), var(--rust) 75%, #ff9a45); box-shadow: 0 0 8px rgba(226, 121, 58, 0.45); transform-origin: top; transform: scaleY(0); }
+  .route__craft { position: absolute; left: 1px; top: -8px; width: 28px; height: 64px; will-change: transform; z-index: 2; }
+  .route__craft svg { position: relative; width: 100%; height: 100%; overflow: visible; }
+  .rc__flame { transform-box: fill-box; transform-origin: 50% 100%; animation: rcf 0.12s steps(2) infinite alternate; }
+  .rc__flame--mid { animation-duration: 0.09s; }
+  .rc__flame--in { animation-duration: 0.07s; }
+  @keyframes rcf { from { transform: scaleY(1.12) scaleX(0.94); } to { transform: scaleY(0.86) scaleX(1.04); } }
+  .rc__glow {
+    position: absolute; left: 50%; top: -14px; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 190, 110, 0.65), rgba(226, 121, 58, 0.25) 40%, transparent 70%);
+    animation: rcg 0.6s ease-in-out infinite alternate;
+  }
+  @keyframes rcg { to { transform: scale(0.82); opacity: 0.8; } }
+  .rc__smoke { position: absolute; left: 50%; top: 2px; width: 0; height: 0; }
+  .rc__smoke i {
+    position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(120, 90, 60, 0.35), rgba(120, 90, 60, 0) 70%);
+    animation: puff 1.6s ease-out infinite;
+  }
+  .rc__smoke i:nth-child(2) { animation-delay: 0.4s; }
+  .rc__smoke i:nth-child(3) { animation-delay: 0.8s; }
+  .rc__smoke i:nth-child(4) { animation-delay: 1.2s; }
+  @keyframes puff {
+    0% { transform: translate(0, 0) scale(0.6); opacity: 0.9; }
+    100% { transform: translate(var(--dx, 6px), -46px) scale(2.6); opacity: 0; }
+  }
+  .rc__smoke i:nth-child(odd) { --dx: -7px; }
+  /* Landing legs fold out on final approach */
+  .rc__legs { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0.2); transition: opacity 0.4s, transform 0.6s var(--ease); }
+  .route:global(.is-final) .rc__legs { opacity: 1; transform: none; }
+  .rc__flame, .rc__glow { transition: opacity 0.6s var(--ease); }
+  .route:global(.is-landed) .rc__glow, .route:global(.is-landed) .rc__smoke { opacity: 0; }
+
+  /* ───── Landing station ─────
+     The drawing is in px at --st-s = 1. The pad centre (x 60) sits on the rail, the deck top is y 56.
+     The rocket's engine stops exactly on the deck (see landY in main.ts). */
+  .route { --st-s: 1; --st-h: 170px; --near: 0; }
+  .station { position: relative; height: var(--st-h); margin-top: -6px; }
+  .station__art { position: absolute; left: calc(-39px - 60px * var(--st-s)); top: 0; width: calc(285px * var(--st-s)); height: calc(112px * var(--st-s)); overflow: visible; }
+  .station__info { position: absolute; left: 0; top: calc(112px * var(--st-s) + 18px); display: grid; gap: 10px; max-width: 420px; }
+  /* on wide screens the text sits in the same column as the step titles above */
+  @media (min-width: 800px) { .station__info { left: 210px; top: 2px; } }
+  @media (max-width: 640px) { .route { --st-s: 0.68; --st-h: 250px; } }
+  .station__k { font: 400 12.5px/1 var(--mono); color: var(--rust); letter-spacing: 0.06em; text-transform: uppercase; }
+  .station__s { font: 400 clamp(19px, 2vw, 26px)/1.2 var(--display); min-height: 1.2em; }
+  .station__fuel { display: flex; align-items: center; gap: 12px; }
+  .station__fuel .label { color: rgba(29, 21, 12, 0.7); font-size: 12px; }
+  .station__fuel [data-fuel] { min-width: 4ch; font-variant-numeric: tabular-nums; }
+  .station__gauge { width: 160px; height: 4px; border-radius: 2px; background: var(--tline); overflow: hidden; }
+  .station__gauge i { display: block; height: 100%; background: linear-gradient(90deg, var(--rust), #e2793a); transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease); }
+  .route:global(.is-fueling) .station__gauge i, .route:global(.is-ready) .station__gauge i { transform: scaleX(1); transition: transform 2.4s cubic-bezier(0.45, 0, 0.3, 1); }
+  .station__n { font-size: 15.5px; color: rgba(29, 21, 12, 0.75); max-width: 36ch; }
+
+  /* approach: heat on the deck and blown sand grow as the rocket gets close (--near is 0 → 1) */
+  .st__heat { opacity: var(--near); transform-box: fill-box; transform-origin: 50% 50%; transform: scale(calc(0.6 + 0.4 * var(--near))); }
+  .route:global(.is-landed) .st__heat { opacity: 0; transition: opacity 2.4s ease-out; }
+  .st__plume ellipse { fill: #9a7a52; opacity: calc(var(--near) * 0.45); transform-box: fill-box; transform-origin: 50% 50%; }
+  .st__plume ellipse:first-child { transform: translateX(calc(var(--near) * -10px)) scale(calc(0.5 + var(--near))); }
+  .st__plume ellipse:last-child { transform: translateX(calc(var(--near) * 10px)) scale(calc(0.5 + var(--near))); }
+  .route:global(.is-landed) .st__plume ellipse { opacity: 0; transition: opacity 1.2s ease-out, transform 1.2s var(--ease); }
+  .route:global(.is-landed) .st__plume ellipse:first-child { transform: translateX(-24px) scale(2.2); }
+  .route:global(.is-landed) .st__plume ellipse:last-child { transform: translateX(24px) scale(2.2); }
+  /* after touchdown the hot pad vents a little steam */
+  .st__steam circle { fill: #e8dcc6; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+  .route:global(.is-landed) .st__steam circle { animation: steam 2.4s ease-out 0.4s 2; }
+  .route:global(.is-landed) .st__steam circle:nth-child(n + 3) { animation-delay: 1.1s; }
+  @keyframes steam { 0% { opacity: 0; transform: translateY(0) scale(0.5); } 25% { opacity: 0.7; } 100% { opacity: 0; transform: translateY(-16px) scale(2); } }
+
+  /* lights: dark while standing by, amber chase on final approach, steady green when ready */
+  .st__edge circle { fill: #5a4632; }
+  .route:global(.is-final) .st__edge circle { animation: chase 0.9s steps(1) infinite; animation-delay: calc(var(--i) * 0.11s); }
+  @keyframes chase { 0% { fill: #ffb066; } 40% { fill: #5a4632; } }
+  .route:global(.is-landed) .st__edge circle { animation: none; fill: #ffb066; }
+  .route:global(.is-ready) .st__edge circle { fill: #6fbf7e; }
+  .st__beacon { fill: #e2793a; animation: blink 1.6s steps(1) infinite; }
+  .route:global(.is-ready) .st__beacon { fill: #6fbf7e; }
+  @keyframes blink { 50% { opacity: 0.2; } }
+  .st__ping { fill: #e2793a; animation: blink 2.2s steps(1) infinite 0.5s; }
+  .st__win { fill: #ffcf8a; opacity: 0.85; animation: win 6s ease-in-out infinite; }
+  @keyframes win { 50% { opacity: 0.6; } }
+
+  /* service arm swings down from 70° and clamps on */
+  .st__arm { transform-box: view-box; transform-origin: 132px 29.5px; transform: rotate(70deg); transition: transform 0.6s cubic-bezier(0.5, 0, 0.75, 0); }
+  .route:global(.is-docked) .st__arm { transform: rotate(0deg); transition: transform 1s cubic-bezier(0.34, 1.3, 0.5, 1); }
+  .st__clampled { fill: #5a4632; transition: fill 0.3s; }
+  .route:global(.is-fueling) .st__clampled { fill: #ffb066; }
+  .route:global(.is-ready) .st__clampled { fill: #6fbf7e; }
+  /* the umbilical is stowed while the arm is up, and connects once it is down */
+  .st__hose { opacity: 0; transition: opacity 0.3s; }
+  .route:global(.is-docked) .st__hose { opacity: 1; transition: opacity 0.4s 0.8s; }
+  .st__flow { opacity: 0; transition: opacity 0.4s; }
+  .route:global(.is-fueling) .st__flow { opacity: 1; animation: flow 0.5s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -6; } }
+  /* the tank's sight glass drains while the rocket fills */
+  .st__level { fill: #e2793a; transform-box: fill-box; transform-origin: 0 50%; transform: scaleX(1); transition: transform 0.6s; }
+  .route:global(.is-fueling) .st__level, .route:global(.is-ready) .st__level { transform: scaleX(0.28); transition: transform 2.4s cubic-bezier(0.45, 0, 0.3, 1); }
+
+  /* the dish follows the rocket in, then sends a ready signal */
+  .st__dish { transform-box: view-box; transform-origin: 270px 88px; transform: rotate(calc(-12deg - 26deg * var(--near))); transition: transform 0.2s linear; }
+  .route:global(.is-landed) .st__dish { transform: rotate(-38deg); transition: transform 1.2s var(--ease); }
+  .route:global(.is-ready) .st__dish { transform: rotate(-8deg); }
+  .st__sig path { stroke-width: 1.1; opacity: 0; }
+  .route:global(.is-ready) .st__sig path { animation: sig 1.8s ease-out infinite; }
+  .route:global(.is-ready) .st__sig path:nth-child(2) { animation-delay: 0.25s; }
+  .route:global(.is-ready) .st__sig path:nth-child(3) { animation-delay: 0.5s; }
+  @keyframes sig { 0% { opacity: 0; } 20% { opacity: 0.9; } 70%, 100% { opacity: 0; } }
+
+  /* rocket: legs out on final approach; a small squash on touchdown; engine sputters out */
+  .route:global(.is-touch) .route__craft svg { animation: touch 0.6s cubic-bezier(0.3, 1.4, 0.5, 1); transform-origin: 50% 23%; }
+  @keyframes touch { 0% { transform: none; } 35% { transform: translateY(-1.5px) scaleY(0.95); } 100% { transform: none; } }
+  .route:global(.is-landed) .rc__flame { animation: cutoff 0.5s steps(1) forwards; }
+  @keyframes cutoff { 0% { opacity: 1; } 20% { opacity: 0.2; } 40% { opacity: 0.8; } 60% { opacity: 0.1; } 80%, 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .st__arm, .st__level, .station__gauge i, .st__dish { transition: none !important; } }
+
+  .step { position: relative; display: grid; gap: 8px; opacity: 0.4; transition: opacity 0.6s var(--ease); }
+  .step:global(.is-lit), .step--here { opacity: 1; }
+  @media (min-width: 800px) { .step { grid-template-columns: 170px 1fr; gap: 40px; } }
+  .step__node { position: absolute; left: -46px; top: 4px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); background: var(--sand); }
+  .step__node { transition: background-color 0.35s, border-color 0.35s, transform 0.5s var(--ease); }
+  .step__node::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--rust); opacity: 0; pointer-events: none; }
+  .step:global(.is-lit) .step__node { background: var(--rust); border-color: var(--rust); transform: scale(1.25); }
+  .step:global(.is-lit) .step__node::after { animation: burst 0.9s var(--ease) forwards; }
+  @keyframes burst { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(3.4); opacity: 0; } }
+  .step--here .step__node { background: var(--rust); border-color: var(--rust); animation: beacon 2s infinite; }
+
+  @keyframes beacon { 0% { box-shadow: 0 0 0 0 rgba(160, 63, 19, 0.5); } 100% { box-shadow: 0 0 0 16px rgba(160, 63, 19, 0); } }
+  .step__when { font: 400 clamp(18px, 2vw, 24px)/1.2 var(--display); }
+  .step__t { font-size: clamp(19px, 2vw, 26px); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .here { font: 400 12.5px/1 var(--mono); color: #e8cf9f; background: var(--ink); padding: 7px 11px; border-radius: 999px; letter-spacing: 0.02em; }
+  .step__list { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; color: #4a3b29; }
+  .step__list li { position: relative; padding-left: 20px; }
+  .step__list li::before { content: ''; position: absolute; left: 0; top: 0.78em; width: 10px; height: 1px; background: var(--rust); }
+
+  .sub { font-size: clamp(20px, 2.2vw, 28px); }
+  .dream { margin-top: clamp(100px, 12vw, 150px); padding-bottom: 40px; }
+  .dream__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .note { color: #5b4a35; font-style: italic; }
+  .dream__list { list-style: none; margin: 30px 0 0; padding: 0; border-top: 1px solid var(--tline); }
+  .dream__row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'org stat' 'role stat';
+    gap: 6px 20px; padding: 22px 0; border-bottom: 1px solid var(--tline); align-items: center;
+  }
+  .dream__org { grid-area: org; font: 400 clamp(16px, 1.6vw, 20px)/1.3 var(--display); }
+  .dream__role { grid-area: role; color: #5b4a35; }
+  .dstat { grid-area: stat; justify-self: end; font: 400 12.5px/1 var(--mono); padding: 8px 12px; border-radius: 999px; border: 1px solid var(--tline); white-space: nowrap; }
+  @media (min-width: 820px) {
+    /* fixed columns so every role lines up on the same edge */
+    .dream__row { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) 170px; grid-template-areas: 'org role stat'; }
+  }
+  .dstat { position: relative; }
+  .dstat--docked { background: var(--ink); color: var(--sand); border-color: var(--ink); padding-left: 24px; }
+  .dstat--docked::before { content: ''; position: absolute; left: 11px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: #7bd88f; box-shadow: 0 0 8px #7bd88f; animation: dock 2.4s ease-in-out infinite; }
+  @keyframes dock { 50% { opacity: 0.35; } }
+  .dstat--plotted::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; border: 1px solid var(--rust); opacity: 0; animation: radar 3.2s ease-out infinite; }
+  @keyframes radar { 0% { transform: scale(1); opacity: 0.7; } 60%, 100% { transform: scale(1.35, 1.8); opacity: 0; } }
+  .dream__row { position: relative; transition: padding 0.6s var(--ease); }
+  .dream__row::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--rust); transform: scaleX(0); transform-origin: left; transition: transform 0.7s var(--ease); }
+  .dream__row:hover { padding-left: 10px; }
+  .dream__row:hover::after { transform: scaleX(1); }
+  .dstat--plotted { color: var(--rust); border-color: var(--rust); }
+</style>

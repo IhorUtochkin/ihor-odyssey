@@ -1,0 +1,123 @@
+---
+import Sub from '../layouts/Sub.astro';
+import { person, log, missions, toolkit, telemetry } from '../data/site';
+const projects = missions.filter((m) => m.status === 'Deployed' || m.status === 'In flight');
+const jobs = log.filter((l) => l.slug !== 'atu');
+const edu = log.find((l) => l.slug === 'atu');
+const langs: Record<string, string> = { EN: 'English', UK: 'Ukrainian', RU: 'Russian', BG: 'Bulgarian' };
+---
+<Sub title="CV" description="Ihor Utochkin — software engineer. One-page CV: experience, projects, education and skills." back={{ href: 'index.html', label: 'Mission Log' }}>
+  <article class="cvp wrap">
+    <header class="cvp__head">
+      <div>
+        <p class="chapter"><span>Curriculum vitae</span><em>One page</em></p>
+        <h1 class="cvp__name">{person.name}</h1>
+        <p class="cvp__role">Software engineer · Games Development &amp; Software Development student</p>
+        <p class="label cvp__status"><i class="cvp__dot"></i>{person.status}</p>
+      </div>
+      <ul class="cvp__contact">
+        <li><span class="label">Email</span><a href={`mailto:${person.email}`}>{person.email}</a></li>
+        <li><span class="label">Based in</span><span>{person.location}</span></li>
+        {person.linkedin !== '#' && <li><span class="label">LinkedIn</span><a href={person.linkedin} target="_blank" rel="noopener">Profile ↗</a></li>}
+        {person.github !== '#' && <li><span class="label">GitHub</span><a href={person.github} target="_blank" rel="noopener">Repositories ↗</a></li>}
+        <li class="cvp__act">
+          <button class="btn" type="button" data-print data-hover>Print / save PDF</button>
+          {person.cvUrl !== '#' && <a class="btn btn--solid" href={person.cvUrl} data-cv download data-hover>Download PDF</a>}
+        </li>
+      </ul>
+    </header>
+
+    <section class="cvp__sec">
+      <h2 class="cvp__h">Experience</h2>
+      {jobs.map((j) => (
+        <div class="cvp__item">
+          <p class="cvp__when label">{j.when}</p>
+          <div>
+            <h3 class="cvp__t"><a href={`log-${j.slug}.html`}>{j.role}</a></h3>
+            <p class="cvp__org">{j.org}</p>
+            <ul class="cvp__list">{(j.notes || [j.text]).map((n) => <li>{n}</li>)}</ul>
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <section class="cvp__sec">
+      <h2 class="cvp__h">Selected projects</h2>
+      {projects.map((m) => (
+        <div class="cvp__item">
+          <p class="cvp__when label">{m.year} · {m.status}</p>
+          <div>
+            <h3 class="cvp__t"><a href={`mission-${m.code.toLowerCase()}.html`}>{m.name}</a></h3>
+            <p class="cvp__org">{m.kind}</p>
+            <p class="cvp__p">{m.text}</p>
+            <p class="cvp__stack label">{m.stack.join(' · ')}</p>
+          </div>
+        </div>
+      ))}
+    </section>
+
+    {edu && (
+      <section class="cvp__sec">
+        <h2 class="cvp__h">Education</h2>
+        <div class="cvp__item">
+          <p class="cvp__when label">{edu.when}</p>
+          <div>
+            <h3 class="cvp__t">{edu.role}</h3>
+            <p class="cvp__org">{edu.org}</p>
+            <ul class="cvp__list">{edu.notes.map((n) => <li>{n}</li>)}</ul>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <section class="cvp__sec">
+      <h2 class="cvp__h">Skills</h2>
+      <dl class="cvp__skills">
+        {toolkit.map((g) => (<div><dt class="label">{g.group}</dt><dd>{g.items.join(', ')}</dd></div>))}
+        <div><dt class="label">Spoken languages</dt><dd>{telemetry.languages.human.map((l) => langs[l] || l).join(', ')}</dd></div>
+      </dl>
+    </section>
+  </article>
+</Sub>
+<script>
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+</script>
+<style is:global>
+  .cvp { padding-top: clamp(120px, 14vw, 170px); max-width: 980px; }
+  .cvp__head { display: grid; gap: 28px; padding-bottom: 36px; border-bottom: 1px solid var(--line-strong); }
+  @media (min-width: 820px) { .cvp__head { grid-template-columns: 1fr 300px; align-items: end; } }
+  .cvp__name { font-size: clamp(34px, 5vw, 60px); }
+  .cvp__role { margin-top: 14px; font-size: 18px; color: var(--dim); }
+  .cvp__status { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+  .cvp__dot { width: 7px; height: 7px; border-radius: 50%; background: #7bd88f; box-shadow: 0 0 10px #7bd88f; }
+  .cvp__contact { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .cvp__contact li { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); font-size: 15px; }
+  .cvp__contact a:hover { color: var(--spice); }
+  .cvp__contact .cvp__act { border: 0; justify-content: flex-start; flex-wrap: wrap; gap: 10px; padding-top: 6px; }
+  .cvp__sec { padding-block: 40px 8px; }
+  .cvp__h { font-size: 14px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--spice); margin-bottom: 8px; }
+  .cvp__item { display: grid; gap: 6px 28px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  @media (min-width: 720px) { .cvp__item { grid-template-columns: 170px 1fr; } }
+  .cvp__t { font-size: clamp(17px, 1.7vw, 21px); }
+  .cvp__t a:hover { color: var(--spice); }
+  .cvp__org { margin-top: 6px; color: var(--dim); font-size: 15px; }
+  .cvp__p { margin-top: 10px; font-size: 16px; max-width: 66ch; }
+  .cvp__stack { margin-top: 10px; }
+  .cvp__list { margin: 12px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 16px; }
+  .cvp__list li::marker { color: var(--spice); }
+  .cvp__skills { display: grid; gap: 0; margin: 0; }
+  .cvp__skills > div { display: grid; gap: 6px 28px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  @media (min-width: 720px) { .cvp__skills > div { grid-template-columns: 170px 1fr; } }
+  .cvp__skills dd { margin: 0; font-size: 16px; }
+  @media print {
+    body.sub { background: #fff !important; color: #111 !important; }
+    body.sub .sbar, body.sub .sfoot, body.sub #stars, body.sub .grain, body.sub .cursor, body.sub .letterbox, .cvp__act, .cvp .chapter { display: none !important; }
+    .cvp { padding-top: 0; max-width: none; }
+    .cvp *, .cvp .label { color: #111 !important; }
+    .cvp__h { color: #8a3d10 !important; }
+    .cvp__item, .cvp__skills > div { break-inside: avoid; padding: 10px 0; border-color: #ddd; }
+    .cvp__sec { padding-block: 16px 0; }
+    .cvp__name { font-size: 30px; }
+    @page { margin: 14mm; }
+  }
+</style>
