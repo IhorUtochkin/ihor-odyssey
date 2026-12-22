@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 
-// Change `site` to your real domain when you deploy.
+// The site's real address (used for canonical links, social previews and the sitemap).
 export default defineConfig({
-  site: 'https://example.pages.dev',
+  site: 'https://ihorutochkin.com',
   build: { inlineStylesheets: 'never', assets: 'assets', format: 'file' },
 });
