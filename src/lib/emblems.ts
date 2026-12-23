@@ -6,11 +6,11 @@
 //  Glows are SVG-native (filters with a generous region, and radial gradients), never CSS filters
 //  on SVG parts, so no box or hard edge appears around the light.
 // ─────────────────────────────────────────────────────────────
-export type Emblem = 'lumen' | 'futurecast' | 'p300';
-export const EMBLEMS: Emblem[] = ['lumen', 'futurecast', 'p300'];
-export const emblemName: Record<Emblem, string> = { lumen: 'Lumi, the firefly', futurecast: 'The Future Cast core', p300: 'The arena, red against blue' };
+export type Emblem = 'lumen' | 'futurecast' | 'p300' | 'asw';
+export const EMBLEMS: Emblem[] = ['lumen', 'futurecast', 'p300', 'asw'];
+export const emblemName: Record<Emblem, string> = { lumen: 'Lumi, the firefly', futurecast: 'The Future Cast core', p300: 'The arena, red against blue', asw: 'The small world, turning' };
 // the glow colour of each emblem's display stage on the mission card
-export const emblemGlow: Record<Emblem, string> = { lumen: '#ffb020', futurecast: '#3b82f6', p300: '#8b5cf6' };
+export const emblemGlow: Record<Emblem, string> = { lumen: '#ffb020', futurecast: '#3b82f6', p300: '#8b5cf6', asw: '#7ddc8a' };
 
 const ticksPath = () =>
   Array.from({ length: 48 }, (_, i) => {
@@ -443,10 +443,170 @@ function p300(id: string, code: string, year: string) {
 </g>`;
 }
 
+
+// A Small World: the tiny planet, turning under the hooded explorer. The landmarks ride around its edge
+// (The Hearth, the lighthouse, the Learning Tree, the Arcade Spire, the Lens Perch, the Signal Terminal),
+// flowers sprout behind his feet, and the sun and moon circle it: when the moon is up, the sky darkens,
+// stars come out and the lanterns and lighthouse glow brighter. Soft toon: lilac shadows, a storybook outline.
+function asw(id: string, code: string, year: string) {
+  year = (year.match(/\d{4}/) || [year])[0]; // the ring has room for the year only
+  const C = [60, 64] as const, R = 22.5, P = 44, DAY = 30; // planet centre, radius, one turn (s), one day (s)
+  const top = C[1] - R;
+  // put something on the planet's edge, standing up: angle in degrees, clockwise from the top
+  const at = (deg: number, body: string) => `<g transform="rotate(${deg} ${C[0]} ${C[1]}) translate(${C[0]} ${top})">${body}</g>`;
+  const night = (lo: number, hi: number, b = 0) => `<animate attributeName="opacity" values="${lo};${hi};${lo}" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" dur="${DAY}s" begin="${b}s" repeatCount="indefinite"/>`;
+  const pine = (s = 1) => `<g transform="scale(${s})"><rect x="-.35" y="-1.6" width=".7" height="1.8" fill="#6b4a3a"/><path d="M0 -7 L2.6 -1.4 H-2.6 Z" fill="#3f9a5a" stroke="#2d1f4f" stroke-width=".45" stroke-linejoin="round"/><path d="M0 -7 L-2.6 -1.4 H-.6 Z" fill="#b9a2e8" opacity=".45"/></g>`;
+  const lantern = (b: number) => `<rect x="-.3" y="-4.6" width=".6" height="4.6" fill="#4a3550"/>
+      <circle cy="-5" r="3.4" fill="#ffcf7a" opacity=".5" filter="url(#nb-${id})">${night(0.35, 1, b)}</circle>
+      <rect x="-1" y="-6.1" width="2" height="2.1" rx=".5" fill="#ffe7a8" stroke="#2d1f4f" stroke-width=".35"/>`;
+  const cottage = `
+      <g opacity=".85">${[0, 1.2, 2.4].map((b) => `<circle cx="2.2" cy="-9" r="1" fill="#efe6ff" opacity="0"><animate attributeName="cy" values="-9;-15" dur="3.6s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="r" values=".7;1.8" dur="3.6s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.7;0" dur="3.6s" begin="${b}s" repeatCount="indefinite"/></circle>`).join('')}</g>
+      <rect x="1.4" y="-9.2" width="1.4" height="3" fill="#8a5a4a" stroke="#2d1f4f" stroke-width=".35"/>
+      <rect x="-3.4" y="-4.6" width="6.8" height="4.8" rx=".4" fill="#fff1dc" stroke="#2d1f4f" stroke-width=".45"/>
+      <path d="M-4.4 -4.4 L0 -8.4 L4.4 -4.4 Z" fill="#e07a5f" stroke="#2d1f4f" stroke-width=".45" stroke-linejoin="round"/>
+      <rect x="-2.4" y="-3.4" width="1.6" height="1.6" fill="#ffd27a"><animate attributeName="fill" values="#c9b48a;#ffd27a;#c9b48a" dur="${DAY}s" repeatCount="indefinite"/></rect>
+      <rect x=".7" y="-2.8" width="1.6" height="3" fill="#8a5a4a"/>
+      <circle cx="-5.6" cy="-.6" r="1.6" fill="#ff9a3c" opacity=".7" filter="url(#nb-${id})"><animate attributeName="r" values="1.3;1.9;1.3" dur=".7s" repeatCount="indefinite"/></circle>
+      <path d="M-6.4 0 Q-5.6 -2.6 -4.8 0 Z" fill="#ffd27a"/>`;
+  const lighthouse = `
+      <g transform="translate(0 -11.2)">
+        <g><animateTransform attributeName="transform" type="rotate" values="-70;70;-70" dur="5s" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" repeatCount="indefinite"/>
+          <path d="M0 0 L-3.2 -22 Q0 -24 3.2 -22 Z" fill="url(#bm-${id})" opacity=".85">${night(0.35, 1)}</path>
+        </g>
+        <circle r="3.2" fill="#fff2b8" opacity=".75" filter="url(#nb-${id})">${night(0.5, 1)}</circle>
+      </g>
+      <path d="M-1.8 0 L-1.2 -10 H1.2 L1.8 0 Z" fill="#fffaf2" stroke="#2d1f4f" stroke-width=".45" stroke-linejoin="round"/>
+      <path d="M-1.6 -3 H1.6 L1.5 -4.6 H-1.5 Z M-1.4 -6.8 H1.4 L1.3 -8.2 H-1.3 Z" fill="#e85d5d"/>
+      <rect x="-1.5" y="-12.4" width="3" height="2.4" rx=".5" fill="#fff6c8" stroke="#2d1f4f" stroke-width=".4"/>
+      <path d="M-1.9 -12.4 L0 -14.2 L1.9 -12.4 Z" fill="#e85d5d" stroke="#2d1f4f" stroke-width=".4" stroke-linejoin="round"/>`;
+  const bigTree = `<rect x="-.8" y="-5" width="1.6" height="5" fill="#7a5240" stroke="#2d1f4f" stroke-width=".35"/>
+      <circle cy="-8.6" r="4.6" fill="#5cb86a" stroke="#2d1f4f" stroke-width=".45"/><circle cx="-2.6" cy="-6.4" r="2.8" fill="#4fa45a" stroke="#2d1f4f" stroke-width=".4"/><circle cx="2.8" cy="-6.6" r="2.9" fill="#68c474" stroke="#2d1f4f" stroke-width=".4"/>
+      <path d="M-4.4 -7.6 A4.6 4.6 0 0 0 0 -4" fill="none" stroke="#b9a2e8" stroke-width="1.6" opacity=".45"/>
+      ${[[-1.6, -9.6], [1.8, -8], [-.2, -11.4], [2.6, -6.2]].map(([x, y], k) => `<circle cx="${x}" cy="${y}" r=".45" fill="#fff3b0"><animate attributeName="opacity" values=".3;1;.3" dur="${1.6 + k * 0.3}s" repeatCount="indefinite"/></circle>`).join('')}`;
+  const spire = `<path d="M-1.6 0 L-.9 -11 L0 -13.4 L.9 -11 L1.6 0 Z" fill="#8b6fd8" stroke="#2d1f4f" stroke-width=".45" stroke-linejoin="round"/>
+      <path d="M-.9 -11 L0 -13.4 L0 0 L-1.6 0 Z" fill="#b9a2e8" opacity=".5"/>
+      <rect x="-.7" y="-8" width="1.4" height="1.4" fill="#5ee1ff"><animate attributeName="opacity" values=".4;1;.4" dur="1.3s" repeatCount="indefinite"/></rect>
+      <circle cy="-14.2" r="2.2" fill="#ff6fd8" opacity=".75" filter="url(#nb-${id})"><animate attributeName="opacity" values=".4;1;.4" dur="1.8s" repeatCount="indefinite"/></circle><circle cy="-14.2" r=".9" fill="#ffd6f4"/>`;
+  const lens = `<path d="M0 -4.4 L-2.2 0 M0 -4.4 L2.2 0 M0 -4.4 V0" stroke="#4a3550" stroke-width=".5"/>
+      <rect x="-2.6" y="-7.4" width="5.2" height="3.2" rx=".6" fill="#3b3550" stroke="#2d1f4f" stroke-width=".4"/>
+      <circle cx=".4" cy="-5.8" r="1.25" fill="#5ee1ff" stroke="#e6f9ff" stroke-width=".35"/>
+      <circle cx=".4" cy="-5.8" r="2" fill="#5ee1ff" opacity="0" filter="url(#nb-${id})"><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;.86;.9;.96;1" dur="6s" repeatCount="indefinite"/></circle>`;
+  const terminal = `<rect x="-1.8" y="-3.4" width="3.6" height="3.4" rx=".4" fill="#e6edf7" stroke="#2d1f4f" stroke-width=".4"/>
+      <rect x="-1.2" y="-2.8" width="2.4" height="1.4" fill="#22c55e"><animate attributeName="opacity" values=".5;1;.5" dur="1.1s" repeatCount="indefinite"/></rect>
+      <path d="M0 -3.4 V-6.2" stroke="#4a3550" stroke-width=".5"/><path d="M-2.4 -7.8 Q0 -5 2.4 -7.8" fill="none" stroke="#e6edf7" stroke-width=".8"/>
+      ${[0, 0.7].map((b) => `<circle cy="-7" r="1" fill="none" stroke="#5ee1ff" stroke-width=".4" opacity="0"><animate attributeName="r" values="1;5" dur="1.4s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="1.4s" begin="${b}s" repeatCount="indefinite"/></circle>`).join('')}`;
+  // flowers: each one sprouts as it passes under the explorer's feet, and fades on the far side
+  const cols = ['#ff8fb8', '#ffd27a', '#ffffff', '#c9a7ff', '#ff9a6a'];
+  const flowers = Array.from({ length: 40 }, (_, k) => {
+    const deg = 4 + k * 9, c = cols[k % cols.length];
+    // a spot at +deg reaches the top (his feet) after deg/360 of a turn; sprout a moment later, just behind him
+    const b = ((deg + 5) / 360) * P;
+    const sz = 0.85 + ((k * 37) % 5) * 0.08;
+    return at(deg, `<g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;${sz};${sz};0;0" keyTimes="0;.025;.34;.42;1" dur="${P}s" begin="${b.toFixed(2)}s" repeatCount="indefinite"/>
+        <path d="M0 0 V-1.7" stroke="#3f9a5a" stroke-width=".35"/>
+        <circle cy="-2.1" r="1.25" fill="${c}" opacity=".55" filter="url(#nb-${id})"/>
+        ${[0, 72, 144, 216, 288].map((a) => `<circle cx="${(0.55 * Math.sin((a * Math.PI) / 180)).toFixed(2)}" cy="${(-2.1 - 0.55 * Math.cos((a * Math.PI) / 180)).toFixed(2)}" r=".42" fill="${c}"/>`).join('')}
+        <circle cy="-2.1" r=".3" fill="#fff6c8"/></g>`);
+  }).join('');
+  const rim = [
+    at(14, lantern(0.2)), at(30, pine(0.9)), at(56, cottage), at(88, pine(1.05)), at(104, lantern(1.4)),
+    at(126, lighthouse), at(150, pine(0.85)), at(178, bigTree), at(206, pine(1)), at(232, spire),
+    at(254, lantern(2.6)), at(276, lens), at(300, pine(0.95)), at(326, terminal), at(344, pine(0.8)),
+  ].join('');
+  const fireflies = [[28, 46, 0], [92, 50, 1.1], [34, 86, 2.2], [88, 82, 0.6], [46, 30, 1.7], [76, 32, 2.8]].map(([x, y, b], k) =>
+    `<g><animateMotion path="M0 0 C3 -2 5 2 2 4 S-4 3 0 0" dur="${5 + k}s" begin="${b}s" repeatCount="indefinite"/>
+      <circle cx="${x}" cy="${y}" r="1.6" fill="#d9ff8a" opacity=".6" filter="url(#nb-${id})"><animate attributeName="opacity" values=".1;.8;.1" dur="${1.8 + k * 0.3}s" begin="${b}s" repeatCount="indefinite"/></circle>
+      <circle cx="${x}" cy="${y}" r=".45" fill="#f4ffd0"/></g>`).join('');
+  const stars = [[26, 30, 1.6], [92, 28, 1.9], [30, 92, 1.4], [94, 90, 1.5], [44, 22, 1.2], [80, 20, 1.3], [20, 62, 1.2], [100, 60, 1.3]].map(([x, y, sz], k) =>
+    `<path d="M${x} ${y - sz} Q${x} ${y} ${x + sz} ${y} Q${x} ${y} ${x} ${y + sz} Q${x} ${y} ${x - sz} ${y} Q${x} ${y} ${x} ${y - sz}Z" fill="#fff8e6"><animate attributeName="opacity" values=".2;1;.2" dur="${2.2 + k * 0.35}s" begin="${k * 0.4}s" repeatCount="indefinite"/></path>`).join('');
+  return `<g style="color:#ede5d5">
+  <defs>
+    <radialGradient id="bg-${id}" cx="50%" cy="40%" r="66%"><stop offset="0" stop-color="#3b2a5c"/><stop offset=".5" stop-color="#1a1430"/><stop offset="1" stop-color="#07070d"/></radialGradient>
+    <radialGradient id="nt-${id}" cx="50%" cy="50%" r="55%"><stop offset="0" stop-color="#0d1030"/><stop offset="1" stop-color="#04040a"/></radialGradient>
+    <radialGradient id="pl-${id}" cx="64%" cy="30%" r="80%"><stop offset="0" stop-color="#b6ec8e"/><stop offset=".45" stop-color="#6cc46e"/><stop offset="1" stop-color="#2f7a52"/></radialGradient>
+    <linearGradient id="sh-${id}" x1="1" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#b9a2e8" stop-opacity="0"/><stop offset="1" stop-color="#9a7fe0" stop-opacity=".62"/></linearGradient>
+    <radialGradient id="at-${id}" cx="50%" cy="50%" r="50%"><stop offset=".62" stop-color="#ffcf9e" stop-opacity="0"/><stop offset=".78" stop-color="#ffb27a" stop-opacity=".55"/><stop offset=".9" stop-color="#c9a7ff" stop-opacity=".3"/><stop offset="1" stop-color="#c9a7ff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="sun-${id}"><stop offset="0" stop-color="#fff4c8"/><stop offset=".35" stop-color="#ffc061" stop-opacity=".75"/><stop offset="1" stop-color="#ff8a3c" stop-opacity="0"/></radialGradient>
+    <radialGradient id="mn-${id}"><stop offset="0" stop-color="#e6ecff" stop-opacity=".9"/><stop offset=".4" stop-color="#a9b8ff" stop-opacity=".35"/><stop offset="1" stop-color="#a9b8ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bm-${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff2b8" stop-opacity=".95"/><stop offset="1" stop-color="#fff2b8" stop-opacity="0"/></linearGradient>
+    <filter id="nb-${id}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.5"/></filter>
+    <filter id="sb-${id}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="4"/></filter>
+    <clipPath id="dial-${id}"><circle cx="60" cy="60" r="55.5"/></clipPath>
+    <clipPath id="pc-${id}"><circle cx="${C[0]}" cy="${C[1]}" r="${R}"/></clipPath>
+    <path id="tx-${id}" d="M 13 60 A 47 47 0 0 0 107 60"/>
+  </defs>
+
+  <!-- dial: a twilight sky that goes dark when the moon is up -->
+  <circle cx="60" cy="60" r="56" fill="url(#bg-${id})"/>
+  <circle cx="60" cy="60" r="56" fill="url(#nt-${id})" opacity="0">${night(0, 0.75)}</circle>
+  <g opacity=".2">${night(0.15, 1)}${stars}</g>
+  <path d="${ticksPath()}" stroke="currentColor" stroke-opacity=".3" stroke-width=".8"/>
+  <circle cx="60" cy="60" r="56.5" fill="none" stroke="currentColor" stroke-opacity=".45"/>
+
+  <!-- the sun and the moon circle the planet: one day -->
+  <g><animateTransform attributeName="transform" type="rotate" values="-35 ${C[0]} ${C[1]};325 ${C[0]} ${C[1]}" dur="${DAY}s" repeatCount="indefinite"/>
+    <circle cx="${C[0]}" cy="${C[1] - 35}" r="13" fill="url(#sun-${id})"/>
+    <circle cx="${C[0]}" cy="${C[1] - 35}" r="3.6" fill="#fff1b8"/>
+    <circle cx="${C[0]}" cy="${C[1] + 35}" r="9" fill="url(#mn-${id})"/>
+    <path d="M${C[0] - 1.2} ${C[1] + 32} A3 3 0 1 0 ${C[0] + 2.2} ${C[1] + 37.6} A2.4 2.4 0 1 1 ${C[0] - 1.2} ${C[1] + 32} Z" fill="#eef2ff"/>
+  </g>
+
+  <!-- clouds drift by -->
+  <g clip-path="url(#dial-${id})" opacity=".8">
+    <g><animateTransform attributeName="transform" type="translate" values="-30 0;130 0" dur="38s" repeatCount="indefinite"/>
+      <path d="M0 30 a3 3 0 0 1 5 -2 a4 4 0 0 1 7 1 a3 3 0 0 1 2 4 h-14 a2.5 2.5 0 0 1 0 -3z" fill="#f6eeff" opacity=".75"/></g>
+    <g><animateTransform attributeName="transform" type="translate" values="-60 0;110 0" dur="52s" begin="-20s" repeatCount="indefinite"/>
+      <path d="M0 92 a2.6 2.6 0 0 1 4.4 -1.8 a3.4 3.4 0 0 1 6 .8 a2.6 2.6 0 0 1 1.8 3.4 h-12.2 a2.2 2.2 0 0 1 0 -2.4z" fill="#f6eeff" opacity=".6"/></g>
+  </g>
+
+  <!-- atmosphere glow -->
+  <circle cx="${C[0]}" cy="${C[1]}" r="${R + 9}" fill="url(#at-${id})"/>
+  <circle cx="${C[0]}" cy="${C[1]}" r="${R + 1.4}" fill="none" stroke="#ffb27a" stroke-width="2.6" opacity=".55" filter="url(#nb-${id})"/>
+  ${fireflies}
+
+  <!-- the planet turns under the explorer -->
+  <g><animateTransform attributeName="transform" type="rotate" values="0 ${C[0]} ${C[1]};-360 ${C[0]} ${C[1]}" dur="${P}s" repeatCount="indefinite"/>
+    <circle cx="${C[0]}" cy="${C[1]}" r="${R}" fill="url(#pl-${id})"/>
+    <g clip-path="url(#pc-${id})">
+      <path d="M44 52 C52 60 46 68 56 72 S70 66 76 74 S70 86 62 88" fill="none" stroke="#e9c98f" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>
+      <path d="M44 52 C52 60 46 68 56 72 S70 66 76 74 S70 86 62 88" fill="none" stroke="#fff3d6" stroke-width=".5" stroke-dasharray="1 2.4" stroke-linecap="round"/>
+      <ellipse cx="70" cy="58" rx="4.6" ry="2.8" fill="#6ec6f0" stroke="#2d1f4f" stroke-width=".4"/><ellipse cx="69" cy="57.2" rx="2" ry=".8" fill="#e6f9ff" opacity=".8"/>
+      ${[[50, 62], [64, 80], [56, 50], [74, 66], [48, 76], [66, 50]].map(([x, y]) => `<path d="M${x} ${y} l.6 -1.4 l.6 1.4 m-.6 0 l1 -1 l.3 1" fill="none" stroke="#3f9a5a" stroke-width=".4"/>`).join('')}
+    </g>
+    ${rim}
+    ${flowers}
+  </g>
+  <!-- soft toon: lilac shadow, storybook outline, warm rim light (they stay put while it turns) -->
+  <circle cx="${C[0]}" cy="${C[1]}" r="${R}" fill="url(#sh-${id})"/>
+  <path d="M${C[0] + 6} ${C[1] - R + 1.2} A${R - 1.2} ${R - 1.2} 0 0 1 ${C[0] + R - 1.6} ${C[1] + 4}" fill="none" stroke="#fff1cf" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+  <circle cx="${C[0]}" cy="${C[1]}" r="${R}" fill="none" stroke="#2d1f4f" stroke-width="1.1"/>
+
+  <!-- the hooded explorer, walking on top -->
+  <g transform="translate(${C[0]} ${top})">
+    <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -.6;0 0" dur=".55s" repeatCount="indefinite"/>
+      <ellipse cy=".2" rx="2.8" ry=".7" fill="#2d1f4f" opacity=".35"/>
+      <path d="M-.9 0 V-1.6 M.9 0 V-1.6" stroke="#3b2a5c" stroke-width=".8" stroke-linecap="round"><animate attributeName="d" values="M-.9 0 V-1.6 M.9 0 V-1.6;M-1.3 0 L-.9 -1.6 M1.2 -.2 L.9 -1.6;M-.9 0 V-1.6 M.9 0 V-1.6" dur=".55s" repeatCount="indefinite"/></path>
+      <path d="M-2.6 -1.4 Q-2.4 -6.4 0 -7.6 Q2.4 -6.4 2.6 -1.4 Q0 -.6 -2.6 -1.4 Z" fill="#f4ecff" stroke="#2d1f4f" stroke-width=".45" stroke-linejoin="round"/>
+      <path d="M-2.6 -1.4 Q-2.4 -6.4 0 -7.6 L0 -1 Q-1.4 -.8 -2.6 -1.4 Z" fill="#b9a2e8" opacity=".5"/>
+      <path d="M-1.7 -5.4 Q0 -4.6 1.7 -5.4 L1.5 -4.6 Q0 -3.9 -1.5 -4.6 Z" fill="#ff8a5c"/>
+      <circle cy="-8.2" r="2.3" fill="#f4ecff" stroke="#2d1f4f" stroke-width=".45"/>
+      <path d="M-2.3 -8.2 A2.3 2.3 0 0 1 0 -10.5 L.4 -11.6 L.9 -10.2" fill="#f4ecff" stroke="#2d1f4f" stroke-width=".45" stroke-linejoin="round"/>
+      <ellipse cx=".7" cy="-7.9" rx="1.25" ry="1.15" fill="#2d1f4f"/>
+      <circle cx="1.05" cy="-8.1" r=".28" fill="#fff6c8"><animate attributeName="opacity" values="1;1;0;1;1" keyTimes="0;.9;.93;.96;1" dur="4.5s" repeatCount="indefinite"/></circle>
+      <circle cx="2.9" cy="-3.6" r="2.4" fill="#ffd27a" opacity=".55" filter="url(#nb-${id})">${night(0.3, 1)}</circle>
+      <path d="M2.2 -4.6 L3.4 -2.6" stroke="#4a3550" stroke-width=".4"/><rect x="2.5" y="-3.2" width="1.3" height="1.5" rx=".3" fill="#ffe7a8" stroke="#2d1f4f" stroke-width=".3"/>
+    </g>
+  </g>
+
+  <text font-family="JetBrains Mono, monospace" font-size="6.4" letter-spacing="1.6" fill="currentColor" fill-opacity=".75"><textPath href="#tx-${id}" startOffset="50%" text-anchor="middle">${code} · ${year}</textPath></text>
+</g>`;
+}
+
 export function emblemSVG(name: Emblem, code: string, year: string) {
   const id = 'em' + code.replace(/\W/g, '');
   if (name === 'lumen') return lumen(id, code, year);
   if (name === 'futurecast') return futurecast(id, code, year);
   if (name === 'p300') return p300(id, code, year);
+  if (name === 'asw') return asw(id, code, year);
   return '';
 }
