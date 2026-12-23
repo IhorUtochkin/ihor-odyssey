@@ -7,7 +7,7 @@
 //  the CV file, and you can add new mission cards. Export / import everything as JSON.
 // ─────────────────────────────────────────────────────────────
 import { patchSVG, WORLDS, type World } from '../lib/planet';
-import { emblemSVG, EMBLEMS, type Emblem } from '../lib/emblems';
+import { emblemSVG, EMBLEMS, emblemGlow, type Emblem } from '../lib/emblems';
 import { cadet, box as crewBox } from '../lib/mascots';
 import { toast } from './eggs';
 
@@ -86,10 +86,15 @@ export function applyContent() {
   for (const [code, w] of Object.entries(content.worlds)) {
     document.querySelectorAll<SVGSVGElement>(`[data-patch="${code}"]`).forEach((svg) => {
       const year = svg.dataset.year || '';
+      const card = svg.closest<HTMLElement>('.card:not(.card--flag)');
       if (w.startsWith('emblem:')) {
         const em = w.slice(7) as Emblem;
         if (EMBLEMS.includes(em)) svg.innerHTML = emblemSVG(em, code, year);
-      } else svg.innerHTML = patchSVG({ code, year, disc: [], world: w as World });
+        if (card && EMBLEMS.includes(em)) { card.classList.add('card--emblem'); card.style.setProperty('--glow', emblemGlow[em]); }
+      } else {
+        svg.innerHTML = patchSVG({ code, year, disc: [], world: w as World });
+        if (card) { card.classList.remove('card--emblem'); card.style.removeProperty('--glow'); }
+      }
     });
   }
   // CV

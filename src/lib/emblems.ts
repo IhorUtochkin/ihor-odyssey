@@ -9,6 +9,8 @@
 export type Emblem = 'lumen' | 'futurecast';
 export const EMBLEMS: Emblem[] = ['lumen', 'futurecast'];
 export const emblemName: Record<Emblem, string> = { lumen: 'Lumi, the firefly', futurecast: 'The Future Cast core' };
+// the glow colour of each emblem's display stage on the mission card
+export const emblemGlow: Record<Emblem, string> = { lumen: '#ffb020', futurecast: '#3b82f6' };
 
 const ticksPath = () =>
   Array.from({ length: 48 }, (_, i) => {

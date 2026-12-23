@@ -2,6 +2,7 @@
 import Chapter from './Chapter.astro';
 import { missions } from '../data/site';
 import { badgeSVG } from '../lib/planet';
+import { emblemGlow } from '../lib/emblems';
 
 const filters = [
   { k: 'all', l: 'All missions' },
@@ -29,7 +30,7 @@ const filters = [
 
     <div class="grid" data-grid>
       {missions.map((m, idx) => (
-        <article class:list={['card', { 'card--flag': m.flagship }]} data-disc={m.disc.join(' ')} data-card data-idx={idx}>
+        <article class:list={['card', { 'card--flag': m.flagship, 'card--emblem': m.emblem && !m.flagship }]} style={m.emblem ? `--glow:${emblemGlow[m.emblem]}` : undefined} data-disc={m.disc.join(' ')} data-card data-idx={idx}>
           <a class="card__open" href={`mission-${m.code.toLowerCase()}.html`} aria-label={`Open mission: ${m.name}`}></a>
           <div class="card__top">
             <svg class="card__patch" viewBox="0 0 120 120" aria-hidden="true" data-patch={m.code} data-world={m.world} data-year={m.year} data-emblem={m.emblem} set:html={badgeSVG(m)} />
@@ -64,9 +65,11 @@ const filters = [
   .chip:hover { color: var(--ivory); border-color: var(--ivory); }
   .chip[aria-pressed='true'] { background: var(--ivory); color: var(--void); border-color: var(--ivory); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 18px; grid-auto-flow: dense; }
+  /* Every card is a subgrid of 6 rows (stage, kind, title, text, tags, link), so the parts line up
+     across a row, even when one card has a big emblem. */
   .card {
-    --mx: 50%; --my: 0%;
-    position: relative; display: flex; flex-direction: column; gap: 12px; padding: 28px 26px 26px; border-radius: 20px;
+    --mx: 50%; --my: 0%; --glow: #9cc3dd;
+    position: relative; display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 12px; align-content: start; padding: 28px 26px 26px; border-radius: 20px;
     border: 1px solid var(--line); background: radial-gradient(500px circle at var(--mx) var(--my), rgba(226, 121, 58, 0.10), transparent 45%), rgba(13, 15, 21, 0.78);
     transition: border-color 0.4s;
     transform-style: preserve-3d; will-change: transform;
@@ -74,7 +77,7 @@ const filters = [
   .card:hover { border-color: var(--line-strong); }
   .card.is-hidden { display: none; }
   .card__open { position: absolute; inset: 0; z-index: 1; border-radius: inherit; cursor: pointer; }
-  .card__more { align-self: flex-start; margin-top: 8px; font: 400 12px/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--spice); padding-block: 8px; }
+  .card__more { align-self: start; justify-self: start; margin-top: 8px; font: 400 12px/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--spice); padding-block: 8px; }
   .card__more i { display: inline-block; font-style: normal; transition: transform 0.5s var(--ease); }
   .card:hover .card__more i { transform: translateX(6px); }
   .card__open:focus-visible { outline: 2px solid var(--spice); outline-offset: 3px; }
@@ -109,6 +112,57 @@ const filters = [
   .card__kind { color: var(--sand); }
   .card__t { font-size: clamp(18px, 1.7vw, 22px); }
   .card__x { color: var(--dim); font-size: 15.5px; }
-  .card__stack { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 10px; }
+  .card__stack { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; padding-top: 10px; }
   .card__link { align-self: flex-start; margin-top: 6px; font: 400 12px/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--spice); padding-block: 10px; }
+
+  /* ── the display stage at the top of each card ───────────────── */
+  .card:not(.card--flag) .card__top {
+    position: relative; display: grid; place-items: center; justify-content: center; margin: -28px -26px 6px; padding: 30px 26px 24px; min-height: 160px;
+    border-radius: 20px 20px 0 0; overflow: hidden; isolation: isolate;
+    background:
+      radial-gradient(60% 70% at 50% 56%, color-mix(in srgb, var(--glow) 9%, transparent), transparent 70%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 85%);
+  }
+  .card:not(.card--flag) .card__top::after { /* hairline under the stage */
+    content: ''; position: absolute; left: 26px; right: 26px; bottom: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--glow) 35%, var(--line)), transparent);
+  }
+  .card:not(.card--flag) .card__patch { width: 112px; height: 112px; }
+  .card:not(.card--flag) .card__meta { position: absolute; top: 18px; right: 20px; z-index: 2; }
+
+  /* emblem cards: a big emblem in a glowing display case */
+  .card.card--emblem .card__top {
+    min-height: 0; padding: 40px 26px 30px;
+    background:
+      radial-gradient(46% 52% at 50% 50%, color-mix(in srgb, var(--glow) 30%, transparent), transparent 72%),
+      repeating-radial-gradient(circle at 50% 50%, transparent 0 34px, color-mix(in srgb, var(--glow) 10%, transparent) 34px 35px),
+      radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--glow) 10%, transparent), transparent 70%),
+      linear-gradient(180deg, #0b0e18, rgba(11, 14, 24, 0.2));
+  }
+  .card.card--emblem .card__top::before { /* a light pool under the emblem */
+    content: ''; position: absolute; left: 50%; bottom: 14px; width: 62%; height: 26px; transform: translateX(-50%); z-index: -1;
+    background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--glow) 55%, transparent), transparent 70%);
+    filter: blur(6px); opacity: 0.8; transition: opacity 0.8s var(--ease);
+  }
+  .card.card--emblem .card__patch {
+    width: min(224px, 72%); height: auto; aspect-ratio: 1;
+    filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 22px color-mix(in srgb, var(--glow) 35%, transparent));
+  }
+  .card.card--emblem:hover .card__patch {
+    transform: scale(1.045) translateY(-4px);
+    filter: drop-shadow(0 24px 34px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 34px color-mix(in srgb, var(--glow) 55%, transparent));
+  }
+  .card.card--emblem:hover .card__top::before { opacity: 1; }
+  .card.card--emblem { border-color: color-mix(in srgb, var(--glow) 22%, var(--line)); }
+  .card.card--emblem:hover { border-color: color-mix(in srgb, var(--glow) 45%, var(--line-strong)); }
+  .card:not(.card--flag) .card__meta { flex-direction: column; }
+  .card.card--emblem .card__meta { top: 16px; right: 18px; }
+  .card.card--emblem .card__meta .label { color: color-mix(in srgb, var(--glow) 40%, var(--ivory)); }
+  :global(html[data-theme='day']) .card.card--emblem .card__top {
+    background:
+      radial-gradient(46% 52% at 50% 50%, color-mix(in srgb, var(--glow) 32%, transparent), transparent 72%),
+      repeating-radial-gradient(circle at 50% 50%, transparent 0 34px, color-mix(in srgb, var(--glow) 12%, transparent) 34px 35px),
+      linear-gradient(180deg, #121624, #1d2232);
+  }
+  :global(html[data-theme='day']) .card.card--emblem .card__meta .label { color: #efe6d6; }
 </style>
