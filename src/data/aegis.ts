@@ -107,7 +107,7 @@ export const aegis: Research = {
         p('The University of Colorado Boulder’s AVS Lab already had an open-source spacecraft simulation framework. Starting with Basilisk let me concentrate on the part I was most curious about. If you have a limited set of ways to change an orbit, which one do you pick, and how do you check that it worked?'),
         { t: 'links', items: [{ label: 'AVS Lab · Basilisk', href: 'https://github.com/AVSLab/basilisk' }] },
         h('My role'),
-        p('I initiated and directed AEGIS. I chose the research questions, the division between science and visualisation, and the standards I wanted the project to meet. I used AI assistance extensively for implementation, debugging, test design, interpreting results and preparing this case study. The flight decision in the simulation follows an explicit mathematical rule. There’s no trained model making it.'),
+        p('I initiated and directed AEGIS. I chose the research questions, the division between science and visualisation, and the standards I wanted the project to meet. I used AI assistance extensively for implementation, debugging, test design, interpreting results and preparing this case study. The flight decision in the simulation follows an explicit mathematical rule. There’s no trained model making it yet.'),
       ],
     },
     {
