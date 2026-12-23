@@ -166,6 +166,7 @@ export const missions: {
       'A SharePoint quality site, scripted and built around one actions list',
     ],
     world: 'ocean',
+    emblem: 'futurecast',
     name: 'Future Cast production system',
     kind: 'Professional',
     status: 'Deployed',

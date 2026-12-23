@@ -6,9 +6,9 @@
 //  Glows are SVG-native (filters with a generous region, and radial gradients), never CSS filters
 //  on SVG parts, so no box or hard edge appears around the light.
 // ─────────────────────────────────────────────────────────────
-export type Emblem = 'lumen';
-export const EMBLEMS: Emblem[] = ['lumen'];
-export const emblemName: Record<Emblem, string> = { lumen: 'Lumi, the firefly' };
+export type Emblem = 'lumen' | 'futurecast';
+export const EMBLEMS: Emblem[] = ['lumen', 'futurecast'];
+export const emblemName: Record<Emblem, string> = { lumen: 'Lumi, the firefly', futurecast: 'The Future Cast core' };
 
 const ticksPath = () =>
   Array.from({ length: 48 }, (_, i) => {
@@ -158,8 +158,145 @@ function lumen(id: string, code: string, year: string) {
 </g>`;
 }
 
+
+// Future Cast: "twenty spreadsheets become one system". Spreadsheet tiles fly in and dissolve into a
+// glowing glass "F" core that hovers over a neon grid floor moving forward. Module lights orbit it in
+// the dashboard's colours, and a ring of 15 segments (15+ areas in one app) lights up in turn.
+function futurecast(id: string, code: string, year: string) {
+  const BLUE = '#3b82f6', CYAN = '#5ee1ff', VIOLET = '#8b5cf6', GREEN = '#22c55e', ORANGE = '#f97316';
+  const mods = [BLUE, VIOLET, GREEN, ORANGE];
+  // 15 segments around the core
+  const R = 39.5, n = 15, gap = 6, chase = 6;
+  const seg = Array.from({ length: n }, (_, k) => {
+    const a0 = ((-90 + (k * 360) / n + gap / 2) * Math.PI) / 180, a1 = ((-90 + ((k + 1) * 360) / n - gap / 2) * Math.PI) / 180;
+    const p = (a: number) => `${(60 + R * Math.cos(a)).toFixed(2)} ${(60 + R * Math.sin(a)).toFixed(2)}`;
+    const col = mods[k % 4];
+    const b = ((k * chase) / n).toFixed(2);
+    return `<path d="M${p(a0)} A${R} ${R} 0 0 1 ${p(a1)}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" opacity=".28">
+      <animate attributeName="opacity" values=".22;1;.22;.22" keyTimes="0;.08;.3;1" dur="${chase}s" begin="${b}s" repeatCount="indefinite"/>
+      <animate attributeName="stroke-width" values="2.2;3.4;2.2;2.2" keyTimes="0;.08;.3;1" dur="${chase}s" begin="${b}s" repeatCount="indefinite"/>
+    </path>`;
+  }).join('');
+  // the neon grid floor: converging lines + horizontal lines that travel towards you
+  const vp = [60, 60];
+  const rays = Array.from({ length: 13 }, (_, k) => {
+    const x = -12 + k * 12;
+    return `<line x1="${vp[0]}" y1="${vp[1]}" x2="${x}" y2="104" stroke="url(#gf-${id})" stroke-width=".55"/>`;
+  }).join('');
+  const rows = Array.from({ length: 5 }, (_, k) =>
+    `<line x1="0" x2="120" stroke="${CYAN}" stroke-width=".6">
+      <animate attributeName="y1" values="66;101" dur="3s" begin="${(-k * 0.6).toFixed(1)}s" calcMode="spline" keySplines=".55 0 1 1" repeatCount="indefinite"/>
+      <animate attributeName="y2" values="66;101" dur="3s" begin="${(-k * 0.6).toFixed(1)}s" calcMode="spline" keySplines=".55 0 1 1" repeatCount="indefinite"/>
+      <animate attributeName="stroke-opacity" values="0;.75;.2" dur="3s" begin="${(-k * 0.6).toFixed(1)}s" repeatCount="indefinite"/>
+    </line>`).join('');
+  // spreadsheet tiles flying into the core: [startX, startY, ctrlX, ctrlY, delay, colour]
+  const fly: [number, number, number, number, number, string][] = [
+    [22, 30, 30, 50, 0, GREEN], [98, 28, 92, 46, 0.8, '#e6edf7'], [16, 62, 34, 66, 1.6, '#e6edf7'],
+    [104, 64, 88, 70, 2.4, GREEN], [40, 18, 44, 34, 3.2, '#e6edf7'], [82, 16, 76, 32, 4.0, GREEN],
+  ];
+  const sheet = (c: string) => `<rect x="-4.2" y="-3" width="8.4" height="6" rx=".9" fill="${c}" fill-opacity=".9"/>
+      <path d="M-4.2 -1 H4.2 M-4.2 1 H4.2 M-1.4 -3 V3 M1.4 -3 V3" stroke="#0b1428" stroke-opacity=".55" stroke-width=".45"/>
+      <rect x="-4.2" y="-3" width="8.4" height="2" rx=".9" fill="#0b1428" fill-opacity=".25"/>`;
+  const tiles = fly.map(([x, y, cx, cy, d, c]) => `<g opacity="0">
+      <animateMotion path="M${x} ${y} Q${cx} ${cy} 60 54" dur="4.8s" begin="${d}s" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".5 0 .8 .6" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.75;1" dur="4.8s" begin="${d}s" repeatCount="indefinite"/>
+      <g><animateTransform attributeName="transform" type="scale" values="1;.95;.25" keyTimes="0;.6;1" dur="4.8s" begin="${d}s" repeatCount="indefinite"/>
+        <rect x="-6" y="-4.6" width="12" height="9.2" rx="2" fill="${c === GREEN ? GREEN : CYAN}" opacity=".35" filter="url(#nb-${id})"/>
+        ${sheet(c)}
+      </g>
+    </g>`).join('');
+  const orbitPath = 'M 28 54 A 32 9.5 0 1 0 92 54 A 32 9.5 0 1 0 28 54';
+  const nodes = mods.map((c, k) => `<g>
+      <circle r="3.6" fill="${c}" opacity=".7" filter="url(#nb-${id})"><animateMotion path="${orbitPath}" dur="12s" begin="${-k * 3}s" repeatCount="indefinite"/></circle>
+      <circle r="2" fill="${c}"><animateMotion path="${orbitPath}" dur="12s" begin="${-k * 3}s" repeatCount="indefinite"/></circle>
+      <circle r=".9" fill="#ffffff"><animateMotion path="${orbitPath}" dur="12s" begin="${-k * 3}s" repeatCount="indefinite"/></circle>
+    </g>`).join('');
+  const twinkles: [number, number, number, number][] = [[27, 40, 2, 0.4], [94, 38, 2.4, 1.6], [88, 22, 1.6, 2.6], [30, 22, 1.5, 3.3]];
+  const stars = twinkles.map(([x, y, sz, b]) => `<path d="M${x} ${y - sz} Q${x} ${y} ${x + sz} ${y} Q${x} ${y} ${x} ${y + sz} Q${x} ${y} ${x - sz} ${y} Q${x} ${y} ${x} ${y - sz}Z" fill="#dff6ff" opacity=".2"><animate attributeName="opacity" values=".15;1;.15" dur="${(2.6 + b / 3).toFixed(1)}s" begin="${b}s" repeatCount="indefinite"/></path>`).join('');
+  // the "F" mark, as in the app's logo
+  const F = 'M54.6 46.6 H66.4 V50.6 H58.9 V53.3 H64.8 V57.1 H58.9 V62.2 H54.6 Z';
+  return `<g style="color:#ede5d5">
+  <defs>
+    <radialGradient id="bg-${id}" cx="50%" cy="44%" r="64%"><stop offset="0" stop-color="#11244a"/><stop offset=".55" stop-color="#0a1226"/><stop offset="1" stop-color="#05060a"/></radialGradient>
+    <radialGradient id="ha-${id}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="${BLUE}" stop-opacity=".7"/><stop offset=".4" stop-color="${BLUE}" stop-opacity=".2"/><stop offset="1" stop-color="${BLUE}" stop-opacity="0"/></radialGradient>
+    <linearGradient id="tl-${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fb2ff"/><stop offset=".45" stop-color="#2f6df0"/><stop offset="1" stop-color="#1a3fae"/></linearGradient>
+    <linearGradient id="gl-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".5" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gf-${id}" gradientUnits="userSpaceOnUse" x1="0" y1="62" x2="0" y2="100"><stop offset="0" stop-color="${CYAN}" stop-opacity="0"/><stop offset=".5" stop-color="${CYAN}" stop-opacity=".45"/><stop offset="1" stop-color="${CYAN}" stop-opacity=".15"/></linearGradient>
+    <linearGradient id="sc-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset=".5" stop-color="#e8f4ff" stop-opacity=".75"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+    <filter id="nb-${id}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="sb-${id}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="5"/></filter>
+    <clipPath id="fl-${id}"><path d="M0 64 H120 V120 H0 Z"/></clipPath>
+    <clipPath id="in-${id}"><circle cx="60" cy="60" r="36.5"/></clipPath>
+    <clipPath id="tile-${id}"><rect x="46.5" y="41" width="27" height="27" rx="6.5"/></clipPath>
+    <clipPath id="fr-${id}"><rect x="0" y="54" width="120" height="66"/></clipPath>
+    <path id="tx-${id}" d="M 13 60 A 47 47 0 0 0 107 60"/>
+  </defs>
+
+  <!-- dial -->
+  <circle cx="60" cy="60" r="56" fill="url(#bg-${id})"/>
+  <path d="${ticksPath()}" stroke="currentColor" stroke-opacity=".3" stroke-width=".8"/>
+  <circle cx="60" cy="60" r="56.5" fill="none" stroke="currentColor" stroke-opacity=".45"/>
+  ${stars}
+
+  <!-- 15+ areas, one app: segments light up in turn -->
+  ${seg}
+
+  <!-- neon grid floor, moving forward -->
+  <g clip-path="url(#in-${id})"><g clip-path="url(#fl-${id})">
+    <rect x="0" y="64" width="120" height="56" fill="${BLUE}" opacity=".06"/>
+    ${rays}${rows}
+    <line x1="0" y1="64.3" x2="120" y2="64.3" stroke="${CYAN}" stroke-opacity=".55" stroke-width=".5"/>
+  </g></g>
+  <ellipse cx="60" cy="64.5" rx="34" ry="2.2" fill="${VIOLET}" opacity=".55" filter="url(#nb-${id})"/>
+  <ellipse cx="60" cy="74" rx="20" ry="4.6" fill="${BLUE}" opacity=".55" filter="url(#sb-${id})"><animate attributeName="opacity" values=".35;.7;.35" dur="3.2s" repeatCount="indefinite"/></ellipse>
+
+  <!-- radar pings from the core -->
+  ${[0, 1.1, 2.2].map((b) => `<circle cx="60" cy="54.5" r="14" fill="none" stroke="${CYAN}" stroke-width=".8" opacity="0">
+    <animate attributeName="r" values="14;34" dur="3.3s" begin="${b}s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values=".7;0" dur="3.3s" begin="${b}s" repeatCount="indefinite"/>
+  </circle>`).join('')}
+
+  <!-- spreadsheets flying in -->
+  ${tiles}
+
+  <!-- orbit with module lights: back half -->
+  <g transform="rotate(-10 60 54)">
+    <ellipse cx="60" cy="54" rx="32" ry="9.5" fill="none" stroke="#9cc3ff" stroke-opacity=".28" stroke-width=".7" stroke-dasharray="1.5 2.5"/>
+    ${nodes}
+  </g>
+
+  <!-- the core: glass F tile, floating -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -1.6;0 0" dur="3.2s" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" repeatCount="indefinite"/>
+    <circle cx="60" cy="54.5" r="24" fill="url(#ha-${id})"/>
+    <rect x="45" y="39.5" width="30" height="30" rx="7.5" fill="${BLUE}" opacity=".9" filter="url(#sb-${id})"><animate attributeName="opacity" values=".6;1;.6" dur="3.2s" repeatCount="indefinite"/></rect>
+    <rect x="46.5" y="41" width="27" height="27" rx="6.5" fill="url(#tl-${id})"/>
+    <g clip-path="url(#tile-${id})">
+      <path d="M46.5 41 H73.5 L46.5 60 Z" fill="url(#gl-${id})" opacity=".55"/>
+      <path d="M46 46 H74 M46 51 H74 M46 56 H74 M46 61 H74 M51.5 40 V68 M57 40 V68 M62.5 40 V68 M68 40 V68" stroke="#ffffff" stroke-opacity=".07" stroke-width=".4"/>
+      <rect x="44" y="40" width="32" height="5" fill="url(#sc-${id})" opacity=".6"><animate attributeName="y" values="36;68" dur="2.6s" repeatCount="indefinite"/></rect>
+    </g>
+    <rect x="46.5" y="41" width="27" height="27" rx="6.5" fill="none" stroke="${CYAN}" stroke-width="1.8" opacity=".7" filter="url(#nb-${id})"/>
+    <rect x="46.5" y="41" width="27" height="27" rx="6.5" fill="none" stroke="#cfe6ff" stroke-width=".7"/>
+    <path d="${F}" fill="#ffffff" opacity=".9" filter="url(#nb-${id})"/>
+    <path d="${F}" fill="#ffffff"/>
+    <!-- HUD brackets -->
+    <path d="M43 43 V39.5 H46.5 M77 43 V39.5 H73.5 M43 66 V69.5 H46.5 M77 66 V69.5 H73.5" fill="none" stroke="${CYAN}" stroke-width=".8" stroke-linecap="round" opacity=".85"/>
+  </g>
+
+  <!-- orbit: front half over the core -->
+  <g transform="rotate(-10 60 54)"><g clip-path="url(#fr-${id})">
+    <ellipse cx="60" cy="54" rx="32" ry="9.5" fill="none" stroke="#9cc3ff" stroke-opacity=".5" stroke-width=".8" stroke-dasharray="1.5 2.5"/>
+    ${nodes}
+  </g></g>
+
+  <text font-family="JetBrains Mono, monospace" font-size="6.4" letter-spacing="1.6" fill="currentColor" fill-opacity=".75"><textPath href="#tx-${id}" startOffset="50%" text-anchor="middle">${code} · ${year}</textPath></text>
+</g>`;
+}
+
 export function emblemSVG(name: Emblem, code: string, year: string) {
   const id = 'em' + code.replace(/\W/g, '');
   if (name === 'lumen') return lumen(id, code, year);
+  if (name === 'futurecast') return futurecast(id, code, year);
   return '';
 }
