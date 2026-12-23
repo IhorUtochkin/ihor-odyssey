@@ -201,7 +201,6 @@ function lumen(id: string, code: string, year: string) {
     <filter id="sb-${id}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="5.5"/></filter>
 ${flyDefs}
     <path id="tx-${id}" d="M 13 60 A 47 47 0 0 0 107 60"/>
-    <path id="tt-${id}" d="M 15.6 60 A 44.4 44.4 0 0 1 104.4 60"/>
   </defs>
 
   <!-- dial -->
@@ -230,7 +229,6 @@ ${flyDefs}
   ${lightFront}
   </g>
 
-  <text font-family="JetBrains Mono, monospace" font-size="4.6" letter-spacing="1.3" fill="#ffd27a" fill-opacity=".85"><textPath href="#tt-${id}" startOffset="50%" text-anchor="middle">HABITS · ${DONE} OF ${TOTAL}</textPath></text>
   <text font-family="JetBrains Mono, monospace" font-size="6.4" letter-spacing="1.6" fill="currentColor" fill-opacity=".75"><textPath href="#tx-${id}" startOffset="50%" text-anchor="middle">${code} · ${year}</textPath></text>
 </g>`;
 }
