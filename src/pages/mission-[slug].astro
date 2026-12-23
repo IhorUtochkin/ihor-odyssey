@@ -2,6 +2,8 @@
 import Sub from '../layouts/Sub.astro';
 import { missions, disciplines } from '../data/site';
 import { patchSVG } from '../lib/planet';
+import CaseStudy from '../components/CaseStudy.astro';
+import { lumen } from '../data/lumen';
 
 export function getStaticPaths() {
   return missions.map((m, i) => ({ params: { slug: m.code.toLowerCase() }, props: { i } }));
@@ -16,6 +18,7 @@ const steps = m.story ? [['The problem', m.story.problem], ['My role', m.story.r
 const slots = m.status === 'Deployed' || m.status === 'In flight' ? 3 : 0;
 const media = Array.from({ length: Math.max(slots, m.media?.length || 0) }, (_, k) => m.media?.[k]);
 const fields = m.disc.map((k) => disciplines.find((d) => d.key === k)).filter(Boolean);
+const cs = m.caseStudy === 'lumen' ? lumen : null; // a full case study page
 ---
 <Sub title={m.name} description={m.text} back={{ href: 'index.html#missions', label: 'All missions' }}>
   <section class="dos wrap">
@@ -23,10 +26,14 @@ const fields = m.disc.map((k) => disciplines.find((d) => d.key === k)).filter(Bo
       <div class="dos__patch" data-bigpatch><svg viewBox="0 0 120 120" aria-hidden="true" data-patch={m.code} data-world={m.world} data-year={m.year} set:html={patchSVG(m)} /></div>
       <div>
         <p class="chapter"><span>Mission {m.code}</span><em>Project</em></p>
-        <p class="label dos__kind">{m.kind}</p>
+        <p class="label dos__kind">{cs ? cs.label : m.kind}</p>
         <h1 class="dos__t" data-title>{m.name}</h1>
         <p class="dos__lede">{m.text}</p>
-        {(m.link || m.repo) && (
+        {cs ? (
+          <div class="dos__ctas">
+            {cs.links.map((l) => <a class={`btn${l.solid ? ' btn--solid' : ''}`} href={l.href} target="_blank" rel="noopener" data-hover>{l.label}</a>)}
+          </div>
+        ) : (m.link || m.repo) && (
           <div class="dos__ctas">
             {m.link && <a class="btn btn--solid" href={m.link} target="_blank" rel="noopener" data-hover>Visit ↗</a>}
             {m.repo && <a class="btn" href={m.repo} target="_blank" rel="noopener" data-hover>Source code ↗</a>}
@@ -35,14 +42,17 @@ const fields = m.disc.map((k) => disciplines.find((d) => d.key === k)).filter(Bo
       </div>
     </div>
 
-    <dl class="dos__params" data-reveal>
+    <dl class={`dos__params${cs ? ' dos__params--cs' : ''}`} data-reveal>
       <div class="dos__param"><dt>Status</dt><dd><span class={`dot dot--${m.status.replace(' ', '-').toLowerCase()}`}></span>{m.status}</dd></div>
       <div class="dos__param"><dt>Window</dt><dd>{m.year}</dd></div>
       <div class="dos__param"><dt>World</dt><dd>{worldName[m.world || 'data']}</dd></div>
       <div class="dos__param"><dt>Fields</dt><dd>{fields.map((f, k) => <>{k > 0 && ' · '}<a href={`field-${f!.key}.html`} data-hover>{f!.title}</a></>)}</dd></div>
+      {cs && cs.facts.map(([k, v]) => <div class="dos__param"><dt>{k}</dt><dd>{v}</dd></div>)}
     </dl>
 
-    {media.length > 0 && (
+    {cs && <CaseStudy cs={cs} />}
+
+    {!cs && media.length > 0 && (
       <div class="dos__gal" data-reveal>
         {media.map((md, k) => (
           <figure class={`dos__fig${md ? '' : ' is-empty'}${k === 0 ? ' dos__fig--wide' : ''}`} data-lightbox>
@@ -55,7 +65,7 @@ const fields = m.disc.map((k) => disciplines.find((d) => d.key === k)).filter(Bo
       </div>
     )}
 
-    {steps.length > 0 && (
+    {!cs && steps.length > 0 && (
       <div class="dos__block" data-reveal>
         <p class="dos__h">Case study</p>
         <div class="case">

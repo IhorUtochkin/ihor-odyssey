@@ -1,14 +1,4 @@
-import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { join } from 'node:path';
-
-// A photo's address with a short fingerprint of its content (photos/x.jpg?v=1a2b3c4d).
-// When a photo is replaced, its address changes too, so browsers never show an old cached copy.
-const ver = (path: string) => {
-  try { return `${path}?v=${createHash('sha1').update(readFileSync(join(process.cwd(), 'public', path))).digest('hex').slice(0, 8)}`; }
-  catch { return path; }
-};
-
+import { ver } from '../lib/ver';
 // ─────────────────────────────────────────────────────────────
 //  All site content lives here. Edit this file to change text.
 // ─────────────────────────────────────────────────────────────
@@ -161,6 +151,7 @@ export const missions: {
   // Empty slots can also be filled from /#admin.
   media?: { src: string; caption: string }[];
   repo?: string;
+  caseStudy?: 'lumen'; // a full case study page (see src/data/lumen.ts)
 }[] = [
   {
     code: 'FC-01',
@@ -217,15 +208,17 @@ export const missions: {
   },
   {
     code: 'HWT',
-    notes: ['Native Android app in Kotlin with Jetpack Compose and Material 3', 'Local CRUD storage for habits and wellness entries', 'Camera capture with CameraX', 'Adaptive layouts from phone to tablet'],
+    notes: ['Seven screens, in portrait and landscape, light and dark', 'Check in with one tap, or add a photo, a mood and a note', 'Walking habits fill themselves in from the step counter', 'One reminder a day, and only if something’s still open', '216 automated tests, all passing'],
     world: 'forest',
-    name: 'Habit & Wellness Tracker',
-    kind: 'Independent Android app',
+    name: 'Lumen',
+    kind: 'Android app · university project',
     status: 'In flight',
     disc: ['software'],
     year: '2026',
-    text: 'A native Android app with local CRUD, camera capture and layouts that adapt from phone to tablet.',
-    stack: ['Kotlin', 'Jetpack Compose', 'Material 3', 'CameraX'],
+    text: 'Lumen is a habit tracker with a little firefly called Lumi living inside it. The more habits you keep, the brighter Lumi glows.',
+    stack: ['Kotlin', 'Jetpack Compose', 'Material 3', 'Room', 'CameraX', 'WorkManager', 'Figma'],
+    repo: 'https://github.com/IhorUtochkin/Lumen',
+    caseStudy: 'lumen', // full case study: src/data/lumen.ts
   },
   {
     code: 'PTH',

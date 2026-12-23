@@ -1,0 +1,216 @@
+---
+// A full case study for one mission (Lumen first). Sections, in order:
+// hero shots · stat callouts · numbered story with pictures and diagrams · the app screen by screen
+// (light / dark filter) · landscape · design boards (tabs) · flight plan.
+// Every picture opens large in the lightbox (full, lossless file).
+import type { CaseStudy, Pic } from '../data/lumen';
+interface Props { cs: CaseStudy }
+const { cs } = Astro.props;
+const n2 = (k: number) => String(k + 1).padStart(2, '0');
+const ratio = (p: Pic) => `${p.w} / ${p.h}`;
+---
+<div class="cs">
+  <!-- hero shots: one wide, two below -->
+  <div class="cs-hero" data-reveal>
+    {cs.hero.map((p, k) => (
+      <figure class={`cs-fig cs-fig--frame${k === 0 ? ' cs-hero__wide' : ''}`} data-lightbox>
+        <img src={p.src} width={p.w} height={p.h} alt={p.alt} loading={k === 0 ? 'eager' : 'lazy'} decoding="async" style={`aspect-ratio:${ratio(p)}`} />
+        {p.cap && <figcaption class="label">{p.cap}</figcaption>}
+      </figure>
+    ))}
+  </div>
+
+  <!-- stat callouts -->
+  <dl class="cs-stats" data-reveal>
+    {cs.stats.map(([n, t]) => (
+      <div class="cs-stat"><dt>{n}</dt><dd>{t}</dd></div>
+    ))}
+  </dl>
+
+  <!-- the story -->
+  <div class="dos__block">
+    <p class="dos__h">Case study</p>
+    <div class="cs-rows">
+      {cs.rows.map((r, k) => (
+        <section class="cs-row" data-reveal aria-labelledby={`cs-h-${k}`}>
+          <div class="cs-row__head">
+            <span class="case__n">{n2(k)}</span>
+            <h2 class="cs-row__h" id={`cs-h-${k}`}>{r.h}</h2>
+          </div>
+          <div class="cs-row__body">
+            {r.quote && <p class="cs-quote">{r.quote}</p>}
+            {r.text.map((t) => <p class="cs-row__t">{t}</p>)}
+          </div>
+          {r.figs && (
+            <div class={`cs-row__figs cs-row__figs--${Math.min(r.figs.length, 3)}`}>
+              {r.figs.map((p) => (
+                <figure class={`cs-fig cs-fig--frame${p.w / p.h > 2.2 ? ' cs-fig--diagram' : ''}${p.narrow ? ' cs-fig--narrow' : ''}`} data-lightbox>
+                  <img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" style={`aspect-ratio:${ratio(p)}`} />
+                  {p.cap && <figcaption class="label">{p.cap}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          )}
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <!-- the app, screen by screen -->
+  <div class="dos__block" data-reveal>
+    <div class="cs-bar">
+      <p class="dos__h">The app, screen by screen</p>
+      <div class="cs-filter" role="group" aria-label="Show screens">
+        <button type="button" class="is-on" data-cs-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-cs-filter="light" aria-pressed="false">Light</button>
+        <button type="button" data-cs-filter="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+    <div class="cs-phones" data-cs-phones tabindex="0" aria-label="App screens, scroll sideways">
+      {cs.screens.map((p) => (
+        <figure class="cs-phone" data-theme-shot={p.theme} data-lightbox>
+          <div class="cs-phone__frame">
+            <img src={p.small} data-full={p.src} width={540} height={1200} alt={p.alt} loading="lazy" decoding="async" />
+          </div>
+          <figcaption><span>{p.cap}</span><i class="label">{p.theme}</i></figcaption>
+        </figure>
+      ))}
+    </div>
+    <p class="label cs-hint">Scroll sideways · tap a screen to see it full size</p>
+
+    <div class="cs-land">
+      {cs.landscape.map((p) => (
+        <figure class="cs-fig cs-fig--device" data-lightbox>
+          <img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" style={`aspect-ratio:${ratio(p)}`} />
+          {p.cap && <figcaption class="label">{p.cap}</figcaption>}
+        </figure>
+      ))}
+    </div>
+  </div>
+
+  <!-- design boards -->
+  <div class="dos__block" data-reveal>
+    <div class="cs-bar">
+      <p class="dos__h">Design files · Figma</p>
+      <div class="cs-filter" role="tablist" aria-label="Design boards">
+        {cs.boards.map((b, k) => (
+          <button type="button" role="tab" id={`cs-tab-${k}`} aria-controls={`cs-board-${k}`} aria-selected={k === 0 ? 'true' : 'false'} tabindex={k === 0 ? 0 : -1} class={k === 0 ? 'is-on' : ''} data-cs-tab={k}>{b.tab}</button>
+        ))}
+      </div>
+    </div>
+    {cs.boards.map((b, k) => (
+      <figure class={`cs-fig cs-fig--frame cs-board${b.h > b.w ? ' cs-board--tall' : ''}`} role="tabpanel" id={`cs-board-${k}`} aria-labelledby={`cs-tab-${k}`} hidden={k !== 0} data-lightbox>
+        <img src={b.src} width={b.w} height={b.h} alt={b.alt} loading="lazy" decoding="async" style={`aspect-ratio:${ratio(b)}`} />
+        {b.cap && <figcaption class="label">{b.cap}</figcaption>}
+      </figure>
+    ))}
+  </div>
+
+  <!-- flight plan -->
+  <div class="dos__block" data-reveal>
+    <p class="dos__h">Flight plan · next steps</p>
+    <ol class="cs-next">
+      {cs.next.map((s, k) => (
+        <li><span class="case__n">{n2(k)}</span><div><strong>{s.t}</strong><p>{s.d}</p></div><i class="label cs-next__s">Upcoming</i></li>
+      ))}
+    </ol>
+  </div>
+</div>
+
+<script>
+  // Light / Dark filter for the screen strip, and tabs for the design boards.
+  document.querySelectorAll<HTMLButtonElement>('[data-cs-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const v = btn.dataset.csFilter!;
+      btn.parentElement!.querySelectorAll('button').forEach((b) => { b.classList.toggle('is-on', b === btn); b.setAttribute('aria-pressed', String(b === btn)); });
+      document.querySelectorAll<HTMLElement>('[data-theme-shot]').forEach((f) => { f.hidden = v !== 'all' && f.dataset.themeShot !== v; });
+      document.querySelector('[data-cs-phones]')?.scrollTo({ left: 0, behavior: 'smooth' });
+    });
+  });
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cs-tab]'));
+  const pick = (t: HTMLButtonElement) => {
+    tabs.forEach((b) => {
+      const on = b === t;
+      b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(b.getAttribute('aria-controls')!);
+      if (panel) panel.hidden = !on;
+    });
+  };
+  tabs.forEach((t, k) => {
+    t.addEventListener('click', () => pick(t));
+    t.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault(); const n = tabs[(k + d + tabs.length) % tabs.length]; pick(n); n.focus();
+    });
+  });
+</script>
+
+<style>
+  .cs { display: grid; }
+  /* pictures: framed like a console screen, never cropped */
+  .cs-fig { margin: 0; display: grid; gap: 10px; cursor: zoom-in; }
+  .cs-fig img { display: block; width: 100%; height: auto; }
+  .cs-fig--frame img { border: 1px solid var(--line-strong); border-radius: 14px; background: #0b0d13; transition: border-color 0.4s, transform 0.6s var(--ease); }
+  .cs-fig--frame:hover img { border-color: rgba(226, 121, 58, 0.55); }
+  .cs-fig figcaption { color: var(--dim); }
+
+  .cs-hero { display: grid; gap: 16px; margin-top: clamp(48px, 6vw, 80px); }
+  @media (min-width: 760px) { .cs-hero { grid-template-columns: 1fr 1fr; } .cs-hero__wide { grid-column: 1 / -1; } }
+
+  .cs-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 1px; margin: clamp(50px, 6vw, 80px) 0 0; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--line); }
+  .cs-stat { padding: 26px 24px; background: #0b0d13; display: grid; gap: 10px; align-content: start; }
+  .cs-stat dt { font: 400 clamp(38px, 4.4vw, 56px)/1 var(--display); color: var(--ivory); text-shadow: var(--neon-text); }
+  .cs-stat dd { margin: 0; color: var(--dim); font-size: 15px; line-height: 1.5; }
+
+  .cs-rows { display: grid; }
+  .cs-row { display: grid; gap: 14px 24px; padding: clamp(28px, 4vw, 44px) 0; border-bottom: 1px solid var(--line); }
+  @media (min-width: 900px) { .cs-row { grid-template-columns: minmax(220px, 300px) 1fr; } .cs-row__figs { grid-column: 1 / -1; } }
+  .cs-row__head { display: grid; grid-template-columns: 40px 1fr; align-items: baseline; gap: 8px; align-self: start; }
+  @media (min-width: 900px) { .cs-row__head { position: sticky; top: 110px; } }
+  .cs-row__h { font: 400 clamp(18px, 1.7vw, 22px)/1.3 var(--display); }
+  .cs-row__body { display: grid; gap: 14px; max-width: 66ch; }
+  .cs-row__t { font-size: 17px; line-height: 1.65; color: var(--ivory); }
+  .cs-quote { font: 400 clamp(20px, 2.2vw, 28px)/1.35 var(--display); color: var(--sand); padding-left: 18px; border-left: 2px solid var(--spice); margin-bottom: 6px; }
+  .cs-row__figs { display: grid; gap: 16px; margin-top: 10px; }
+  @media (min-width: 760px) {
+    .cs-row__figs--2 { grid-template-columns: 1fr 1fr; }
+  }
+  .cs-row__figs .cs-fig--diagram { grid-column: 1 / -1; }
+  .cs-fig--narrow { width: min(100%, 720px); justify-self: center; }
+
+  .cs-bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 20px; border-bottom: 1px dashed var(--line-strong); }
+  .cs-bar .dos__h { border-bottom: 0; }
+  .cs-filter { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 10px; }
+  .cs-filter button { font: 400 12.5px/1 var(--mono); padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--dim); background: transparent; cursor: pointer; transition: color 0.3s, border-color 0.3s, background-color 0.3s; }
+  .cs-filter button:hover { color: var(--ivory); border-color: var(--sand); }
+  .cs-filter button.is-on { color: var(--void); background: var(--sand); border-color: var(--sand); }
+  .cs-filter button:focus-visible { outline: 2px solid var(--spice); outline-offset: 2px; }
+
+  .cs-phones { display: flex; gap: 18px; overflow-x: auto; padding: 26px 4px 18px; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  .cs-phone { flex: 0 0 clamp(150px, 17vw, 210px); margin: 0; scroll-snap-align: start; cursor: zoom-in; display: grid; gap: 12px; }
+  .cs-phone[hidden] { display: none; }
+  .cs-phone__frame { padding: 7px; border-radius: 26px; background: linear-gradient(160deg, #22262f, #0b0d12); border: 1px solid var(--line-strong); box-shadow: 0 30px 50px -30px rgba(0, 0, 0, 0.9); transition: transform 0.6s var(--ease), border-color 0.4s; }
+  .cs-phone:hover .cs-phone__frame { transform: translateY(-6px); border-color: rgba(226, 121, 58, 0.55); }
+  .cs-phone__frame img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 20; border-radius: 19px; background: #0e1119; }
+  .cs-phone figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; color: var(--ivory); }
+  .cs-phone figcaption i { font-style: normal; color: var(--faint); }
+  .cs-hint { color: var(--faint); }
+  .cs-land { display: grid; gap: 16px; margin-top: 30px; }
+  @media (min-width: 760px) { .cs-land { grid-template-columns: 1fr 1fr; } }
+  .cs-fig--device img { padding: 7px; border-radius: 22px; background: linear-gradient(160deg, #22262f, #0b0d12); border: 1px solid var(--line-strong); }
+
+  .cs-board { margin-top: 24px; }
+  .cs-board--tall img { max-width: 620px; margin-inline: auto; }
+  .cs-board[hidden] { display: none; }
+
+  .cs-next { list-style: none; margin: 10px 0 0; padding: 0; display: grid; }
+  .cs-next li { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .cs-next strong { font: 400 clamp(16px, 1.5vw, 19px)/1.3 var(--display); font-weight: 400; }
+  .cs-next p { margin-top: 6px; color: var(--dim); font-size: 16px; line-height: 1.55; max-width: 60ch; }
+  .cs-next__s { font-style: normal; color: var(--spice); }
+
+  :global(html[data-theme='day']) .cs-stat { background: var(--panel); }
+  :global(html[data-theme='day']) .cs-fig--frame img { background: #fff; }
+  @media (prefers-reduced-motion: reduce) { .cs-phone:hover .cs-phone__frame { transform: none; } }
+</style>

@@ -7,7 +7,7 @@ export function initLightbox() {
   const content = (f: HTMLElement) => {
     const img = f.querySelector<HTMLImageElement>('img.adm-img') || f.querySelector<HTMLImageElement>('img');
     const svg = f.querySelector('svg');
-    const node = img ? Object.assign(document.createElement('img'), { src: img.src, alt: img.alt || '' }) : (svg?.cloneNode(true) as Element | null);
+    const node = img ? Object.assign(document.createElement('img'), { src: img.dataset.full || img.currentSrc || img.src, alt: img.alt || '' }) : (svg?.cloneNode(true) as Element | null);
     const spans = Array.from(f.querySelectorAll('figcaption > span')).map((s) => s.textContent?.trim()).filter(Boolean);
     const cap = spans.length ? spans.join(' · ') : f.querySelector('figcaption')?.textContent?.trim() || '';
     return { node, cap };
