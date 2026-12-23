@@ -91,7 +91,7 @@ const C = 2 * Math.PI * 42;
 
         <div class="cell" data-reveal>
           <p class="cell__k">Languages — human / code</p>
-          <p class="cell__v">{telemetry.languages.human.length}<span class="slash">/</span>{telemetry.languages.code.length}</p>
+          <p class="cell__v">{pad(telemetry.languages.human.length)}<span class="slash">/</span>{pad(telemetry.languages.code.length)}</p>
           <div class="chips">
             {telemetry.languages.human.map((l) => <span class="chip chip--h">{l}</span>)}
           </div>
