@@ -8,6 +8,7 @@ interface Props { cs: CaseStudy }
 const { cs } = Astro.props;
 const n2 = (k: number) => String(k + 1).padStart(2, '0');
 const ratio = (p: Pic) => `${p.w} / ${p.h}`;
+const sr = cs.screenRatio || [1280, 800];
 ---
 <div class="cs">
   <!-- hero shots: one wide, two below -->
@@ -53,16 +54,41 @@ const ratio = (p: Pic) => `${p.w} / ${p.h}`;
             {r.link && <p><a class="btn btn--solid cs-cta" href={r.link.href}>{r.link.label}</a></p>}
           </div>
           </div>
-          {r.figs && (
+{r.figs && (
             <div class={`cs-row__figs cs-row__figs--${Math.min(r.figs.length, 3)}`}>
               {r.figs.map((p) => (
-                <figure class={`cs-fig cs-fig--frame${p.w / p.h > 2.2 ? ' cs-fig--diagram' : ''}${p.narrow ? ' cs-fig--narrow' : ''}`} data-lightbox>
+                <figure class={`cs-fig cs-fig--frame${p.full || p.w / p.h > 2.2 ? ' cs-fig--diagram' : ''}${p.narrow ? ' cs-fig--narrow' : ''}`} data-lightbox>
                   <img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" style={`aspect-ratio:${ratio(p)}`} />
                   {p.cap && <figcaption class="label">{p.cap}</figcaption>}
                 </figure>
               ))}
             </div>
           )}
+          {r.more?.map((st) => (
+            <>
+              {(st.text?.length || st.list) && (
+                <div class="cs-row__main cs-row__main--more">
+                  <div aria-hidden="true"></div>
+                  <div class="cs-row__body">
+                    {st.text?.map((t) => <p class="cs-row__t">{t}</p>)}
+                    {st.list && st.listKind === 'ol' && <ol class="cs-list cs-list--ol">{st.list.map((i) => <li>{i.b && <strong>{i.b}</strong>} {i.t}</li>)}</ol>}
+                    {st.list && st.listKind === 'p' && st.list.map((i) => <p class="cs-row__t cs-lead">{i.b && <strong>{i.b}</strong>} {i.t}</p>)}
+                    {st.list && (!st.listKind || st.listKind === 'ul') && <ul class="cs-list">{st.list.map((i) => <li>{i.b && <strong>{i.b}</strong>} {i.t}</li>)}</ul>}
+                  </div>
+                </div>
+              )}
+              {st.figs && (
+            <div class={`cs-row__figs cs-row__figs--${Math.min(st.figs.length, 3)}`}>
+              {st.figs.map((p) => (
+                <figure class={`cs-fig cs-fig--frame${p.full || p.w / p.h > 2.2 ? ' cs-fig--diagram' : ''}${p.narrow ? ' cs-fig--narrow' : ''}`} data-lightbox>
+                  <img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" style={`aspect-ratio:${ratio(p)}`} />
+                  {p.cap && <figcaption class="label">{p.cap}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          )}
+            </>
+          ))}
         </section>
       ))}
     </div>
@@ -89,10 +115,10 @@ const ratio = (p: Pic) => `${p.w} / ${p.h}`;
         <figure class="cs-desk" data-shot-tag={p.tag} data-lightbox data-tall={p.long ? '' : undefined}>
           <div class="cs-desk__frame">
             <div class="cs-desk__bar" aria-hidden="true"><i></i><i></i><i></i></div>
-            <img src={p.small} data-full={p.src} width={1280} height={800} alt={p.alt} loading="lazy" decoding="async" />
+            <img src={p.small} data-full={p.src} width={sr[0]} height={sr[1]} alt={p.alt} loading="lazy" decoding="async" style={`aspect-ratio:${sr[0]} / ${sr[1]}`} />
             {p.long && <span class="label cs-desk__long">Full length ↕</span>}
           </div>
-          <figcaption><span>{p.cap}</span><i class="label">{p.tag}</i></figcaption>
+          <figcaption><span>{p.cap}</span><i class="label">{p.tag}</i>{p.sub && <span class="cs-desk__sub">{p.sub}</span>}</figcaption>
         </figure>
       ))}
     </div>
@@ -229,10 +255,14 @@ const ratio = (p: Pic) => `${p.w} / ${p.h}`;
   .cs-desk__bar { display: flex; gap: 6px; padding: 9px 12px; background: linear-gradient(180deg, #22262f, #151821); border-bottom: 1px solid var(--line); }
   .cs-desk__bar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(237, 229, 213, 0.22); }
   .cs-desk__bar i:first-child { background: rgba(226, 121, 58, 0.75); }
-  .cs-desk__frame img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; background: #eef1f6; }
+  .cs-desk__frame img { display: block; width: 100%; height: auto; background: #eef1f6; }
   .cs-desk__long { position: absolute; right: 10px; bottom: 10px; padding: 6px 10px; border-radius: 999px; background: rgba(5, 6, 10, 0.82); color: var(--sand); }
   .cs-desk figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; line-height: 1.45; color: var(--ivory); }
+  .cs-desk figcaption { flex-wrap: wrap; }
   .cs-desk figcaption i { font-style: normal; color: var(--faint); white-space: nowrap; }
+  .cs-desk__sub { flex-basis: 100%; color: var(--dim); font-size: 13.5px; line-height: 1.5; }
+  .cs-row__main--more { margin-top: 6px; }
+  @media (max-width: 899px) { .cs-row__main--more > div[aria-hidden] { display: none; } }
 
   /* lists inside a section */
   .cs-list { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; font-size: 17px; line-height: 1.6; color: var(--ivory); }

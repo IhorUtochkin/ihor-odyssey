@@ -153,7 +153,7 @@ export const missions: {
   media?: { src: string; caption: string }[];
   repo?: string;
   emblem?: Emblem; // a custom badge instead of the planet (src/lib/emblems.ts). Remove it and the planet comes back.
-  caseStudy?: 'lumen' | 'futurecast'; // a full case study page (see src/data/lumen.ts, futurecast.ts)
+  caseStudy?: 'lumen' | 'futurecast' | 'p300'; // a full case study page (see src/data/lumen.ts, futurecast.ts)
 }[] = [
   {
     code: 'FC-01',
@@ -191,23 +191,22 @@ export const missions: {
   },
   {
     code: 'P300',
-    notes: ['Leading a four-person team as Year 3 project lead', 'Server replication with Netcode for GameObjects', 'Server and client both simulate; the server verifies they agree', 'Designed to stay free to play online, with no player-count limit'],
+    notes: [
+      'Four-person team, and I lead it',
+      'Only the server moves heroes and deals damage',
+      'One small message per shot, and every screen flies its own arrow',
+      'Units are built from small parts, so a new one is quick to add',
+      'Tested with two players so far. The goal is 3v3 and 5v5',
+    ],
     world: 'desert',
-    name: 'Project 300 — multiplayer arena',
+    name: 'Project 300: a multiplayer arena game',
     kind: 'Team lead · 4 people',
     status: 'In flight',
     disc: ['games', 'software'],
     year: '2026–2027',
-    text: 'A competitive multiplayer game in Unity. I lead the team and built server replication with Netcode for GameObjects, where server and client both simulate and the server verifies they agree.',
-    stack: ['Unity', 'C#', 'Netcode for GameObjects'],
-    // DRAFT — check every line and make it yours.
-    story: {
-      problem: 'A competitive multiplayer game must feel instant for every player, but stay fair: no client should be able to decide the outcome alone.',
-      role: 'Project lead of a four-person team (Year 3 thesis project) and the engineer behind networking and replication.',
-      approach: 'Server-authoritative design with Netcode for GameObjects. Server and clients both simulate; the server verifies that they agree and corrects them when they do not.',
-      result: 'In development. Core replication works; the aim is a game that stays free to play online with no player-count limit.',
-      learned: 'Leading people is its own engineering problem: clear ownership, small milestones and honest stand-ups matter as much as code.',
-    },
+    text: 'A MOBA made in Unity by four students. I lead the team and build the networking: players ask, the server decides, and everyone sees the same fight.',
+    stack: ['Unity 6', 'C#', 'Netcode for GameObjects', 'Cinemachine', 'NavMesh', 'Input System', 'Addressables', 'ASP.NET Core', 'Entity Framework Core', 'PostgreSQL', 'Git and GitHub', 'Excalidraw'],
+    caseStudy: 'p300',
   },
   {
     code: 'HWT',

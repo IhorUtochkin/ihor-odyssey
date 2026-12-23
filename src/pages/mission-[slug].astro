@@ -6,6 +6,7 @@ import { emblemName } from '../lib/emblems';
 import CaseStudy from '../components/CaseStudy.astro';
 import { lumen } from '../data/lumen';
 import { futurecast } from '../data/futurecast';
+import { p300 } from '../data/p300';
 
 export function getStaticPaths() {
   return missions.map((m, i) => ({ params: { slug: m.code.toLowerCase() }, props: { i } }));
@@ -20,9 +21,9 @@ const steps = m.story ? [['The problem', m.story.problem], ['My role', m.story.r
 const slots = m.status === 'Deployed' || m.status === 'In flight' ? 3 : 0;
 const media = Array.from({ length: Math.max(slots, m.media?.length || 0) }, (_, k) => m.media?.[k]);
 const fields = m.disc.map((k) => disciplines.find((d) => d.key === k)).filter(Boolean);
-const cs = m.caseStudy === 'lumen' ? lumen : m.caseStudy === 'futurecast' ? futurecast : null; // a full case study page
+const cs = m.caseStudy === 'lumen' ? lumen : m.caseStudy === 'futurecast' ? futurecast : m.caseStudy === 'p300' ? p300 : null; // a full case study page
 ---
-<Sub title={m.name} description={m.text} back={{ href: 'index.html#missions', label: 'All missions' }}>
+<Sub title={cs?.seo?.title || m.name} description={cs?.seo?.description || m.text} back={{ href: 'index.html#missions', label: 'All missions' }}>
   <section class="dos wrap">
     <div class="dos__hero">
       <div class="dos__patch" data-bigpatch><svg viewBox="0 0 120 120" aria-hidden="true" data-patch={m.code} data-world={m.world} data-year={m.year} data-emblem={m.emblem} set:html={badgeSVG(m)} /></div>
@@ -30,8 +31,8 @@ const cs = m.caseStudy === 'lumen' ? lumen : m.caseStudy === 'futurecast' ? futu
         <p class="chapter"><span>Mission {m.code}</span><em>Project</em></p>
         <p class="label dos__kind">{cs ? cs.label : m.kind}</p>
         <h1 class="dos__t" data-title>{m.name}</h1>
-        <p class="dos__lede">{m.text}</p>
-        {cs ? (
+        <p class="dos__lede">{cs?.intro || m.text}</p>
+        {cs ? (cs.links.length > 0 &&
           <div class="dos__ctas">
             {cs.links.map((l) => /^https?:/.test(l.href)
               ? <a class={`btn${l.solid ? ' btn--solid' : ''}`} href={l.href} target="_blank" rel="noopener" data-hover>{l.label}</a>
