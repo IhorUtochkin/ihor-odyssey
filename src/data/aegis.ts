@@ -78,6 +78,12 @@ export const aegis: Research = {
     { label: 'Explore the results', href: '#results' },
   ],
   hero,
+  film: {
+    t: 'video' as const, id: 'watch', src: ver('media/aegis/aegis-v2.mp4'), poster: ver('media/aegis/aegis-v2-poster.webp'), captions: ver('media/aegis/aegis-v2.vtt'), w: 1600, h: 900,
+    cap: 'From an existing orbit to a fresh Basilisk run, followed by two plans that couldn’t clear the target.',
+    alt: 'A circular replay leads to the ellipse editor. The planner tests 54 impulses and executes one. Results show a 1.38 km gap. The library then opens Short warning and Earlier pass.',
+    meta: 'The actual V2 application · 43 seconds · silent · captions on',
+  },
   meta: ['Windows desktop', 'V2.0 research build', 'Synthetic orbits', 'Private project'],
   stats: [
     ['0.30 m/s', 'the one push AEGIS chose, ten minutes in'],
@@ -141,13 +147,7 @@ export const aegis: Research = {
         p('The fragments have their own crossing times, offsets and angles. Those inputs help build their initial orbits. The software still has to fly all four objects through the full 6,000 seconds and find the closest encounter.'),
         h('Two useful runs'),
         p('With autonomy off, I get an untouched orbit to study. With it on, I see the original path alongside the one AEGIS selects. I can save the inputs before starting either run, so I can come back to this exact question later.'),
-        {
-          t: 'video', id: 'watch', src: ver('media/aegis/aegis-v2.mp4'), poster: ver('media/aegis/aegis-v2-poster.webp'), captions: ver('media/aegis/aegis-v2.vtt'), w: 1600, h: 900,
-          cap: 'From an existing orbit to a fresh Basilisk run, followed by two plans that couldn’t clear the target.',
-          alt: 'A circular replay leads to the ellipse editor. The planner tests 54 impulses and executes one. Results show a 1.38 km gap. The library then opens Short warning and Earlier pass.',
-          meta: 'The actual V2 application · 43 seconds · silent · captions on',
-        },
-        p('The tour moves from a circular replay to the ellipse editor, follows an accelerated local calculation and opens the results. The closing examples show two unresolved encounters.'),
+        ref('Video', 'The tour at the top of this page follows this run, from the editor to the result.'),
       ],
     },
     {

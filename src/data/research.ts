@@ -44,6 +44,7 @@ export type Research = {
   facts: [string, string][];
   links: { label: string; href: string; solid?: boolean }[];
   hero: Media;
+  film?: Extract<Block, { t: 'video' }>; // when set, the page opens with this video instead of the hero picture
   meta: string[]; // small chips under the hero
   stats: [string, string][];
   chapters: Chapter[];

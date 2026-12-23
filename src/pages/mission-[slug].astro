@@ -55,19 +55,31 @@ const rs = m.caseStudy === 'aegis' ? aegis : null; // a research page: the exper
       </div>
     </div>
 
-    <dl class={`dos__params${cs || rs ? ' dos__params--cs' : ''}`} data-reveal>
-      <div class="dos__param"><dt>Status</dt><dd><span class={`dot dot--${m.status.replace(' ', '-').toLowerCase()}`}></span>{m.status}</dd></div>
-      <div class="dos__param"><dt>Window</dt><dd>{m.year}</dd></div>
-      {m.emblem
-        ? <div class="dos__param"><dt>Emblem</dt><dd>{emblemName[m.emblem]}</dd></div>
-        : <div class="dos__param"><dt>World</dt><dd>{worldName[m.world || 'data']}</dd></div>}
-      <div class="dos__param"><dt>Fields</dt><dd>{fields.map((f, k) => <>{k > 0 && ' · '}<a href={`field-${f!.key}.html`} data-hover>{f!.title}</a></>)}</dd></div>
-      {cs && cs.facts.map(([k, v]) => <div class="dos__param"><dt>{k}</dt><dd>{v}</dd></div>)}
-      {rs && rs.facts.map(([k, v]) => <div class="dos__param"><dt>{k}</dt><dd>{v}</dd></div>)}
-    </dl>
+    {!rs && (
+      <dl class={`dos__params${cs ? ' dos__params--cs' : ''}`} data-reveal>
+        <div class="dos__param"><dt>Status</dt><dd><span class={`dot dot--${m.status.replace(' ', '-').toLowerCase()}`}></span>{m.status}</dd></div>
+        <div class="dos__param"><dt>Window</dt><dd>{m.year}</dd></div>
+        {m.emblem
+          ? <div class="dos__param"><dt>Emblem</dt><dd>{emblemName[m.emblem]}</dd></div>
+          : <div class="dos__param"><dt>World</dt><dd>{worldName[m.world || 'data']}</dd></div>}
+        <div class="dos__param"><dt>Fields</dt><dd>{fields.map((f, k) => <>{k > 0 && ' · '}<a href={`field-${f!.key}.html`} data-hover>{f!.title}</a></>)}</dd></div>
+        {cs && cs.facts.map(([k, v]) => <div class="dos__param"><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+    )}
 
     {cs && <CaseStudy cs={cs} />}
-    {rs && <ResearchStudy rs={rs} />}
+    {rs && (
+      <ResearchStudy rs={rs}>
+        <!-- a research page opens with its video; the same facts follow it -->
+        <dl class="dos__params dos__params--cs" slot="facts" data-reveal>
+          <div class="dos__param"><dt>Status</dt><dd><span class={`dot dot--${m.status.replace(' ', '-').toLowerCase()}`}></span>{m.status}</dd></div>
+          <div class="dos__param"><dt>Window</dt><dd>{m.year}</dd></div>
+          {m.emblem && <div class="dos__param"><dt>Emblem</dt><dd>{emblemName[m.emblem]}</dd></div>}
+          <div class="dos__param"><dt>Fields</dt><dd>{fields.map((f, k) => <>{k > 0 && ' · '}<a href={`field-${f!.key}.html`} data-hover>{f!.title}</a></>)}</dd></div>
+          {rs.facts.map(([k, v]) => <div class="dos__param"><dt>{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+      </ResearchStudy>
+    )}
 
     {!cs && !rs && media.length > 0 && (
       <div class="dos__gal" data-reveal>

@@ -19,12 +19,31 @@ const dedent = (c: string) => {
 };
 ---
 <div class="rs">
-  <!-- hero -->
-  <figure class="rs-hero" data-lightbox data-reveal>
-    <img src={rs.hero.src} width={rs.hero.w} height={rs.hero.h} alt={rs.hero.alt} loading="eager" decoding="async" style={`aspect-ratio:${ratio(rs.hero)}`} />
-    {rs.hero.cap && <figcaption class="label">{rs.hero.cap}</figcaption>}
-  </figure>
+  <!-- the opener: the demonstration video (or the hero picture when a page has no video) -->
+  {rs.film ? (
+    <figure class="rs-video rs-video--hero" id={rs.film.id} data-reveal>
+      <div class="rs-video__frame">
+        <video controls muted playsinline loop preload="auto" poster={rs.film.poster} width={rs.film.w} height={rs.film.h} aria-describedby={`${rs.film.id}-alt`} data-rs-video>
+          <source src={rs.film.src} type="video/mp4" />
+          <track kind="captions" src={rs.film.captions} srclang="en" label="English" default />
+        </video>
+      </div>
+      <figcaption>
+        <p class="rs-video__cap">{rs.film.cap}</p>
+        <p class="label rs-video__meta">{rs.film.meta}</p>
+        <details class="rs-video__alt"><summary class="label">Text alternative</summary><p id={`${rs.film.id}-alt`}>{rs.film.alt}</p></details>
+      </figcaption>
+    </figure>
+  ) : (
+    <figure class="rs-hero" data-lightbox data-reveal>
+      <img src={rs.hero.src} width={rs.hero.w} height={rs.hero.h} alt={rs.hero.alt} loading="eager" decoding="async" style={`aspect-ratio:${ratio(rs.hero)}`} />
+      {rs.hero.cap && <figcaption class="label">{rs.hero.cap}</figcaption>}
+    </figure>
+  )}
   <ul class="rs-meta" aria-label="About this build">{rs.meta.map((t) => <li class="label">{t}</li>)}</ul>
+
+  <!-- the mission's facts (status, fields, role…), passed in by the mission page -->
+  <div class="rs-facts"><slot name="facts" /></div>
 
   <!-- the opening, in first person -->
   <div class="rs-lede" data-reveal>{rs.lede.map((t, k) => <p class={k === 0 ? 'rs-lede__first' : undefined}>{t}</p>)}</div>
@@ -383,6 +402,9 @@ const dedent = (c: string) => {
 
   /* the demonstration video */
   .rs-video { margin: 10px 0; display: grid; gap: 14px; scroll-margin-top: 90px; }
+  .rs-video--hero { margin: clamp(28px, 4vw, 52px) 0 0; }
+  .rs-facts { margin-top: clamp(36px, 4vw, 56px); }
+  .rs-video--hero .rs-video__frame { border-radius: 18px; box-shadow: 0 0 0 1px rgba(94, 225, 255, 0.1), 0 40px 90px -40px rgba(94, 225, 255, 0.55); }
   .rs-video__frame { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid rgba(94, 225, 255, 0.35); background: #05060a; box-shadow: 0 0 0 1px rgba(94, 225, 255, 0.08), 0 30px 70px -40px rgba(94, 225, 255, 0.5); }
   .rs-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #05060a; }
   .rs-video video::cue { font: 500 17px/1.4 var(--body); color: #f2eade; background: rgba(5, 6, 10, 0.78); }
