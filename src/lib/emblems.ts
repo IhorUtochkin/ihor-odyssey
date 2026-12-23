@@ -8,9 +8,9 @@
 // ─────────────────────────────────────────────────────────────
 export type Emblem = 'lumen' | 'futurecast' | 'p300' | 'asw';
 export const EMBLEMS: Emblem[] = ['lumen', 'futurecast', 'p300', 'asw'];
-export const emblemName: Record<Emblem, string> = { lumen: 'Lumi, the firefly', futurecast: 'The Future Cast core', p300: 'The arena, red against blue', asw: 'The small world, turning' };
+export const emblemName: Record<Emblem, string> = { lumen: 'Lumi, the firefly', futurecast: 'The Future Cast core', p300: 'The Arena Engine', asw: 'The small world, turning' };
 // the glow colour of each emblem's display stage on the mission card
-export const emblemGlow: Record<Emblem, string> = { lumen: '#ffb020', futurecast: '#3b82f6', p300: '#8b5cf6', asw: '#7ddc8a' };
+export const emblemGlow: Record<Emblem, string> = { lumen: '#ffb020', futurecast: '#3b82f6', p300: '#e0a845', asw: '#7ddc8a' };
 
 const ticksPath = () =>
   Array.from({ length: 48 }, (_, i) => {
@@ -358,148 +358,203 @@ function futurecast(id: string, code: string, year: string) {
 }
 
 
-// Project 300: the arena from above, like the game's camera. Blue base on the left, red on the right,
-// three lanes and a glowing river. Minions march and clash with sparks, towers fire bolts, crossed
-// swords mark the fight, and a gold "server tick" sweeps the arena: players ask, the server decides.
-// Five blue and five red player lights around the dial: the 5v5 goal.
+// Project 300: "the Arena Engine". A small brass clockwork machine that runs the match. The big gear's
+// enamel face is engraved with the arena (river, lane, both bases) and holds the server, a white-gold crystal
+// in a brass bezel. Two gears carry the blue and red team crystals. The gears tick like a clock, one step per
+// server tick, and because their teeth are locked together they can never fall out of step: everyone sees the
+// same game. On each tick the core flashes, a spark jumps to both crystals at once, the anchor rocks and the
+// pressure gauge's needle jumps.
 function p300(id: string, code: string, year: string) {
-  const BLUE = '#3b82f6', BLUE2 = '#7cc4ff', RED = '#ef4444', RED2 = '#ff8a8a', GOLD = '#ffd27a', CYAN = '#5ee1ff';
-  const L: [number, number] = [26, 60], T: [number, number] = [60, 30], R: [number, number] = [94, 60], B: [number, number] = [60, 90];
-  const diamond = `M${L} L${T} L${R} L${B} Z`;
-  // grid lines parallel to the map's edges
-  const grid: string[] = [];
-  for (let k = 1; k < 6; k++) {
-    const f = k / 6;
-    const a = [L[0] + (B[0] - L[0]) * f, L[1] + (B[1] - L[1]) * f], b = [a[0] + (T[0] - L[0]), a[1] + (T[1] - L[1])];
-    const c = [L[0] + (T[0] - L[0]) * f, L[1] + (T[1] - L[1]) * f], d = [c[0] + (B[0] - L[0]), c[1] + (B[1] - L[1])];
-    grid.push(`M${a[0].toFixed(1)} ${a[1].toFixed(1)} L${b[0].toFixed(1)} ${b[1].toFixed(1)}`, `M${c[0].toFixed(1)} ${c[1].toFixed(1)} L${d[0].toFixed(1)} ${d[1].toFixed(1)}`);
-  }
-  // an isometric cube (the throne is a big cube in the game)
-  const cube = (cx: number, cy: number, sz: number, top: string, left: string, right: string) => {
-    const y = cy - sz / 4;
-    const P = (x: number, yy: number) => `${x.toFixed(2)} ${yy.toFixed(2)}`;
-    return `<path d="M${P(cx, y - sz)} L${P(cx + sz, y - sz / 2)} L${P(cx, y)} L${P(cx - sz, y - sz / 2)} Z" fill="${top}"/>
-      <path d="M${P(cx - sz, y - sz / 2)} L${P(cx, y)} L${P(cx, y + sz)} L${P(cx - sz, y + sz / 2)} Z" fill="${left}"/>
-      <path d="M${P(cx, y)} L${P(cx + sz, y - sz / 2)} L${P(cx + sz, y + sz / 2)} L${P(cx, y + sz)} Z" fill="${right}"/>
-      <path d="M${P(cx, y - sz)} L${P(cx + sz, y - sz / 2)} L${P(cx + sz, y + sz / 2)} L${P(cx, y + sz)} L${P(cx - sz, y + sz / 2)} L${P(cx - sz, y - sz / 2)} Z M${P(cx - sz, y - sz / 2)} L${P(cx, y)} L${P(cx + sz, y - sz / 2)} M${P(cx, y)} L${P(cx, y + sz)}" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width=".35" stroke-linejoin="round"/>`;
-  };
-  const tower = (x: number, y: number, c: string, c2: string, b: number) => `
-    <ellipse cx="${x}" cy="${y + 3.6}" rx="7.5" ry="4.2" fill="none" stroke="${c}" stroke-width=".6" stroke-dasharray="1.2 1.6" opacity=".5"><animate attributeName="opacity" values=".25;.7;.25" dur="2.4s" begin="${b}s" repeatCount="indefinite"/></ellipse>
-    <rect x="${x - 1.3}" y="${y - 3.2}" width="2.6" height="7" rx=".6" fill="${c}" opacity=".95"/>
-    <rect x="${x - 1.3}" y="${y - 3.2}" width="1" height="7" fill="#ffffff" opacity=".35"/>
-    <circle cx="${x}" cy="${y - 4.4}" r="2.6" fill="${c}" opacity=".8" filter="url(#nb-${id})"/>
-    <circle cx="${x}" cy="${y - 4.4}" r="1.25" fill="${c2}"><animate attributeName="r" values="1.1;1.5;1.1" dur="1.2s" begin="${b}s" repeatCount="indefinite"/></circle>`;
-  // minions marching to the middle of each lane; they meet every 1.5 s, and sparks fly where they do
-  const lanes: { blue: string; red: string; meet: [number, number]; off: number }[] = [
-    { blue: 'M33 60 L57.2 60', red: 'M87 60 L62.8 60', meet: [60, 60], off: 0 },
-    { blue: 'M31.5 57.6 L57.8 34.4', red: 'M88.5 57.6 L62.2 34.4', meet: [60, 33], off: 0.5 },
-    { blue: 'M31.5 62.4 L57.8 85.6', red: 'M88.5 62.4 L62.2 85.6', meet: [60, 87], off: 1 },
-  ];
-  const minion = (path: string, c: string, c2: string, b: number) => `<g opacity="0">
-      <animateMotion path="${path}" dur="3s" begin="${b}s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.9;1" dur="3s" begin="${b}s" repeatCount="indefinite"/>
-      <circle r="2.1" fill="${c}" opacity=".75" filter="url(#nb-${id})"/><circle r="1.05" fill="${c2}"/>
-    </g>`;
-  const spark = (x: number, y: number, off: number) => `<g opacity="0" transform="translate(${x} ${y})">
-      <animate attributeName="opacity" values="1;0;0" keyTimes="0;.4;1" dur="1.5s" begin="${off}s" repeatCount="indefinite"/>
-      <circle r="3.2" fill="${GOLD}" opacity=".7" filter="url(#nb-${id})"/>
-      <path d="M0 -3.4 L.5 -.5 L3.4 0 L.5 .5 L0 3.4 L-.5 .5 L-3.4 0 L-.5 -.5 Z" fill="#fff6dc"><animateTransform attributeName="transform" type="scale" values=".4;1.25;.6" keyTimes="0;.25;1" dur="1.5s" begin="${off}s" repeatCount="indefinite"/></path>
-    </g>`;
-  const units = lanes.map((ln) =>
-    [0, 1.5].map((d) => minion(ln.blue, BLUE, BLUE2, ln.off + d) + minion(ln.red, RED, RED2, ln.off + d)).join('') + spark(ln.meet[0], ln.meet[1], ln.off)).join('');
-  // tower bolts with a trail
-  const bolt = (path: string, c: string, c2: string, b: number) => `<g opacity="0">
-      <animateMotion path="${path}" dur="2.8s" begin="${b}s" keyPoints="0;1;1" keyTimes="0;.32;1" calcMode="linear" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.03;.3;.34;1" dur="2.8s" begin="${b}s" repeatCount="indefinite"/>
-      <path d="M-5 0 L0 -.9 L1.6 0 L0 .9 Z" fill="${c}" opacity=".7" filter="url(#nb-${id})"/><path d="M-4 0 L0 -.5 L1.3 0 L0 .5 Z" fill="${c2}"/>
-    </g>`;
-  const bolts = bolt('M38 52.8 Q47 48 55.5 59.2', BLUE, '#e6f3ff', 0.3) + bolt('M82 52.8 Q73 48 64.5 59.2', RED, '#ffe9e9', 1.7);
-  // the 5v5 lights around the dial
-  const pips = (side: -1 | 1, c: string, c2: string) => Array.from({ length: 5 }, (_, k) => {
-    const a = ((side < 0 ? 180 : 0) + (k - 2) * 9) * Math.PI / 180;
-    const x = 60 + 46 * Math.cos(a), y = 60 + 46 * Math.sin(a);
-    const b = (k * 0.22 + (side < 0 ? 0 : 1.1)).toFixed(2);
-    return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="2.3" fill="${c}" opacity=".55" filter="url(#nb-${id})"><animate attributeName="opacity" values=".3;.9;.3" dur="2.2s" begin="${b}s" repeatCount="indefinite"/></circle>
-      <circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1.15" fill="${c2}"/>`;
-  }).join('');
-  // a sword pointing up, centred on 0 0
-  const sword = `<path d="M-.95 2.8 L-.95 -7.6 L0 -10.4 L.95 -7.6 L.95 2.8 Z" fill="url(#bl-${id})"/>
-      <path d="M0 -10.4 L0 2.8" stroke="#ffffff" stroke-opacity=".7" stroke-width=".3"/>
-      <rect x="-3.4" y="2.8" width="6.8" height="1.5" rx=".7" fill="${GOLD}"/>
-      <rect x="-.65" y="4.3" width="1.3" height="3.6" fill="#b07a2a"/>
-      <circle cx="0" cy="8.6" r="1.05" fill="${GOLD}"/>`;
+  const BLUE = '#3b82f6', BLUE2 = '#7cc4ff', RED = '#ef4444', RED2 = '#ff8a8a', GOLD = '#ffd27a';
   const twinkles: [number, number, number, number][] = [[24, 30, 1.8, 0.3], [96, 32, 2, 1.4], [92, 86, 1.5, 2.2], [27, 88, 1.4, 0.9]];
   const stars = twinkles.map(([x, y, sz, b]) => `<path d="M${x} ${y - sz} Q${x} ${y} ${x + sz} ${y} Q${x} ${y} ${x} ${y + sz} Q${x} ${y} ${x - sz} ${y} Q${x} ${y} ${x} ${y - sz}Z" fill="#f3e9ff" opacity=".2"><animate attributeName="opacity" values=".15;1;.15" dur="${(2.6 + b / 3).toFixed(1)}s" begin="${b}s" repeatCount="indefinite"/></path>`).join('');
+  const f = (n: number) => n.toFixed(2);
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const TICK = 1.2; // one server tick
+
+  // a gear outline: z teeth of module m, centred at (cx, cy); teeth centred at phase + k * 360/z
+  const gearPath = (cx: number, cy: number, z: number, m: number, phase: number) => {
+  const r = (m * z) / 2, rr = r - 1.2 * m, rt = r + m, p = 360 / z, pts: string[] = [];
+  for (let k = 0; k < z; k++) {
+    const c = phase + k * p;
+    for (const [a, R] of [[c - 0.5 * p, rr], [c - 0.27 * p, rr], [c - 0.15 * p, rt], [c + 0.15 * p, rt], [c + 0.27 * p, rr]] as [number, number][])
+      pts.push(`${f(cx + R * Math.cos(rad(a)))} ${f(cy + R * Math.sin(rad(a)))}`);
+  }
+  return { d: `M${pts.join(' L')} Z`, r, rr, rt };
+  };
+  // a clock tick: a quick step, then a hold, repeated; n ticks per loop
+  const ticking = (cx: number, cy: number, step: number, n: number) => {
+  const vals = ['0'], times = ['0'], spl: string[] = [];
+  for (let k = 0; k < n; k++) {
+    vals.push(f((k + 1) * step), f((k + 1) * step));
+    times.push(f((k + 0.2) / n).replace(/0+$/, ''), k === n - 1 ? '1' : f((k + 1) / n));
+    spl.push('.3 0 .15 1', '0 0 1 1');
+  }
+  return `<animateTransform attributeName="transform" type="rotate" values="${vals.map((v) => `${v} ${cx} ${cy}`).join(';')}" keyTimes="${times.join(';')}" calcMode="spline" keySplines="${spl.join(';')}" dur="${f(n * TICK)}s" repeatCount="indefinite"/>`;
+  };
+  const brass = (gid: string, cx: number, cy: number, r: number) => `<radialGradient id="${gid}-${id}" gradientUnits="userSpaceOnUse" cx="${f(cx - r * 0.35)}" cy="${f(cy - r * 0.4)}" r="${f(r * 1.5)}"><stop offset="0" stop-color="#fff8dc"/><stop offset=".3" stop-color="#f2c262"/><stop offset=".68" stop-color="#9a6318"/><stop offset="1" stop-color="#3a2206"/></radialGradient>`;
+  const gear = (gid: string, cx: number, cy: number, z: number, m: number, phase: number, step: number, n: number, inner: string) => {
+  const g = gearPath(cx, cy, z, m, phase);
+  return `<g>${ticking(cx, cy, step, n)}
+    <path d="${g.d}" fill="#000" opacity=".7" transform="translate(1.2 2.2)" filter="url(#nb-${id})"/>
+    <path d="${g.d}" fill="#4a2a06" transform="translate(.55 .95)"/>
+    <path d="${g.d}" fill="url(#${gid}-${id})" stroke="#2a1604" stroke-width=".35" stroke-linejoin="round"/>
+    <circle cx="${cx}" cy="${cy}" r="${f(g.rr - 0.9)}" fill="none" stroke="#fff6d8" stroke-opacity=".6" stroke-width=".3"/>
+    <circle cx="${cx}" cy="${cy}" r="${f(g.rr - 1.7)}" fill="none" stroke="#2a1604" stroke-opacity=".7" stroke-width=".25"/>
+    <circle cx="${cx}" cy="${cy}" r="${f(g.rr - 1.3)}" fill="none" stroke="#2a1604" stroke-opacity=".55" stroke-width=".25" stroke-dasharray=".25 1.1"/>
+    <path d="${g.d}" fill="none" stroke="url(#rim-${id})" stroke-width="1.6" stroke-opacity=".55" filter="url(#nb-${id})"/>
+    <path d="${g.d}" fill="none" stroke="url(#rim-${id})" stroke-width=".45"/>
+    ${inner}
+  </g>`;
+  };
+  const spokes = (cx: number, cy: number, r0: number, r1: number, n: number) => {
+  const cut = `<circle cx="${cx}" cy="${cy}" r="${f(r1)}" fill="#140d16"/>`;
+  const arms = Array.from({ length: n }, (_, k) => { const a = rad((k * 360) / n); const w = 1.1;
+    const p = (rr: number, s: number) => `${f(cx + rr * Math.cos(a) - s * w * Math.sin(a))} ${f(cy + rr * Math.sin(a) + s * w * Math.cos(a))}`;
+    return `<path d="M${p(r0, -1)} L${p(r1 + 0.3, -1)} L${p(r1 + 0.3, 1)} L${p(r0, 1)} Z" fill="url(#br-s-${id})"/>`; }).join('');
+  return cut + arms + `<circle cx="${cx}" cy="${cy}" r="${f(r0 + 0.6)}" fill="url(#br-s-${id})" stroke="#3a2408" stroke-width=".3"/>`;
+  };
+  const rivets = (cx: number, cy: number, r: number, n: number) => Array.from({ length: n }, (_, k) => { const a = rad((k * 360) / n + 10);
+  return `<circle cx="${f(cx + r * Math.cos(a))}" cy="${f(cy + r * Math.sin(a))}" r=".55" fill="#ffe7a8" stroke="#5a3810" stroke-width=".2"/>`; }).join('');
+  // a team crystal standing in a brass collar
+  const crystal = (x: number, y: number, h: number, w: number, c: string, c2: string) => `
+  <circle cx="${x}" cy="${f(y - h * 0.55)}" r="${f(h * 0.7)}" fill="${c}" opacity=".5" filter="url(#sb-${id})"/>
+  <circle cx="${x}" cy="${f(y - h * 0.55)}" r="${f(h * 0.35)}" fill="${c2}" opacity=".6" filter="url(#nb-${id})"/>
+  <path d="M${x} ${f(y - h)} L${f(x - w)} ${f(y - h * 0.45)} L${x} ${y} L${f(x + w)} ${f(y - h * 0.45)} Z" fill="${c}" opacity=".7" filter="url(#nb-${id})"/>
+  <path d="M${x} ${f(y - h)} L${f(x - w)} ${f(y - h * 0.45)} L${x} ${y} Z" fill="${c2}"/>
+  <path d="M${x} ${f(y - h)} L${f(x + w)} ${f(y - h * 0.45)} L${x} ${y} Z" fill="${c}"/>
+  <path d="M${x} ${f(y - h)} L${f(x - w)} ${f(y - h * 0.45)} L${x} ${y} L${f(x + w)} ${f(y - h * 0.45)} Z" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width=".3" stroke-linejoin="round"/>
+  <path d="M${f(x - w * 0.5)} ${f(y - h * 0.72)} L${f(x - w * 0.2)} ${f(y - h * 0.88)}" stroke="#fff" stroke-opacity=".85" stroke-width=".45" stroke-linecap="round"/>
+  <path d="M${f(x - w - 1.5)} ${f(y - 0.8)} L${f(x + w + 1.5)} ${f(y - 0.8)} L${f(x + w * 0.55)} ${f(y + 2.6)} L${f(x - w * 0.55)} ${f(y + 2.6)} Z" fill="url(#br-s-${id})" stroke="#2a1604" stroke-width=".3" stroke-linejoin="round"/>
+  <path d="M${f(x - w - 1.2)} ${f(y - 0.5)} L${f(x + w + 1.2)} ${f(y - 0.5)}" stroke="#fff8dc" stroke-width=".35" stroke-opacity=".8"/>
+  ${[-1, 1].map((sd) => `<path d="M${f(x + sd * (w + 1.1))} ${f(y - 0.6)} L${f(x + sd * (w * 0.92))} ${f(y - h * 0.36)}" stroke="#2a1604" stroke-width="1.25" stroke-linecap="round"/>
+  <path d="M${f(x + sd * (w + 1.1))} ${f(y - 0.6)} L${f(x + sd * (w * 0.92))} ${f(y - h * 0.36)}" stroke="url(#br-s-${id})" stroke-width=".8" stroke-linecap="round"/>
+  <circle cx="${f(x + sd * (w * 0.92))}" cy="${f(y - h * 0.36)}" r=".5" fill="#fff4cc"/>`).join('')}`;
+  const flashOnTick = (lo: number, hi: number) => `<animate attributeName="opacity" values="${hi};${lo};${lo}" keyTimes="0;.45;1" dur="${TICK}s" repeatCount="indefinite"/>`;
+  const bolt = (d: string, c: string, k: number) => `<g opacity="0"><animate attributeName="opacity" values="${k ? '0;0;1;0;0' : '1;0;0;0;0'}" keyTimes="${k ? '0;.499;.5;.62;1' : '0;.12;.5;.9;1'}" dur="${TICK * 2}s" repeatCount="indefinite"/>
+    <path d="${d}" fill="none" stroke="${c}" stroke-width="1.4" stroke-opacity=".7" filter="url(#nb-${id})" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="${d}" fill="none" stroke="#ffffff" stroke-width=".28" stroke-linejoin="round" stroke-linecap="round"/></g>`;
+
+  // layout: centre gear 20 teeth, side gears 10 teeth, so the sides turn twice as fast and stay meshed
+  const M = 1.6, CX = 60, CY = 60, Z0 = 20, Z1 = 10, D = (M * (Z0 + Z1)) / 2;
+  const LX = CX - D, RX = CX + D;
+  const center = gearPath(CX, CY, Z0, M, 0);
+  const engineDefs = `
+  ${brass('br-c', CX, CY, center.rt)}${brass('br-l', LX, CY, 9.6)}${brass('br-r', RX, CY, 9.6)}
+  <linearGradient id="br-s-${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4cc"/><stop offset=".45" stop-color="#d89a3a"/><stop offset="1" stop-color="#4e300a"/></linearGradient>
+  <linearGradient id="iron-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3348"/><stop offset=".5" stop-color="#211c2c"/><stop offset="1" stop-color="#120f19"/></linearGradient>
+  <radialGradient id="enamel-${id}" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#1d1834"/><stop offset="1" stop-color="#0a0814"/></radialGradient>
+  <radialGradient id="core-${id}" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#fff1c4"/><stop offset="1" stop-color="#ffb84a"/></radialGradient>
+  <linearGradient id="rim-${id}" gradientUnits="userSpaceOnUse" x1="${LX - 12}" y1="0" x2="${RX + 12}" y2="0"><stop offset="0" stop-color="${BLUE2}"/><stop offset=".36" stop-color="${BLUE2}" stop-opacity="0"/><stop offset=".64" stop-color="${RED2}" stop-opacity="0"/><stop offset="1" stop-color="${RED2}"/></linearGradient>
+  <linearGradient id="plate-ed-${id}" gradientUnits="userSpaceOnUse" x1="${LX - 14}" y1="0" x2="${RX + 14}" y2="0"><stop offset="0" stop-color="${BLUE2}"/><stop offset=".5" stop-color="${GOLD}"/><stop offset="1" stop-color="${RED2}"/></linearGradient>
+  <radialGradient id="vig-${id}" cx="50%" cy="48%" r="50%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".65"/></radialGradient>
+  <radialGradient id="glass-${id}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#2a2440"/><stop offset="1" stop-color="#07060e"/></radialGradient>
+  <radialGradient id="haze-b-${id}"><stop offset="0" stop-color="${BLUE}" stop-opacity=".55"/><stop offset="1" stop-color="${BLUE}" stop-opacity="0"/></radialGradient>
+  <radialGradient id="haze-r-${id}"><stop offset="0" stop-color="${RED}" stop-opacity=".55"/><stop offset="1" stop-color="${RED}" stop-opacity="0"/></radialGradient>
+  <clipPath id="face-${id}"><circle cx="${CX}" cy="${CY}" r="12.4"/></clipPath>
+  `;
+  const face = `
+  <circle cx="${CX}" cy="${CY}" r="13.2" fill="url(#br-s-${id})" stroke="#3a2408" stroke-width=".35"/>
+  ${rivets(CX, CY, 12.9, 12)}
+  <circle cx="${CX}" cy="${CY}" r="12.2" fill="url(#enamel-${id})" stroke="#2a1a06" stroke-width=".4"/>
+  <circle cx="${CX}" cy="${CY}" r="11.7" fill="none" stroke="${GOLD}" stroke-width="1.6" stroke-opacity=".35" filter="url(#nb-${id})"/>
+  <circle cx="${CX}" cy="${CY}" r="11.7" fill="none" stroke="#ffe7a8" stroke-width=".35"/>
+  <g clip-path="url(#face-${id})" opacity=".9">
+    <path d="M${CX - 10} ${CY} L${CX} ${CY - 6.4} L${CX + 10} ${CY} L${CX} ${CY + 6.4} Z" fill="none" stroke="#d9a54a" stroke-width=".35"/>
+    <path d="M${CX - 7.4} ${CY} L${CX + 7.4} ${CY}" stroke="#d9a54a" stroke-width=".25" stroke-dasharray=".8 .8"/>
+    <path d="M${CX} ${CY - 6.4} C${CX - 1.6} ${CY - 3} ${CX + 1.6} ${CY - 1.4} ${CX} ${CY} C${CX - 1.6} ${CY + 1.6} ${CX + 1.6} ${CY + 3} ${CX} ${CY + 6.4}" fill="none" stroke="#5ee1ff" stroke-width=".4" stroke-opacity=".7"/>
+    <circle cx="${CX - 8.6}" cy="${CY}" r=".9" fill="${BLUE2}"/><circle cx="${CX + 8.6}" cy="${CY}" r=".9" fill="${RED2}"/>
+    ${Array.from({ length: 24 }, (_, k) => { const a = rad(k * 15); return `<path d="M${f(CX + 11 * Math.cos(a))} ${f(CY + 11 * Math.sin(a))} L${f(CX + 12 * Math.cos(a))} ${f(CY + 12 * Math.sin(a))}" stroke="#d9a54a" stroke-width="${k % 6 ? 0.2 : 0.45}"/>`; }).join('')}
+  </g>
+  <!-- the server: a white-gold crystal in a brass claw cage -->
+  <circle cx="${CX}" cy="${CY}" r="9" fill="${GOLD}" opacity=".5" filter="url(#sb-${id})">${flashOnTick(0.3, 0.7)}</circle>
+  <circle cx="${CX}" cy="${CY}" r="4.6" fill="#fff4cc" opacity=".5" filter="url(#nb-${id})">${flashOnTick(0.25, 0.65)}</circle>
+  <path d="M${CX} ${CY - 5.4} L${CX + 3.3} ${CY} L${CX} ${CY + 5.4} L${CX - 3.3} ${CY} Z" fill="url(#core-${id})" stroke="#fff8e0" stroke-width=".3"/>
+  <path d="M${CX} ${CY - 5.4} L${CX - 3.3} ${CY} L${CX} ${CY + 5.4} Z" fill="#ffffff" opacity=".45"/>
+  <circle cx="${CX}" cy="${CY}" r="6.6" fill="none" stroke="#2a1604" stroke-width="1.3"/>
+  <circle cx="${CX}" cy="${CY}" r="6.6" fill="none" stroke="url(#br-s-${id})" stroke-width=".85"/>
+  <circle cx="${CX}" cy="${CY}" r="6.9" fill="none" stroke="#fff8dc" stroke-width=".2" stroke-opacity=".7"/>
+  ${[[0, -1, 5.2], [1, 0, 3.1], [0, 1, 5.2], [-1, 0, 3.1]].map(([dx, dy, tip]) => {
+    const p = (r: number) => `${f(CX + dx * r)} ${f(CY + dy * r)}`;
+    return `<path d="M${p(6.6)} L${p(tip)}" stroke="#2a1604" stroke-width="1.35" stroke-linecap="round"/><path d="M${p(6.6)} L${p(tip)}" stroke="#dca448" stroke-width=".85" stroke-linecap="round"/><path d="M${p(6.4)} L${p(tip + 0.3)}" stroke="#fff4cc" stroke-width=".25" stroke-linecap="round" stroke-opacity=".8"/><circle cx="${f(CX + dx * tip)}" cy="${f(CY + dy * tip)}" r=".55" fill="#fff4cc"/>`;
+  }).join('')}`;
+  const N = 20; // ticks per loop: the centre gear turns once, the side gears twice
+  const engine = `
+  <!-- colour haze behind the team crystals -->
+  <ellipse cx="${LX}" cy="${CY - 8}" rx="16" ry="14" fill="url(#haze-b-${id})" opacity=".75"/><ellipse cx="${RX}" cy="${CY - 8}" rx="16" ry="14" fill="url(#haze-r-${id})" opacity=".75"/>
+  <!-- a dark iron back plate that holds the machine, with rivets and a fine neon edge -->
+  <path d="M${LX - 13} ${CY - 7} Q${LX - 13} ${CY - 13} ${LX - 6} ${CY - 13} L${CX - 16} ${CY - 13} A22 22 0 0 1 ${CX + 16} ${CY - 13} L${RX + 6} ${CY - 13} Q${RX + 13} ${CY - 13} ${RX + 13} ${CY - 7} L${RX + 13} ${CY + 7} Q${RX + 13} ${CY + 13} ${RX + 6} ${CY + 13} L${CX + 16} ${CY + 13} A22 22 0 0 1 ${CX - 16} ${CY + 13} L${LX - 6} ${CY + 13} Q${LX - 13} ${CY + 13} ${LX - 13} ${CY + 7} Z" fill="#000" opacity=".6" transform="translate(1 2)" filter="url(#nb-${id})"/>
+  <path d="M${LX - 13} ${CY - 7} Q${LX - 13} ${CY - 13} ${LX - 6} ${CY - 13} L${CX - 16} ${CY - 13} A22 22 0 0 1 ${CX + 16} ${CY - 13} L${RX + 6} ${CY - 13} Q${RX + 13} ${CY - 13} ${RX + 13} ${CY - 7} L${RX + 13} ${CY + 7} Q${RX + 13} ${CY + 13} ${RX + 6} ${CY + 13} L${CX + 16} ${CY + 13} A22 22 0 0 1 ${CX - 16} ${CY + 13} L${LX - 6} ${CY + 13} Q${LX - 13} ${CY + 13} ${LX - 13} ${CY + 7} Z" fill="url(#iron-${id})"/>
+  <path d="M${LX - 13} ${CY - 7} Q${LX - 13} ${CY - 13} ${LX - 6} ${CY - 13} L${CX - 16} ${CY - 13} A22 22 0 0 1 ${CX + 16} ${CY - 13} L${RX + 6} ${CY - 13} Q${RX + 13} ${CY - 13} ${RX + 13} ${CY - 7} L${RX + 13} ${CY + 7} Q${RX + 13} ${CY + 13} ${RX + 6} ${CY + 13} L${CX + 16} ${CY + 13} A22 22 0 0 1 ${CX - 16} ${CY + 13} L${LX - 6} ${CY + 13} Q${LX - 13} ${CY + 13} ${LX - 13} ${CY + 7} Z" fill="none" stroke="url(#plate-ed-${id})" stroke-width="1.4" stroke-opacity=".45" filter="url(#nb-${id})"/>
+  <path d="M${LX - 13} ${CY - 7} Q${LX - 13} ${CY - 13} ${LX - 6} ${CY - 13} L${CX - 16} ${CY - 13} A22 22 0 0 1 ${CX + 16} ${CY - 13} L${RX + 6} ${CY - 13} Q${RX + 13} ${CY - 13} ${RX + 13} ${CY - 7} L${RX + 13} ${CY + 7} Q${RX + 13} ${CY + 13} ${RX + 6} ${CY + 13} L${CX + 16} ${CY + 13} A22 22 0 0 1 ${CX - 16} ${CY + 13} L${LX - 6} ${CY + 13} Q${LX - 13} ${CY + 13} ${LX - 13} ${CY + 7} Z" fill="none" stroke="url(#plate-ed-${id})" stroke-width=".35" stroke-opacity=".9"/>
+  ${[LX - 9.6, LX + 9.6, RX - 9.6, RX + 9.6].flatMap((x) => [[x, CY - 10.4], [x, CY + 10.4]]).map(([x, y]) => `<circle cx="${f(x)}" cy="${f(y)}" r=".65" fill="#9a90bc" stroke="#1a1626" stroke-width=".2"/>`).join('')}
+  <!-- the anchor: a clock escapement with ruby pallets; it rocks with every tick -->
+  <g><animateTransform attributeName="transform" type="rotate" values="-7 ${CX} 36;7 ${CX} 36;-7 ${CX} 36" keyTimes="0;.5;1" calcMode="spline" keySplines=".6 0 .15 1;.6 0 .15 1" dur="${TICK * 2}s" repeatCount="indefinite"/>
+    <path d="M${CX - 9.4} 43 C${CX - 8.4} 38.8 ${CX - 4.6} 36.4 ${CX} 36.2 C${CX + 4.6} 36.4 ${CX + 8.4} 38.8 ${CX + 9.4} 43" fill="none" stroke="#000" stroke-width="3.6" stroke-opacity=".5" stroke-linecap="round" filter="url(#nb-${id})" transform="translate(.6 1.2)"/>
+    <path d="M${CX - 9.4} 43 C${CX - 8.4} 38.8 ${CX - 4.6} 36.4 ${CX} 36.2 C${CX + 4.6} 36.4 ${CX + 8.4} 38.8 ${CX + 9.4} 43" fill="none" stroke="#2a1604" stroke-width="3.1" stroke-linecap="round"/>
+    <path d="M${CX - 9.4} 43 C${CX - 8.4} 38.8 ${CX - 4.6} 36.4 ${CX} 36.2 C${CX + 4.6} 36.4 ${CX + 8.4} 38.8 ${CX + 9.4} 43" fill="none" stroke="url(#br-s-${id})" stroke-width="2.3" stroke-linecap="round"/>
+    <path d="M${CX - 7.6} 39.2 C${CX - 5.6} 37.4 ${CX - 3} 36.8 ${CX} 36.8" fill="none" stroke="#fff8dc" stroke-width=".45" stroke-linecap="round"/>
+    ${[-1, 1].map((sd) => `<path d="M${f(CX + sd * 9.4)} 41.6 L${f(CX + sd * 10.6)} 43.6 L${f(CX + sd * 9.4)} 45.8 L${f(CX + sd * 8.2)} 43.6 Z" fill="#e0244a" stroke="#5a0a16" stroke-width=".25"/>
+      <path d="M${f(CX + sd * 9.4)} 41.6 L${f(CX + sd * 8.2)} 43.6 L${f(CX + sd * 9.4)} 43.9 Z" fill="#ff9ab0"/>
+      <circle cx="${f(CX + sd * 9.4)}" cy="43.6" r="2" fill="#ff3a5e" opacity=".45" filter="url(#nb-${id})"/>`).join('')}
+    <path d="M${CX} 36.2 L${CX} 30.6" stroke="#2a1604" stroke-width="1.7" stroke-linecap="round"/><path d="M${CX} 36.2 L${CX} 30.6" stroke="#dca448" stroke-width="1.1" stroke-linecap="round"/><path d="M${CX - 0.25} 35.6 L${CX - 0.25} 31.2" stroke="#fff4cc" stroke-width=".3" stroke-linecap="round" stroke-opacity=".8"/>
+    <path d="M${CX} 27.6 C${CX + 1.8} 28.6 ${CX + 1.8} 30.6 ${CX} 31.6 C${CX - 1.8} 30.6 ${CX - 1.8} 28.6 ${CX} 27.6 Z" fill="url(#br-s-${id})" stroke="#2a1604" stroke-width=".3"/>
+  </g>
+  <circle cx="${CX}" cy="36.2" r="2.2" fill="url(#br-s-${id})" stroke="#2a1604" stroke-width=".35"/>
+  <path d="M${CX - 1.2} 35.6 L${CX + 1.2} 36.8" stroke="#2a1604" stroke-width=".45" stroke-linecap="round"/>
+  <!-- glass pipes: blue light flows in from the left, red from the right, and they meet at a brass valve -->
+  ${[[`M${LX} ${CY + 6} C${LX} ${CY + 20} ${CX - 10} ${CY + 23} ${CX - 2.4} ${CY + 23}`, BLUE2], [`M${RX} ${CY + 6} C${RX} ${CY + 20} ${CX + 10} ${CY + 23} ${CX + 2.4} ${CY + 23}`, RED2]].map(([d, c]) => `
+  <path d="${d}" fill="none" stroke="#3a2408" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="${d}" fill="none" stroke="url(#br-s-${id})" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="${d}" fill="none" stroke="#0d0a16" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="${d}" fill="none" stroke="${c}" stroke-width="3.4" stroke-opacity=".6" filter="url(#nb-${id})"/>
+  <path d="${d}" fill="none" stroke="${c}" stroke-width="1" stroke-linecap="round" stroke-dasharray="2.2 1.6"><animate attributeName="stroke-dashoffset" values="0;-3.8" dur="${TICK}s" repeatCount="indefinite"/></path>`).join('')}
+  <!-- a pressure gauge where the pipes meet: the needle jumps on every tick and settles -->
+  <circle cx="${CX}" cy="${CY + 23}" r="6.4" fill="${GOLD}" opacity=".4" filter="url(#nb-${id})">${flashOnTick(0.25, 0.75)}</circle>
+  <circle cx="${CX + 0.6}" cy="${CY + 24.2}" r="5" fill="#000" opacity=".6" filter="url(#nb-${id})"/>
+  <circle cx="${CX}" cy="${CY + 23}" r="5" fill="url(#br-s-${id})" stroke="#2a1604" stroke-width=".35"/>
+  ${rivets(CX, CY + 23, 4.45, 8)}
+  <circle cx="${CX}" cy="${CY + 23}" r="3.7" fill="url(#glass-${id})" stroke="#2a1604" stroke-width=".3"/>
+  ${Array.from({ length: 11 }, (_, k) => { const a = rad(150 + k * 24); return `<path d="M${f(CX + 2.6 * Math.cos(a))} ${f(CY + 23 + 2.6 * Math.sin(a))} L${f(CX + 3.3 * Math.cos(a))} ${f(CY + 23 + 3.3 * Math.sin(a))}" stroke="${k > 7 ? '#ff5a6e' : '#ffe7a8'}" stroke-width="${k % 5 ? 0.18 : 0.35}"/>`; }).join('')}
+  <g><animateTransform attributeName="transform" type="rotate" values="-60 ${CX} ${CY + 23};40 ${CX} ${CY + 23};18 ${CX} ${CY + 23};22 ${CX} ${CY + 23};-60 ${CX} ${CY + 23}" keyTimes="0;.1;.3;.85;1" calcMode="spline" keySplines=".2 0 .2 1;.4 0 .6 1;0 0 1 1;.5 0 .5 1" dur="${TICK}s" repeatCount="indefinite"/>
+    <path d="M${CX} ${CY + 23.6} L${CX} ${CY + 20}" stroke="#ff4a62" stroke-width=".4" stroke-linecap="round"/>
+    <path d="M${CX} ${CY + 23.6} L${CX} ${CY + 20}" stroke="#ff4a62" stroke-width="1.2" stroke-opacity=".5" filter="url(#nb-${id})"/></g>
+  <circle cx="${CX}" cy="${CY + 23}" r=".7" fill="url(#br-s-${id})"/>
+  <path d="M${CX - 2.4} ${CY + 21} A3.2 3.2 0 0 1 ${CX + 0.6} ${CY + 19.9}" fill="none" stroke="#ffffff" stroke-width=".4" stroke-opacity=".55" stroke-linecap="round"/>
+  <!-- side gears (they turn the other way, twice as fast) carrying the team crystals -->
+  ${gear('br-l', LX, CY, Z1, M, 18, -36, N, spokes(LX, CY, 2.2, 5.4, 5))}
+  ${gear('br-r', RX, CY, Z1, M, 18, -36, N, spokes(RX, CY, 2.2, 5.4, 5))}
+  <!-- the big centre gear, ticking -->
+  ${gear('br-c', CX, CY, Z0, M, 0, 18, N, '')}
+  ${face}
+  <!-- every tick: an arc of energy jumps to both crystals at the same moment -->
+  ${[0, 1].map((k) => {
+    const A = k ? [[-3.4, -2.2], [-7, -7.6], [-10.6, -5.4], [-14.4, -10.8], [-18.6, -9], [-24, -12]] : [[-3.4, -1], [-8.4, -5], [-12.4, -2.4], [-16.6, -7.4], [-20.4, -6], [-24, -10.6]];
+    const br = k ? [[-10.6, -5.4], [-12.6, -1.8], [-14.6, -2.6]] : [[-16.6, -7.4], [-17.4, -12.4], [-19.6, -13.6]];
+    const path = (sg: number, pts: number[][]) => 'M' + pts.map(([x, y]) => `${f(CX + sg * x)} ${f(CY + y)}`).join(' L');
+    return bolt(path(1, A) + ' ' + path(1, br), BLUE2, k) + bolt(path(-1, A) + ' ' + path(-1, br), RED2, k);
+  }).join('')}
+  ${crystal(LX, CY + 1, 15, 3.2, BLUE, BLUE2)}
+  ${crystal(RX, CY + 1, 15, 3.2, RED, RED2)}
+  <g>${flashOnTick(0, 0.9)}
+    <circle cx="${LX}" cy="${CY - 7}" r="5" fill="${BLUE2}" filter="url(#nb-${id})"/><circle cx="${RX}" cy="${CY - 7}" r="5" fill="${RED2}" filter="url(#nb-${id})"/>
+  </g>`;
+  const big = (e: string) => `<g transform="translate(60 56.5) scale(1.27) translate(-60 -60)">${e}</g>`;
   return `<g style="color:#ede5d5">
   <defs>
     <radialGradient id="bg-${id}" cx="50%" cy="46%" r="64%"><stop offset="0" stop-color="#1c1236"/><stop offset=".55" stop-color="#0c0a1c"/><stop offset="1" stop-color="#05060a"/></radialGradient>
-    <linearGradient id="pl-${id}" gradientUnits="userSpaceOnUse" x1="26" y1="0" x2="94" y2="0"><stop offset="0" stop-color="#0c1a3a"/><stop offset=".5" stop-color="#120f24"/><stop offset="1" stop-color="#2c0c18"/></linearGradient>
-    <linearGradient id="ed-${id}" gradientUnits="userSpaceOnUse" x1="26" y1="0" x2="94" y2="0"><stop offset="0" stop-color="${BLUE2}"/><stop offset=".45" stop-color="#a78bfa"/><stop offset=".55" stop-color="#c084fc"/><stop offset="1" stop-color="${RED2}"/></linearGradient>
-    <radialGradient id="hb-${id}"><stop offset="0" stop-color="${BLUE}" stop-opacity=".65"/><stop offset="1" stop-color="${BLUE}" stop-opacity="0"/></radialGradient>
-    <radialGradient id="hr-${id}"><stop offset="0" stop-color="${RED}" stop-opacity=".65"/><stop offset="1" stop-color="${RED}" stop-opacity="0"/></radialGradient>
-    <radialGradient id="hg-${id}"><stop offset="0" stop-color="${GOLD}" stop-opacity=".55"/><stop offset="1" stop-color="${GOLD}" stop-opacity="0"/></radialGradient>
-    <linearGradient id="bl-${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfd8ea"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#9aa8c4"/></linearGradient>
     <filter id="nb-${id}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.8"/></filter>
     <filter id="sb-${id}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="4.5"/></filter>
-    <clipPath id="map-${id}"><path d="${diamond}"/></clipPath>
     <path id="tx-${id}" d="M 13 60 A 47 47 0 0 0 107 60"/>
+    ${engineDefs}
   </defs>
-
   <!-- dial -->
   <circle cx="60" cy="60" r="56" fill="url(#bg-${id})"/>
   <path d="${ticksPath()}" stroke="currentColor" stroke-opacity=".3" stroke-width=".8"/>
   <circle cx="60" cy="60" r="56.5" fill="none" stroke="currentColor" stroke-opacity=".45"/>
   ${stars}
-  ${pips(-1, BLUE, BLUE2)}${pips(1, RED, RED2)}
-
-  <g transform="translate(60 60) scale(1.1) translate(-60 -60)">
-  <!-- the arena: a neon-edged plate -->
-  <path d="${diamond}" fill="none" stroke="url(#ed-${id})" stroke-width="3.2" opacity=".75" filter="url(#nb-${id})"/>
-  <path d="${diamond}" fill="url(#pl-${id})"/>
-  <g clip-path="url(#map-${id})">
-    <path d="${grid.join(' ')}" stroke="#c4b5fd" stroke-opacity=".09" stroke-width=".4"/>
-    <circle cx="26" cy="60" r="26" fill="url(#hb-${id})"/>
-    <circle cx="94" cy="60" r="26" fill="url(#hr-${id})"/>
-    <!-- river -->
-    <path d="M60 28 C55.5 41 64.5 49 60 60 S64.5 79 60 92" fill="none" stroke="${CYAN}" stroke-width="4.6" opacity=".35" filter="url(#nb-${id})"/>
-    <path d="M60 28 C55.5 41 64.5 49 60 60 S64.5 79 60 92" fill="none" stroke="${CYAN}" stroke-width="1.6" opacity=".55"/>
-    <path d="M60 28 C55.5 41 64.5 49 60 60 S64.5 79 60 92" fill="none" stroke="#e8fbff" stroke-width=".7" stroke-dasharray="1.2 3.2" opacity=".9"><animate attributeName="stroke-dashoffset" values="0;-8.8" dur="1.4s" repeatCount="indefinite"/></path>
-    <!-- lanes -->
-    <path d="M31 58 L60 34 L89 58 M31 62 L60 86 L89 62 M32 60 H88" fill="none" stroke="#efe6ff" stroke-opacity=".22" stroke-width="1.6" stroke-linecap="round"/>
-    <path d="M31 58 L60 34 L89 58 M31 62 L60 86 L89 62 M32 60 H88" fill="none" stroke="#efe6ff" stroke-opacity=".5" stroke-width=".4" stroke-dasharray=".8 1.8"/>
-    <!-- jungle camps: the treasure chest has teeth -->
-    <g><animate attributeName="opacity" values=".55;1;.55" dur="2.6s" repeatCount="indefinite"/>
-      <circle cx="46" cy="47" r="2.6" fill="${GOLD}" opacity=".45" filter="url(#nb-${id})"/><rect x="44.7" y="45.9" width="2.6" height="2" rx=".4" fill="${GOLD}"/>
-      <circle cx="74" cy="73" r="2.6" fill="${GOLD}" opacity=".45" filter="url(#nb-${id})"/><rect x="72.7" y="71.9" width="2.6" height="2" rx=".4" fill="${GOLD}"/>
-    </g>
-    <!-- server tick: a gold sweep across the arena -->
-    ${[0, 1.6].map((b) => `<circle cx="60" cy="60" r="4" fill="none" stroke="${GOLD}" stroke-width="1" opacity="0">
-      <animate attributeName="r" values="4;42" dur="3.2s" begin="${b}s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0;.6;.25;0" keyTimes="0;.12;.6;1" dur="3.2s" begin="${b}s" repeatCount="indefinite"/>
-      <animate attributeName="stroke-width" values="1.4;.3" dur="3.2s" begin="${b}s" repeatCount="indefinite"/>
-    </circle>`).join('')}
-  </g>
-  <path d="${diamond}" fill="none" stroke="url(#ed-${id})" stroke-width=".9"/>
-
-  <!-- towers and thrones -->
-  ${tower(38, 54.2, BLUE, BLUE2, 0)}${tower(82, 54.2, RED, RED2, 1.2)}
-  <circle cx="30.5" cy="60" r="7" fill="${BLUE}" opacity=".55" filter="url(#sb-${id})"><animate attributeName="opacity" values=".35;.75;.35" dur="2.8s" repeatCount="indefinite"/></circle>
-  <circle cx="89.5" cy="60" r="7" fill="${RED}" opacity=".55" filter="url(#sb-${id})"><animate attributeName="opacity" values=".35;.75;.35" dur="2.8s" begin="1.4s" repeatCount="indefinite"/></circle>
-  ${cube(30.5, 60, 4.4, '#93c5fd', '#2563eb', '#1d4ed8')}
-  ${cube(89.5, 60, 4.4, '#fca5a5', '#dc2626', '#b91c1c')}
-
-  ${units}
-  ${bolts}
-
-  <!-- crossed swords: the fight in the middle -->
-  <circle cx="60" cy="59" r="13" fill="url(#hg-${id})"><animate attributeName="opacity" values=".6;1;.6" dur="2.4s" repeatCount="indefinite"/></circle>
-  <g transform="translate(60 59)">
-    <g filter="url(#nb-${id})" opacity=".9"><g transform="rotate(-40) translate(0 3.4)">${sword}</g><g transform="rotate(40) translate(0 3.4)">${sword}</g></g>
-    <g transform="rotate(-40) translate(0 3.4)">${sword}</g><g transform="rotate(40) translate(0 3.4)">${sword}</g>
-  </g>
-
-  </g>
-
+  <circle cx="60" cy="60" r="56" fill="url(#vig-${id})"/>
+  ${big(engine)}
   <text font-family="JetBrains Mono, monospace" font-size="6.4" letter-spacing="1.6" fill="currentColor" fill-opacity=".75"><textPath href="#tx-${id}" startOffset="50%" text-anchor="middle">${code} · ${year}</textPath></text>
 </g>`;
 }
