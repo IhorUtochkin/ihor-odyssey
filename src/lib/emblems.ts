@@ -450,7 +450,7 @@ function p300(id: string, code: string, year: string) {
 // stars come out and the lanterns and lighthouse glow brighter. Soft toon: lilac shadows, a storybook outline.
 function asw(id: string, code: string, year: string) {
   year = (year.match(/\d{4}/) || [year])[0]; // the ring has room for the year only
-  const C = [60, 64] as const, R = 22.5, P = 44, DAY = 30; // planet centre, radius, one turn (s), one day (s)
+  const C = [60, 60] as const, R = 22.5, P = 44, DAY = 30; // planet centre, radius, one turn (s), one day (s)
   const top = C[1] - R;
   // put something on the planet's edge, standing up: angle in degrees, clockwise from the top
   const at = (deg: number, body: string) => `<g transform="rotate(${deg} ${C[0]} ${C[1]}) translate(${C[0]} ${top})">${body}</g>`;
