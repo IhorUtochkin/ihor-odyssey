@@ -52,6 +52,45 @@ const filters = [
 
 </section>
 
+
+<script>
+  // Emblem rings: one continuous ripple per card. The position only ever moves forward, and on hover
+  // the speed eases up (and back down on leave), so the rings never jump. Breathing follows the same clock.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce) {
+    type R = { el: HTMLElement; card: HTMLElement; phase: number; speed: number; target: number; t: number };
+    const BASE = 10, FAST = 17, GAP = 36; // px per second, ring spacing
+    const rings: R[] = Array.from(document.querySelectorAll<HTMLElement>('.card__rings')).map((el) => {
+      const card = el.closest<HTMLElement>('.card')!;
+      const r: R = { el, card, phase: 0, speed: BASE, target: BASE, t: 0 };
+      const fast = () => (r.target = FAST), slow = () => (r.target = BASE);
+      card.addEventListener('pointerenter', fast); card.addEventListener('pointerleave', slow);
+      card.addEventListener('focusin', fast); card.addEventListener('focusout', slow);
+      return r;
+    });
+    const seen = new Set<R>();
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { const r = rings.find((x) => x.card === e.target); if (r) e.isIntersecting ? seen.add(r) : seen.delete(r); });
+      if (seen.size && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+    }, { rootMargin: '100px' });
+    rings.forEach((r) => io.observe(r.card));
+    let raf = 0, last = 0;
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const k = 1 - Math.exp(-dt * 2.2); // smooth ease towards the target speed
+      seen.forEach((r) => {
+        if (!r.card.classList.contains('card--emblem')) return;
+        r.speed += (r.target - r.speed) * k;
+        r.phase = (r.phase + r.speed * dt) % GAP;
+        r.t += dt * (r.speed / BASE);
+        r.el.style.setProperty('--ring', `${(GAP + r.phase).toFixed(2)}px`);
+        r.el.style.setProperty('--breath', (0.78 + 0.22 * Math.sin(r.t * 1.75)).toFixed(3));
+      });
+      raf = seen.size ? requestAnimationFrame(tick) : 0;
+    };
+  }
+</script>
+
 <style>
   .head { display: grid; gap: 10px; }
   @media (min-width: 980px) { .head { grid-template-columns: 1.2fr 1fr; align-items: end; gap: 60px; } .head .lede { margin: 0 0 8px; } }
@@ -174,11 +213,9 @@ const filters = [
       color-mix(in srgb, var(--glow) 52%, transparent) calc(var(--ring) - 2px) var(--ring));
     -webkit-mask: radial-gradient(circle at 50% 50%, transparent 21%, #000 30%, #000 40%, transparent 56%);
             mask: radial-gradient(circle at 50% 50%, transparent 21%, #000 30%, #000 40%, transparent 56%);
-    animation: ripple 3.6s linear infinite, breathe 3.6s ease-in-out infinite;
+    --ring: 50px; opacity: var(--breath, 0.8);
+    transition: filter 1.2s var(--ease);
   }
-  .card.card--emblem:hover .card__rings { animation-duration: 2.2s, 2.2s; }
-  @property --ring { syntax: '<length>'; inherits: false; initial-value: 36px; }
-  @keyframes ripple { from { --ring: 36px; } to { --ring: 72px; } }
-  @keyframes breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { .card.card--emblem .card__rings { animation: none; } }
+  /* hover: the rings glow brighter (a smooth transition); the speed change is eased in the script below */
+  .card.card--emblem:hover .card__rings, .card.card--emblem:focus-within .card__rings { filter: brightness(1.45) saturate(1.15); }
 </style>
