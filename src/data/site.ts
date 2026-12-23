@@ -53,10 +53,10 @@ export const manifesto =
 // Origin "flight console": four instruments. Degree progress is calculated live.
 export const telemetry = {
   // counted from `missions` below: every 'Deployed' and 'In flight' mission shows up here by itself
-  fleet: { label: 'Projects — deployed / in flight' },
-  languages: { human: ['EN', 'UK', 'RU', 'BG'], code: ['C#', 'TS', 'JS', 'SQL', 'Kotlin', 'Python', 'C++', 'Java'] },
-  degree: { start: '2024-09-01', end: '2028-05-31', label: 'BSc (Hons) progress', note: 'Graduating May 2028' },
-  crew: { value: '04', label: 'Engineers on the team I lead', note: 'Project 300' },
+  fleet: { label: 'Projects' },
+  languages: { label: 'Languages', human: ['EN', 'UK', 'RU', 'BG'], code: ['C#', 'TS', 'JS', 'SQL', 'Kotlin', 'Python', 'C++', 'Java'] },
+  degree: { start: '2024-09-01', end: '2028-05-31', label: 'BSc (Hons) degree', note: 'Graduating May 2028' },
+  crew: { value: '04', label: 'Team I lead', note: 'Project 300' },
 };
 
 // "Now": what you are doing this month. Update it (or edit it in /#admin) every few weeks.

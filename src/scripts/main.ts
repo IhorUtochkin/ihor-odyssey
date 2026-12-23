@@ -553,7 +553,7 @@ function initMotion() {
   const cons = $('[data-console]');
   if (cons) gsap.from($$('.cb', cons), { scale: 2.2, opacity: 0, duration: 1.1, stagger: 0.07, ease: 'expo.out', scrollTrigger: { trigger: cons, start: 'top 85%', once: true } });
   // the telemetry readouts switch on like the neon name
-  if (cons && !reduce) neonOn($$<HTMLElement>('.console__title, .cell__v, .gauge__v, .gauge__arc', cons), cons);
+  if (cons && !reduce) neonOn($$<HTMLElement>('.console__title, .ro__v, .gauge__arc', cons), cons);
   // Lists appear one item after another
   const staggerIn = (sel: string, trig: string) => {
     const items = $$(sel);
