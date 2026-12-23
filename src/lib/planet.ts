@@ -3,6 +3,8 @@
 //  Each mission chooses a `world` type in src/data/site.ts.
 // ─────────────────────────────────────────────────────────────
 
+import { emblemSVG, type Emblem } from './emblems';
+
 export type World = 'ocean' | 'gas' | 'desert' | 'forest' | 'ice' | 'data' | 'lava' | 'crystal' | 'earth' | 'bloom';
 export const WORLDS: World[] = ['ocean', 'gas', 'desert', 'forest', 'ice', 'data', 'lava', 'crystal', 'earth', 'bloom'];
 
@@ -182,4 +184,9 @@ export function patchSVG(m: M) {
     <g clip-path="url(#fr-${id})">${moon}${xm}</g>
   </g>
   <text font-family="JetBrains Mono, monospace" font-size="6.4" letter-spacing="1.6" fill="currentColor" fill-opacity=".75"><textPath href="#tx-${id}" startOffset="50%" text-anchor="middle">${m.code} · ${m.year}</textPath></text></g>`;
+}
+
+// The badge a mission shows: its custom emblem if it has one, otherwise its planet.
+export function badgeSVG(m: M & { emblem?: Emblem }) {
+  return m.emblem ? emblemSVG(m.emblem, m.code, m.year) : patchSVG(m);
 }

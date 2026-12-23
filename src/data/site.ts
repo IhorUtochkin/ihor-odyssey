@@ -1,3 +1,4 @@
+import type { Emblem } from '../lib/emblems';
 import { ver } from '../lib/ver';
 // ─────────────────────────────────────────────────────────────
 //  All site content lives here. Edit this file to change text.
@@ -151,6 +152,7 @@ export const missions: {
   // Empty slots can also be filled from /#admin.
   media?: { src: string; caption: string }[];
   repo?: string;
+  emblem?: Emblem; // a custom badge instead of the planet (src/lib/emblems.ts). Remove it and the planet comes back.
   caseStudy?: 'lumen'; // a full case study page (see src/data/lumen.ts)
 }[] = [
   {
@@ -210,6 +212,7 @@ export const missions: {
     code: 'HWT',
     notes: ['Seven screens, in portrait and landscape, light and dark', 'Check in with one tap, or add a photo, a mood and a note', 'Walking habits fill themselves in from the step counter', 'One reminder a day, and only if something’s still open', '216 automated tests, all passing'],
     world: 'forest',
+    emblem: 'lumen',
     name: 'Lumen',
     kind: 'Android app · university project',
     status: 'In flight',

@@ -1,7 +1,8 @@
 ---
 import Sub from '../layouts/Sub.astro';
 import { missions, disciplines } from '../data/site';
-import { patchSVG } from '../lib/planet';
+import { badgeSVG } from '../lib/planet';
+import { emblemName } from '../lib/emblems';
 import CaseStudy from '../components/CaseStudy.astro';
 import { lumen } from '../data/lumen';
 
@@ -23,7 +24,7 @@ const cs = m.caseStudy === 'lumen' ? lumen : null; // a full case study page
 <Sub title={m.name} description={m.text} back={{ href: 'index.html#missions', label: 'All missions' }}>
   <section class="dos wrap">
     <div class="dos__hero">
-      <div class="dos__patch" data-bigpatch><svg viewBox="0 0 120 120" aria-hidden="true" data-patch={m.code} data-world={m.world} data-year={m.year} set:html={patchSVG(m)} /></div>
+      <div class="dos__patch" data-bigpatch><svg viewBox="0 0 120 120" aria-hidden="true" data-patch={m.code} data-world={m.world} data-year={m.year} data-emblem={m.emblem} set:html={badgeSVG(m)} /></div>
       <div>
         <p class="chapter"><span>Mission {m.code}</span><em>Project</em></p>
         <p class="label dos__kind">{cs ? cs.label : m.kind}</p>
@@ -45,7 +46,9 @@ const cs = m.caseStudy === 'lumen' ? lumen : null; // a full case study page
     <dl class={`dos__params${cs ? ' dos__params--cs' : ''}`} data-reveal>
       <div class="dos__param"><dt>Status</dt><dd><span class={`dot dot--${m.status.replace(' ', '-').toLowerCase()}`}></span>{m.status}</dd></div>
       <div class="dos__param"><dt>Window</dt><dd>{m.year}</dd></div>
-      <div class="dos__param"><dt>World</dt><dd>{worldName[m.world || 'data']}</dd></div>
+      {m.emblem
+        ? <div class="dos__param"><dt>Emblem</dt><dd>{emblemName[m.emblem]}</dd></div>
+        : <div class="dos__param"><dt>World</dt><dd>{worldName[m.world || 'data']}</dd></div>}
       <div class="dos__param"><dt>Fields</dt><dd>{fields.map((f, k) => <>{k > 0 && ' · '}<a href={`field-${f!.key}.html`} data-hover>{f!.title}</a></>)}</dd></div>
       {cs && cs.facts.map(([k, v]) => <div class="dos__param"><dt>{k}</dt><dd>{v}</dd></div>)}
     </dl>

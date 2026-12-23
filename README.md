@@ -114,3 +114,10 @@ The sun / moon button in the header switches to a light "day side" theme. The ch
 - Respects "reduce motion": no loader, no smooth scroll, no scroll animations.
 - Works without JavaScript (all content is in the HTML).
 - Custom cursor only on mouse/trackpad devices.
+
+## Mission emblems (instead of planets)
+
+Some missions can show a custom emblem instead of their planet. They are drawn in `src/lib/emblems.ts`.
+- Lumen (HWT) uses `emblem: 'lumen'` in `src/data/site.ts`: Lumi the firefly inside a ring of five habits, three done.
+- To bring the planet back: in `/#admin` → Planets, pick a planet for that mission and press Save. Or remove the `emblem:` line in `site.ts`.
+- To add a new emblem: write a function in `emblems.ts`, add its name to `EMBLEMS` and `emblemName`, then set `emblem: '<name>'` on the mission.

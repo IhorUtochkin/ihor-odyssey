@@ -7,11 +7,13 @@
 //  the CV file, and you can add new mission cards. Export / import everything as JSON.
 // ─────────────────────────────────────────────────────────────
 import { patchSVG, WORLDS, type World } from '../lib/planet';
+import { emblemSVG, EMBLEMS, type Emblem } from '../lib/emblems';
 import { cadet, box as crewBox } from '../lib/mascots';
 import { toast } from './eggs';
 
 type Extra = { code: string; name: string; kind: string; status: string; year: string; text: string; stack: string[]; disc: string[]; world: World };
-type Content = { texts: Record<string, string>; images: Record<string, string>; worlds: Record<string, World>; cv?: string; extra: Extra[]; v: number };
+// worlds: a planet name, or 'emblem:<name>' for a custom emblem
+type Content = { texts: Record<string, string>; images: Record<string, string>; worlds: Record<string, World | `emblem:${Emblem}`>; cv?: string; extra: Extra[]; v: number };
 
 const LS = 'iu-content-v1';
 const empty = (): Content => ({ texts: {}, images: {}, worlds: {}, extra: [], v: 1 });
@@ -84,7 +86,10 @@ export function applyContent() {
   for (const [code, w] of Object.entries(content.worlds)) {
     document.querySelectorAll<SVGSVGElement>(`[data-patch="${code}"]`).forEach((svg) => {
       const year = svg.dataset.year || '';
-      svg.innerHTML = patchSVG({ code, year, disc: [], world: w });
+      if (w.startsWith('emblem:')) {
+        const em = w.slice(7) as Emblem;
+        if (EMBLEMS.includes(em)) svg.innerHTML = emblemSVG(em, code, year);
+      } else svg.innerHTML = patchSVG({ code, year, disc: [], world: w as World });
     });
   }
   // CV
@@ -258,7 +263,14 @@ function panel() {
       const patches = Array.from(document.querySelectorAll<SVGSVGElement>('[data-patch]'));
       const codes = Array.from(new Set(patches.map((p) => p.dataset.patch!)));
       if (!codes.length) { toast('No mission planets on this page.', 'Admin'); return; }
-      showDrawer(`<p class="adm__h">Choose a world for each mission</p><div class="adm__grid">${codes.map((c) => `<label>${c}<select data-world="${c}">${WORLDS.map((w) => `<option ${((content.worlds[c] || patches.find((p) => p.dataset.patch === c)?.dataset.world) === w) ? 'selected' : ''}>${w}</option>`).join('')}</select></label>`).join('')}</div>`);
+      const now = (c: string) => {
+        const p = patches.find((x) => x.dataset.patch === c);
+        return content.worlds[c] || (p?.dataset.emblem ? `emblem:${p.dataset.emblem}` : p?.dataset.world);
+      };
+      const opts = (c: string) =>
+        `<optgroup label="Emblems">${EMBLEMS.map((e) => `<option value="emblem:${e}" ${now(c) === `emblem:${e}` ? 'selected' : ''}>${e} emblem</option>`).join('')}</optgroup>` +
+        `<optgroup label="Planets">${WORLDS.map((w) => `<option value="${w}" ${now(c) === w ? 'selected' : ''}>${w}</option>`).join('')}</optgroup>`;
+      showDrawer(`<p class="adm__h">Choose a planet or emblem for each mission</p><div class="adm__grid">${codes.map((c) => `<label>${c}<select data-world="${c}">${opts(c)}</select></label>`).join('')}</div>`);
     }
     if (a === 'cv') { const f = await pickFile('application/pdf'); if (!f) return; if (f.size > 4_000_000) { toast('Please use a PDF under 4 MB.', 'Admin'); return; } content.cv = await readAsDataURL(f); applyContent(); toast('CV attached to every "Download CV" link. Press Save.', 'Admin'); }
     if (a === 'add') {
@@ -286,7 +298,7 @@ function panel() {
   });
   root.addEventListener('change', (e) => {
     const s = e.target as HTMLSelectElement;
-    if (s.dataset.world) { content.worlds[s.dataset.world] = s.value as World; applyContent(); }
+    if (s.dataset.world) { content.worlds[s.dataset.world] = s.value as Content['worlds'][string]; applyContent(); }
   });
   root.addEventListener('submit', (e) => {
     e.preventDefault();

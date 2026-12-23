@@ -1,7 +1,7 @@
 ---
 import Chapter from './Chapter.astro';
 import { missions } from '../data/site';
-import { patchSVG } from '../lib/planet';
+import { badgeSVG } from '../lib/planet';
 
 const filters = [
   { k: 'all', l: 'All missions' },
@@ -32,7 +32,7 @@ const filters = [
         <article class:list={['card', { 'card--flag': m.flagship }]} data-disc={m.disc.join(' ')} data-card data-idx={idx}>
           <a class="card__open" href={`mission-${m.code.toLowerCase()}.html`} aria-label={`Open mission: ${m.name}`}></a>
           <div class="card__top">
-            <svg class="card__patch" viewBox="0 0 120 120" aria-hidden="true" data-patch={m.code} data-world={m.world} data-year={m.year} set:html={patchSVG(m)} />
+            <svg class="card__patch" viewBox="0 0 120 120" aria-hidden="true" data-patch={m.code} data-world={m.world} data-year={m.year} data-emblem={m.emblem} set:html={badgeSVG(m)} />
             <div class="card__meta">
               <span class={`status status--${m.status.replace(' ', '-').toLowerCase()}`}>{m.status}</span>
               <span class="label">{m.year}</span>
