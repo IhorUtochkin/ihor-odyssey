@@ -19,7 +19,7 @@ const ticksPath = () =>
     return `M${(60 + Math.cos(a) * r1).toFixed(2)} ${(60 + Math.sin(a) * r1).toFixed(2)} L${(60 + Math.cos(a) * 56).toFixed(2)} ${(60 + Math.sin(a) * 56).toFixed(2)}`;
   }).join(' ');
 
-// Lumen: Lumi the firefly, glowing inside the app's progress ring (3 of 5 done).
+// Lumen: a real firefly (Photinus, seen from above in flight) glowing inside the app's progress ring (3 of 5 done).
 function lumen(id: string, code: string, year: string) {
   const C = 2 * Math.PI * 44; // ring length
   const done = (C * 3) / 5;
@@ -29,8 +29,8 @@ function lumen(id: string, code: string, year: string) {
     [65, 12, 0.75, 5.8, 0.6], [61, 4, 0.5, 6.8, 2.9], [58, -8, 0.7, 5.6, 4.1], [62, 9, 0.6, 7.4, 1.8],
   ];
   const sparks = motes.map(([x, dx, r, d, b]) =>
-    `<circle cx="${x}" cy="74" r="${r}" fill="#ffe7a0" opacity="0">
-      <animate attributeName="cy" values="74;${(26 + r * 6).toFixed(1)}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/>
+    `<circle cx="${x}" cy="80" r="${r}" fill="#ffe7a0" opacity="0">
+      <animate attributeName="cy" values="80;${(26 + r * 6).toFixed(1)}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/>
       <animate attributeName="cx" values="${x};${x + dx * 0.4};${x + dx}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/>
       <animate attributeName="opacity" values="0;1;.8;0" keyTimes="0;.15;.7;1" dur="${d}s" begin="${b}s" repeatCount="indefinite"/>
     </circle>`).join('');
@@ -42,13 +42,109 @@ function lumen(id: string, code: string, year: string) {
     </path>`).join('');
   const dust = [[38, 28], [84, 52], [44, 92], [72, 24], [96, 58], [22, 52], [70, 98]].map(([x, y], k) =>
     `<circle cx="${x}" cy="${y}" r=".45" fill="#c3c0ff" opacity=".5"><animate attributeName="opacity" values=".1;.7;.1" dur="${3 + k * 0.4}s" begin="${k * 0.5}s" repeatCount="indefinite"/></circle>`).join('');
-  // a wing with neon edge and veins; flutters around its root
-  const wing = (cx: number, cy: number, rx: number, ry: number, rot: number, root: [number, number], swing: number, dur: number) => `
-    <g><animateTransform attributeName="transform" type="rotate" values="0 ${root[0]} ${root[1]};${swing} ${root[0]} ${root[1]};0 ${root[0]} ${root[1]}" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" dur="${dur}s" repeatCount="indefinite"/>
-      <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${cx} ${cy})" fill="none" stroke="#b9b5ff" stroke-width="2.2" stroke-opacity=".55" filter="url(#nb-${id})"/>
-      <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${cx} ${cy})" fill="url(#wg-${id})" stroke="#dcdaff" stroke-width=".7"/>
-      <path d="M${root[0]} ${root[1]} Q${((root[0] + cx) / 2).toFixed(1)} ${(cy - ry * 0.5).toFixed(1)} ${(cx + (cx - root[0]) * 0.6).toFixed(1)} ${(cy - ry * 0.1).toFixed(1)} M${root[0]} ${root[1]} Q${((root[0] + cx) / 2).toFixed(1)} ${(cy + ry * 0.3).toFixed(1)} ${(cx + (cx - root[0]) * 0.5).toFixed(1)} ${(cy + ry * 0.45).toFixed(1)}" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width=".45"/>
+
+  // ── the firefly, drawn as a real one seen from above in flight ──
+  // Left side parts live in <defs> and are mirrored for the right side, so both sides always match.
+  const mirror = 'matrix(-1 0 0 1 120 0)';
+  const flap = (x: number, y: number, vals: string, dur = 0.7) =>
+    `<animateTransform attributeName="transform" type="rotate" values="${vals.split(';').map((v) => `${v} ${x} ${y}`).join(';')}" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" dur="${dur}s" repeatCount="indefinite"/>`;
+  const WING = 'M56 53.2 C51 47.8 43 43.4 35 42.6 C30 42.2 26.8 44.2 27.4 47.6 C28.2 51.4 33.6 55 40.6 56.8 C46.2 58.2 51.6 57.6 55.6 56.2 Z';
+  const VEINS = 'M55.8 54.2 C49 50.2 41 47.2 32.6 46.8 M55.6 55.2 C49 54.2 41.6 53.6 35 53.6 M55.4 55.9 C50.4 56.6 46 56.9 42.4 56.6 M44.6 45.4 C43.8 48 43.4 50.6 43.8 54.2 M38 44.6 C37 47 36.8 50 37.6 53.4';
+  const ELY = 'M0 0 C-3.2 .3 -4.7 2.3 -4.7 5.4 L-4.5 20.4 C-4.4 23.9 -2.7 25.6 -.4 25.6 C1.9 25.6 3.7 23.7 3.9 20.6 L3.9 2.8 C3.9 .9 2.1 0 0 0 Z'; // local frame: base at 0,0, tip at 0,25.6
+  const ABD = 'M55.6 53 C54.4 60.4 54.6 70.4 56.6 78 C57.6 81.6 58.7 83.2 60 83.2 C61.3 83.2 62.4 81.6 63.4 78 C65.4 70.4 65.6 60.4 64.4 53 Z';
+  const PRO = 'M50.4 51 C49.2 46.2 51.6 41.4 60 39.6 C68.4 41.4 70.8 46.2 69.6 51 Q60 52.8 50.4 51 Z';
+  const ANT = 'M58.2 36.2 C56.4 31.6 52.2 28.2 46.8 26.6';
+  const flyDefs = `
+    <radialGradient id="lt-${id}" gradientUnits="userSpaceOnUse" cx="59.6" cy="77.8" r="7.4"><stop offset="0" stop-color="#ffffea"/><stop offset=".24" stop-color="#f4ff8e"/><stop offset=".55" stop-color="#ffd93a"/><stop offset=".84" stop-color="#ffa600"/><stop offset="1" stop-color="#c97700"/></radialGradient>
+    <linearGradient id="el-${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="26"><stop offset="0" stop-color="#16121f"/><stop offset=".55" stop-color="#2a2131"/><stop offset="1" stop-color="#7a4a1c"/></linearGradient>
+    <linearGradient id="ag-${id}" gradientUnits="userSpaceOnUse" x1="0" y1="52" x2="0" y2="72"><stop offset="0" stop-color="#211a2c"/><stop offset="1" stop-color="#5a3a26"/></linearGradient>
+    <radialGradient id="pn-${id}" gradientUnits="userSpaceOnUse" cx="60" cy="47" r="11"><stop offset="0" stop-color="#e9a874"/><stop offset=".55" stop-color="#f2c88e"/><stop offset="1" stop-color="#fae2b4"/></radialGradient>
+    <clipPath id="pc-${id}"><path d="${PRO}"/></clipPath>
+    <filter id="pb-${id}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation=".9"/></filter>
+    <radialGradient id="wm-${id}" gradientUnits="userSpaceOnUse" cx="58" cy="60" r="34"><stop offset="0" stop-color="#ffe6a0" stop-opacity=".55"/><stop offset=".35" stop-color="#ebe8ff" stop-opacity=".3"/><stop offset=".75" stop-color="#a9d2ff" stop-opacity=".17"/><stop offset="1" stop-color="#cfb2ff" stop-opacity=".12"/></radialGradient>
+    <radialGradient id="ey-${id}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#4b4488"/><stop offset=".55" stop-color="#1c1836"/><stop offset="1" stop-color="#0a0914"/></radialGradient>
+    <filter id="fl-${id}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation=".7"/></filter>
+    <clipPath id="abc-${id}"><path d="${ABD}"/></clipPath>
+    <clipPath id="elc-${id}"><path d="${ELY}"/></clipPath>
+    <g id="wgL-${id}">
+      <!-- motion-blur ghosts at the ends of the wing beat -->
+      <path d="${WING}" transform="rotate(10 56 54)" fill="#cfd8ff" opacity=".1" filter="url(#nb-${id})"/>
+      <path d="${WING}" transform="rotate(-5 56 54)" fill="#cfd8ff" opacity=".08" filter="url(#nb-${id})"/>
+      <g>${flap(56, 54, '-5;10;-5')}
+        <path d="${WING}" fill="none" stroke="#b9c4ff" stroke-width="1.8" stroke-opacity=".4" filter="url(#nb-${id})"/>
+        <path d="${WING}" fill="url(#wm-${id})" stroke="#e4e2ff" stroke-width=".5" stroke-opacity=".85"/>
+        <path d="M56 53.2 C51 47.8 43 43.4 35 42.6" fill="none" stroke="#f2f0ff" stroke-width=".7" stroke-opacity=".7" stroke-linecap="round"/>
+        <path d="${VEINS}" fill="none" stroke="#ffffff" stroke-width=".3" stroke-opacity=".4" stroke-linecap="round"/>
+      </g>
+    </g>
+    <g id="lgL-${id}" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M56 46.6 L51.4 44.2 L49.8 40.4 L49.2 39 M55.6 52.6 L49.4 54.4 L46.4 59 L45.6 60.4 M56.2 58.4 L52.6 63.4 L50.6 67.8 L50 69" stroke="#15122a" stroke-width="1"/>
+      <path d="M56 46.6 L51.4 44.2 L49.8 40.4 M55.6 52.6 L49.4 54.4 L46.4 59 M56.2 58.4 L52.6 63.4 L50.6 67.8" stroke="#a39ee8" stroke-width=".3" stroke-opacity=".45"/>
+    </g>
+    <g id="elL-${id}">${flap(55.4, 51.2, '0;-2;0')}
+      <g transform="translate(55.4 51.2) rotate(31) scale(.95 .88)">
+        <path d="${ELY}" fill="none" stroke="#b9b5ff" stroke-width="1.6" stroke-opacity=".28" filter="url(#nb-${id})"/>
+        <path d="${ELY}" fill="url(#el-${id})"/>
+        <g clip-path="url(#elc-${id})" fill="none" stroke-linecap="round">
+          <path d="M-.6 .2 C-3.4 .6 -4.7 2.4 -4.7 5.4 L-4.5 20.4 C-4.4 23.9 -2.7 25.6 -.4 25.6" stroke="#ecc878" stroke-width="2.4" stroke-opacity=".95"/>
+          <path d="M3.9 2.8 L3.9 20.6" stroke="#ecc878" stroke-width=".45" stroke-opacity=".3"/>
+          <path d="M-1.8 3.4 L-1.6 22.6 M1.2 3 L1.3 22.8" stroke="#a39ee8" stroke-width=".28" stroke-opacity=".42"/>
+          <path d="M-2.4 2.8 C-2.9 6 -3 9.6 -2.8 13" stroke="#ffffff" stroke-width=".75" stroke-opacity=".38"/>
+        </g>
+        <path d="${ELY}" fill="none" stroke="#d6d2ff" stroke-width=".35" stroke-opacity=".4"/>
+      </g>
+    </g>
+    <g id="anL-${id}">${flap(58.2, 36.2, '0;3;0', 3.4)}
+      <path d="${ANT}" fill="none" stroke="#b9b5ff" stroke-width="1.8" stroke-opacity=".3" filter="url(#nb-${id})"/>
+      <path d="${ANT}" fill="none" stroke="#221c36" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="${ANT}" fill="none" stroke="#7b75c6" stroke-width=".6" stroke-dasharray="1.3 .5" stroke-linecap="round"/>
     </g>`;
+  const firefly = `
+    <!-- legs and wings behind the body -->
+    <use href="#lgL-${id}"/><use href="#lgL-${id}" transform="${mirror}"/>
+    <use href="#wgL-${id}"/><use href="#wgL-${id}" transform="${mirror}"/>
+    <!-- abdomen: segmented; its last segments are the lantern -->
+    <path d="${ABD}" fill="none" stroke="#c3c0ff" stroke-width="1.4" stroke-opacity=".25" filter="url(#nb-${id})"/>
+    <path d="${ABD}" fill="url(#ag-${id})"/>
+    <g clip-path="url(#abc-${id})">
+      <rect x="50" y="71.2" width="20" height="14" fill="url(#lt-${id})"/>
+      <path d="M50 56.8 Q60 58.4 70 56.8 M50 60.6 Q60 62.2 70 60.6 M50 64.4 Q60 66 70 64.4 M50 68.2 Q60 69.8 70 68.2" fill="none" stroke="#0e0b16" stroke-width=".7" stroke-opacity=".7"/>
+      <path d="M50 57.5 Q60 59.1 70 57.5 M50 61.3 Q60 62.9 70 61.3 M50 65.1 Q60 66.7 70 65.1" fill="none" stroke="#a39ee8" stroke-width=".25" stroke-opacity=".35"/>
+      <path d="M50 71.2 Q60 72.8 70 71.2" fill="none" stroke="#ff9a00" stroke-width="1" stroke-opacity=".6"/>
+      <path d="M50 74.8 Q60 76.4 70 74.8 M50 78.4 Q60 80 70 78.4" fill="none" stroke="#e39a10" stroke-width=".6" stroke-opacity=".45"/>
+      <ellipse cx="57.8" cy="75" rx="1" ry="2.2" fill="#ffffff" opacity=".55" transform="rotate(12 57.8 75)"/>
+    </g>
+    <path d="${ABD}" fill="none" stroke="#d6d2ff" stroke-width=".35" stroke-opacity=".5"/>
+    <circle cx="60" cy="78.4" r="3.6" fill="#fbffc8" opacity=".5" filter="url(#nb-${id})"><animate attributeName="opacity" values=".25;.7;.25" keyTimes="0;.4;1" calcMode="spline" keySplines=".3 0 .6 1;.4 0 .6 1" dur="2.8s" repeatCount="indefinite"/></circle>
+    <!-- wing covers (elytra), raised and spread for flight -->
+    <use href="#elL-${id}"/><use href="#elL-${id}" transform="${mirror}"/>
+    <!-- head, eyes and antennae, peeking out under the shield -->
+    <use href="#anL-${id}"/><use href="#anL-${id}" transform="${mirror}"/>
+    <ellipse cx="60" cy="37.6" rx="4.6" ry="3.1" fill="url(#ey-${id})" stroke="#c3c0ff" stroke-width=".35" stroke-opacity=".55"/>
+    <path d="M58.6 35.2 L59.3 34.1 M61.4 35.2 L60.7 34.1" stroke="#3a3360" stroke-width=".5" stroke-linecap="round"/>
+    <ellipse cx="56.1" cy="38" rx="2.3" ry="2.05" fill="#0b0a16" stroke="#8f8be0" stroke-width=".35" stroke-opacity=".7"/><ellipse cx="63.9" cy="38" rx="2.3" ry="2.05" fill="#0b0a16" stroke="#8f8be0" stroke-width=".35" stroke-opacity=".7"/>
+    <ellipse cx="55.3" cy="37.4" rx=".75" ry=".45" fill="#cfcbff" opacity=".55" transform="rotate(-30 55.3 37.4)"/><ellipse cx="63.1" cy="37.4" rx=".75" ry=".45" fill="#cfcbff" opacity=".55" transform="rotate(-30 63.1 37.4)"/>
+    <path d="M54.4 39.2 A2.3 2.05 0 0 0 57.8 39.4 M62.2 39.4 A2.3 2.05 0 0 0 65.6 39.2" fill="none" stroke="#ffc062" stroke-width=".35" stroke-opacity=".55"/>
+    <!-- the shield (pronotum): gold rim, rose ring, dark centre spot -->
+    <path d="${PRO}" fill="none" stroke="#ffcf8a" stroke-width="1.6" stroke-opacity=".3" filter="url(#nb-${id})"/>
+    <path d="${PRO}" fill="url(#pn-${id})"/>
+    <g clip-path="url(#pc-${id})">
+      <ellipse cx="56.4" cy="46.4" rx="3.2" ry="3.4" fill="#d2525c" opacity=".75" filter="url(#pb-${id})"/>
+      <ellipse cx="63.6" cy="46.4" rx="3.2" ry="3.4" fill="#d2525c" opacity=".75" filter="url(#pb-${id})"/>
+      <ellipse cx="60" cy="46.8" rx="2.1" ry="5" fill="#140d1c" opacity=".92" filter="url(#pb-${id})"/>
+      <path d="M60 41.6 L60 51.4" stroke="#000" stroke-opacity=".5" stroke-width=".5"/>
+    </g>
+    <ellipse cx="55.4" cy="42.8" rx="1.7" ry=".95" fill="#fff3d6" opacity=".35" transform="rotate(-24 55.4 42.8)"/>
+    <ellipse cx="64.6" cy="42.8" rx="1.7" ry=".95" fill="#fff3d6" opacity=".35" transform="rotate(24 64.6 42.8)"/>
+    <path d="M53.4 46 C54.2 43 56.6 41.2 59.2 40.6" fill="none" stroke="#ffffff" stroke-width=".6" stroke-opacity=".45" stroke-linecap="round"/>
+    <path d="${PRO}" fill="none" stroke="#ffe8c0" stroke-width=".4" stroke-opacity=".6"/>
+    <g><animate attributeName="opacity" values=".45;1;.45" keyTimes="0;.45;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1" dur="2.8s" repeatCount="indefinite"/>
+      <circle cx="60" cy="78.4" r="6.4" fill="#ffc93c" opacity=".42" filter="url(#nb-${id})"/>
+      <ellipse cx="60" cy="78.4" rx="17" ry=".7" fill="#fff2b0" opacity=".55" filter="url(#fl-${id})"/>
+      <ellipse cx="60" cy="78.4" rx="9" ry=".28" fill="#fffbe6" opacity=".9"/>
+    </g>
+    <path d="M58.2 51.3 L61.8 51.3 L60 54.4 Z" fill="#2a1f2c" stroke="#c3c0ff" stroke-width=".3" stroke-opacity=".45"/>`;
+
   // five habit segments around Lumi (top, clockwise). The first three are done and glow.
   const R = 38.5, gap = 7;
   const pt = (deg: number) => [(60 + R * Math.cos((deg * Math.PI) / 180)).toFixed(2), (60 + R * Math.sin((deg * Math.PI) / 180)).toFixed(2)];
@@ -66,23 +162,19 @@ function lumen(id: string, code: string, year: string) {
   return `<g style="color:#ede5d5">
   <defs>
     <linearGradient id="ar-${id}" gradientUnits="userSpaceOnUse" x1="20" y1="20" x2="100" y2="100"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#ffc93c"/><stop offset="1" stop-color="#ff8a00"/></linearGradient>
-    <radialGradient id="ry-${id}" gradientUnits="userSpaceOnUse" cx="60" cy="71" r="34"><stop offset=".25" stop-color="#ffe9a6" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a6" stop-opacity="0"/></radialGradient>
-    <linearGradient id="tr-${id}" gradientUnits="userSpaceOnUse" x1="33" y1="88" x2="52" y2="55"><stop offset="0" stop-color="#ffc93c" stop-opacity="0"/><stop offset=".55" stop-color="#ffc93c" stop-opacity=".55"/><stop offset="1" stop-color="#fff1b8" stop-opacity=".95"/></linearGradient>
+    <radialGradient id="ry-${id}" gradientUnits="userSpaceOnUse" cx="60" cy="78" r="28"><stop offset=".25" stop-color="#ffe9a6" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="tr-${id}" gradientUnits="userSpaceOnUse" x1="33" y1="88" x2="58" y2="78"><stop offset="0" stop-color="#ffc93c" stop-opacity="0"/><stop offset=".55" stop-color="#ffc93c" stop-opacity=".55"/><stop offset="1" stop-color="#fff1b8" stop-opacity=".95"/></linearGradient>
     <radialGradient id="bg-${id}" cx="50%" cy="46%" r="62%"><stop offset="0" stop-color="#1f1940"/><stop offset=".55" stop-color="#0d0b1a"/><stop offset="1" stop-color="#05060a"/></radialGradient>
     <radialGradient id="ha-${id}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd25a" stop-opacity=".62"/><stop offset=".35" stop-color="#f5b301" stop-opacity=".22"/><stop offset="1" stop-color="#f5b301" stop-opacity="0"/></radialGradient>
-    <radialGradient id="lt-${id}" cx="44%" cy="34%" r="70%"><stop offset="0" stop-color="#fffdf0"/><stop offset=".3" stop-color="#fff0a8"/><stop offset=".62" stop-color="#ffc93c"/><stop offset=".9" stop-color="#e59a00"/><stop offset="1" stop-color="#b86f00"/></radialGradient>
-    <radialGradient id="hd-${id}" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#8f8be0"/><stop offset=".45" stop-color="#5a57a8"/><stop offset="1" stop-color="#2a2862"/></radialGradient>
-    <radialGradient id="th-${id}" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#6a67bd"/><stop offset="1" stop-color="#2c2a66"/></radialGradient>
-    <radialGradient id="wg-${id}" gradientUnits="userSpaceOnUse" cx="60" cy="72" r="28"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".62"/><stop offset=".45" stop-color="#e6e3ff" stop-opacity=".34"/><stop offset="1" stop-color="#b9b5ff" stop-opacity=".14"/></radialGradient>
     <filter id="nb-${id}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.2"/></filter>
     <filter id="sb-${id}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="5.5"/></filter>
-    <clipPath id="ab-${id}"><ellipse cx="60" cy="70.5" rx="9.6" ry="11.6"/></clipPath>
+${flyDefs}
     <path id="tx-${id}" d="M 13 60 A 47 47 0 0 0 107 60"/>
   </defs>
 
   <!-- dial -->
   <circle cx="60" cy="60" r="56" fill="url(#bg-${id})"/>
-  <circle cx="60" cy="74" r="40" fill="url(#ha-${id})" opacity=".55"/>
+  <circle cx="60" cy="76" r="40" fill="url(#ha-${id})" opacity=".55"/>
   <path d="${ticksPath()}" stroke="currentColor" stroke-opacity=".3" stroke-width=".8"/>
   <circle cx="60" cy="60" r="56.5" fill="none" stroke="currentColor" stroke-opacity=".45"/>
   ${dust}${stars}
@@ -97,64 +189,30 @@ function lumen(id: string, code: string, year: string) {
 
   <!-- light rays from the lantern, turning slowly -->
   <g opacity=".55">
-    <animateTransform attributeName="transform" type="rotate" values="0 60 71;360 60 71" dur="40s" repeatCount="indefinite"/>
-    ${Array.from({ length: 10 }, (_, k) => `<path d="M60 71 L${(60 + Math.cos((k / 10) * Math.PI * 2) * 30).toFixed(1)} ${(71 + Math.sin((k / 10) * Math.PI * 2) * 30).toFixed(1)}" stroke="url(#ry-${id})" stroke-width="${k % 2 ? 0.45 : 0.8}" stroke-linecap="round" opacity="${k % 2 ? 0.45 : 0.8}"/>`).join('')}
+    <animateTransform attributeName="transform" type="rotate" values="0 60 78;360 60 78" dur="40s" repeatCount="indefinite"/>
+    ${Array.from({ length: 10 }, (_, k) => `<path d="M60 78 L${(60 + Math.cos((k / 10) * Math.PI * 2) * 27).toFixed(1)} ${(78 + Math.sin((k / 10) * Math.PI * 2) * 27).toFixed(1)}" stroke="url(#ry-${id})" stroke-width="${k % 2 ? 0.45 : 0.8}" stroke-linecap="round" opacity="${k % 2 ? 0.45 : 0.8}"/>`).join('')}
   </g>
 
   <!-- the glow: pulses slowly, like a real firefly -->
   <g>
     <animate attributeName="opacity" values=".55;1;.55" keyTimes="0;.45;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1" dur="2.8s" repeatCount="indefinite"/>
-    <circle cx="60" cy="71" r="34" fill="url(#ha-${id})"/>
-    <circle cx="60" cy="71" r="17" fill="#ffb020" opacity=".7" filter="url(#sb-${id})"/>
-    <circle cx="60" cy="71" r="11" fill="#ffe08a" opacity=".85" filter="url(#nb-${id})"/>
+    <circle cx="60" cy="77" r="31" fill="url(#ha-${id})"/>
+    <circle cx="60" cy="77.5" r="14" fill="#ffb020" opacity=".72" filter="url(#sb-${id})"/>
+    <circle cx="60" cy="78" r="8.5" fill="#f4ff9a" opacity=".55" filter="url(#nb-${id})"/>
   </g>
 
   <!-- Lumi's flight trail, like a long-exposure photo of a firefly -->
-  <path d="M33 88 C38 76 28 64 37 55 S51 53 52 63" fill="none" stroke="#ffb020" stroke-opacity=".5" stroke-width="3.4" stroke-linecap="round" filter="url(#nb-${id})"/>
-  <path d="M33 88 C38 76 28 64 37 55 S51 53 52 63" fill="none" stroke="url(#tr-${id})" stroke-width="1.1" stroke-linecap="round"/>
-  <path d="M33 88 C38 76 28 64 37 55 S51 53 52 63" fill="none" stroke="#fffbe8" stroke-width=".9" stroke-linecap="round" stroke-dasharray=".1 5.5" stroke-opacity=".9">
+  <path d="M33 88 C37 80 30 72 35 66 S47 63 51 71 S57 80 60 79" fill="none" stroke="#ffb020" stroke-opacity=".5" stroke-width="3.4" stroke-linecap="round" filter="url(#nb-${id})"/>
+  <path d="M33 88 C37 80 30 72 35 66 S47 63 51 71 S57 80 60 79" fill="none" stroke="url(#tr-${id})" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M33 88 C37 80 30 72 35 66 S47 63 51 71 S57 80 60 79" fill="none" stroke="#fffbe8" stroke-width=".9" stroke-linecap="round" stroke-dasharray=".1 5.5" stroke-opacity=".9">
     <animate attributeName="stroke-dashoffset" values="0;-11.2" dur="1.6s" repeatCount="indefinite"/>
   </path>
   ${sparks}
 
-  <!-- wings, behind the body -->
-  ${wing(47.5, 63, 7.6, 4.4, 24, [56, 59], -6, 1.7)}
-  ${wing(72.5, 63, 7.6, 4.4, -24, [64, 59], 6, 1.7)}
-  ${wing(44, 51, 13, 7.6, -24, [56, 55], -9, 1.5)}
-  ${wing(76, 51, 13, 7.6, 24, [64, 55], 9, 1.5)}
-
-  <!-- antennae with glowing tips -->
-  <path d="M56.6 38.6 Q53 31 47.4 28.6 M63.4 38.6 Q67 31 72.6 28.6" fill="none" stroke="#2a2862" stroke-width="1.5" stroke-linecap="round"/>
-  <path d="M56.6 38.6 Q53 31 47.4 28.6 M63.4 38.6 Q67 31 72.6 28.6" fill="none" stroke="#8f8be0" stroke-width=".5" stroke-linecap="round" stroke-opacity=".8"/>
-  <g><animate attributeName="opacity" values=".6;1;.6" dur="2.8s" begin=".4s" repeatCount="indefinite"/>
-    <circle cx="47.4" cy="28.6" r="4" fill="#ffc93c" filter="url(#nb-${id})"/><circle cx="72.6" cy="28.6" r="4" fill="#ffc93c" filter="url(#nb-${id})"/>
+  <!-- the firefly hovers gently -->
+  <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -1.2;0 0" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" dur="3.6s" repeatCount="indefinite"/>
+  ${firefly}
   </g>
-  <circle cx="47.4" cy="28.6" r="1.9" fill="#fff3c4"/><circle cx="72.6" cy="28.6" r="1.9" fill="#fff3c4"/>
-
-  <!-- thorax -->
-  <ellipse cx="60" cy="57.4" rx="6" ry="4.6" fill="url(#th-${id})"/>
-
-  <!-- lantern (abdomen): bright core and soft amber bands -->
-  <ellipse cx="60" cy="70.5" rx="9.6" ry="11.6" fill="url(#lt-${id})"/>
-  <g clip-path="url(#ab-${id})" fill="none" stroke="#d98200" stroke-linecap="round">
-    <path d="M49.5 67.4 Q60 71.4 70.5 67.4" stroke-width="1.7" stroke-opacity=".5"/>
-    <path d="M50 74.4 Q60 78.2 70 74.4" stroke-width="1.7" stroke-opacity=".45"/>
-  </g>
-  <ellipse cx="55.8" cy="65" rx="1.6" ry="3" fill="#ffffff" opacity=".55" transform="rotate(18 55.8 65)"/>
-  <circle cx="60" cy="72" r="5" fill="#fffef6" opacity=".55" filter="url(#nb-${id})"><animate attributeName="opacity" values=".3;.85;.3" dur="2.8s" repeatCount="indefinite"/></circle>
-
-  <!-- head: Lumi's face -->
-  <circle cx="60" cy="46" r="10.4" fill="url(#hd-${id})"/>
-  <path d="M51.2 42.6 A10.4 10.4 0 0 1 66 37.6" fill="none" stroke="#c3c0ff" stroke-opacity=".55" stroke-width=".7" stroke-linecap="round"/>
-  <g>
-    <ellipse cx="56" cy="45.4" rx="2.7" ry="3.1" fill="#fbfaff"><animate attributeName="ry" values="3.1;3.1;.3;3.1;3.1" keyTimes="0;.9;.93;.96;1" dur="5.5s" repeatCount="indefinite"/></ellipse>
-    <ellipse cx="64" cy="45.4" rx="2.7" ry="3.1" fill="#fbfaff"><animate attributeName="ry" values="3.1;3.1;.3;3.1;3.1" keyTimes="0;.9;.93;.96;1" dur="5.5s" repeatCount="indefinite"/></ellipse>
-    <circle cx="56.5" cy="46" r="1.65" fill="#1b1a3a"><animate attributeName="r" values="1.65;1.65;.2;1.65;1.65" keyTimes="0;.9;.93;.96;1" dur="5.5s" repeatCount="indefinite"/></circle>
-    <circle cx="64.5" cy="46" r="1.65" fill="#1b1a3a"><animate attributeName="r" values="1.65;1.65;.2;1.65;1.65" keyTimes="0;.9;.93;.96;1" dur="5.5s" repeatCount="indefinite"/></circle>
-    <circle cx="55.7" cy="44.7" r=".7" fill="#ffffff"/><circle cx="63.7" cy="44.7" r=".7" fill="#ffffff"/>
-  </g>
-  <ellipse cx="52.6" cy="49.6" rx="1.7" ry="1" fill="#ff9fb8" opacity=".55"/><ellipse cx="67.4" cy="49.6" rx="1.7" ry="1" fill="#ff9fb8" opacity=".55"/>
-  <path d="M57.6 50.2 Q60 52.4 62.4 50.2" fill="none" stroke="#1b1a3a" stroke-width=".85" stroke-linecap="round"/>
 
   <text font-family="JetBrains Mono, monospace" font-size="6.4" letter-spacing="1.6" fill="currentColor" fill-opacity=".75"><textPath href="#tx-${id}" startOffset="50%" text-anchor="middle">${code} · ${year}</textPath></text>
 </g>`;
