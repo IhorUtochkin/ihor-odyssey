@@ -1,3 +1,14 @@
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
+
+// A photo's address with a short fingerprint of its content (photos/x.jpg?v=1a2b3c4d).
+// When a photo is replaced, its address changes too, so browsers never show an old cached copy.
+const ver = (path: string) => {
+  try { return `${path}?v=${createHash('sha1').update(readFileSync(join(process.cwd(), 'public', path))).digest('hex').slice(0, 8)}`; }
+  catch { return path; }
+};
+
 // ─────────────────────────────────────────────────────────────
 //  All site content lives here. Edit this file to change text.
 // ─────────────────────────────────────────────────────────────
@@ -77,7 +88,7 @@ export const toolkit = [
 // Your photo for the crew card in "Origin / About me".
 // The file is public/photos/crew.jpg (1200 × 1500, quality 92, cut from the full-size original).
 export const crew = {
-  photo: 'photos/crew.jpg',
+  photo: ver('photos/crew.jpg'),
   callsign: 'UTOCHKIN-01',
   role: 'Software engineer',
   base: 'Sligo, Ireland',
@@ -392,7 +403,7 @@ export type AlbumPhoto = { src: string; small: string; w: number; h: number; alt
 export type Album = { slug: string; title: string; kind: string; place?: string; cover: number; pos: string; photos: AlbumPhoto[] };
 const album = (slug: string, title: string, kind: string, pos: string, files: [string, number, number][]): Album => ({
   slug, title, kind, cover: 0, pos,
-  photos: files.map(([f, w, h], k) => ({ src: `photos/${slug}/${f}.jpg`, small: `photos/${slug}/${f}-s.jpg`, w, h, alt: `${title}, photo ${k + 1} of ${files.length}` })),
+  photos: files.map(([f, w, h], k) => ({ src: ver(`photos/${slug}/${f}.jpg`), small: ver(`photos/${slug}/${f}-s.jpg`), w, h, alt: `${title}, photo ${k + 1} of ${files.length}` })),
 });
 export const albums: Album[] = [
   album('marta', 'Marta', 'Portrait session', '50% 35%', [['marta-06', 2560, 1707], ['marta-05', 2560, 1707], ['marta-03', 2560, 1707], ['marta-12', 2560, 1707], ['marta-09', 2560, 1707], ['marta-08', 2560, 1707], ['marta-04', 2560, 1707], ['marta-13', 2560, 1707], ['marta-01', 2560, 1707], ['marta-11', 2560, 1707]]),
