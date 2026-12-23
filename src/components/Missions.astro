@@ -11,6 +11,7 @@ const filters = [
   { k: 'math', l: 'Mathematics' },
   { k: 'aero', l: 'Aerospace' },
   { k: 'games', l: 'Game dev' },
+  { k: 'research', l: 'Research' },
 ];
 
 ---
@@ -24,13 +25,13 @@ const filters = [
 
     <div class="filters" role="group" aria-label="Filter missions">
       {filters.map((f, i) => (
-        <button class="chip" data-filter={f.k} aria-pressed={i === 0 ? 'true' : 'false'} data-hover>{f.l}<span class="chip__n">{f.k === 'all' ? missions.length : missions.filter((m) => m.disc.includes(f.k)).length}</span></button>
+        <button class="chip" data-filter={f.k} aria-pressed={i === 0 ? 'true' : 'false'} data-hover>{f.l}<span class="chip__n">{f.k === 'all' ? missions.length : missions.filter((m) => (f.k === 'research' ? m.research : m.disc.includes(f.k))).length}</span></button>
       ))}
     </div>
 
     <div class="grid" data-grid>
       {missions.map((m, idx) => (
-        <article class:list={['card', { 'card--flag': m.flagship, 'card--emblem': m.emblem && !m.flagship }]} style={m.emblem ? `--glow:${emblemGlow[m.emblem]}` : undefined} data-disc={m.disc.join(' ')} data-card data-idx={idx}>
+        <article class:list={['card', { 'card--flag': m.flagship, 'card--emblem': m.emblem && !m.flagship }]} style={m.emblem ? `--glow:${emblemGlow[m.emblem]}` : undefined} data-disc={[...m.disc, ...(m.research ? ['research'] : [])].join(' ')} data-card data-idx={idx}>
           <a class="card__open" href={`mission-${m.code.toLowerCase()}.html`} aria-label={`Open mission: ${m.name}`}></a>
           <div class="card__top">
             <svg class="card__patch" viewBox="0 0 120 120" aria-hidden="true" data-patch={m.code} data-world={m.world} data-year={m.year} data-emblem={m.emblem} set:html={badgeSVG(m)} />

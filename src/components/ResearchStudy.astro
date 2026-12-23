@@ -1,0 +1,476 @@
+---
+// A research page (Project AEGIS). Data: src/data/aegis.ts, types: research.ts. In order:
+// hero · the opening · numbers · the experiment, chapter by chapter (pictures, charts, video, tables,
+// honest notes) · optional reading you open (engineering, science, maths, code, sources) · the application
+// screen by screen · retrospective wireframes · flight plan · credits.
+// Charts and formulas swap between a day and a night file with the site theme. Every picture opens large.
+import { Code } from 'astro:components';
+import type { Research, Chapter, Media } from '../data/research';
+interface Props { rs: Research }
+const { rs } = Astro.props;
+const n2 = (k: number) => String(k + 1).padStart(2, '0');
+const ratio = (p: Media) => `${p.w} / ${p.h}`;
+const DECISIONS = ['AVOID', 'HOLD', 'UNRESOLVED', 'OBSERVE'];
+// code excerpts keep their original indentation in the files; show them from the left edge
+const dedent = (c: string) => {
+  const lines = c.replace(/\t/g, '    ').replace(/\s+$/, '').split('\n');
+  const pad = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^ */)![0].length));
+  return lines.map((l) => l.slice(pad)).join('\n');
+};
+---
+<div class="rs">
+  <!-- hero -->
+  <figure class="rs-hero" data-lightbox data-reveal>
+    <img src={rs.hero.src} width={rs.hero.w} height={rs.hero.h} alt={rs.hero.alt} loading="eager" decoding="async" style={`aspect-ratio:${ratio(rs.hero)}`} />
+    {rs.hero.cap && <figcaption class="label">{rs.hero.cap}</figcaption>}
+  </figure>
+  <ul class="rs-meta" aria-label="About this build">{rs.meta.map((t) => <li class="label">{t}</li>)}</ul>
+
+  <!-- the opening, in first person -->
+  <div class="rs-lede" data-reveal>{rs.lede.map((t, k) => <p class={k === 0 ? 'rs-lede__first' : undefined}>{t}</p>)}</div>
+
+  <!-- numbers -->
+  <dl class="rs-stats" data-reveal>
+    {rs.stats.map(([n, t]) => <div class="rs-stat"><dt>{n}</dt><dd>{t}</dd></div>)}
+  </dl>
+
+  <!-- the experiment -->
+  <div class="dos__block">
+    <p class="dos__h">The experiment, step by step</p>
+    <div class="rs-chs">
+      {rs.chapters.map((c: Chapter, k) => (
+        <section class="rs-ch" id={c.id} data-reveal aria-labelledby={`rs-h-${k}`}>
+          <header class="rs-ch__head"><p class="label rs-ch__k">{c.kicker}</p><h2 class="rs-ch__h" id={`rs-h-${k}`}>{c.h}</h2></header>
+          <div class="rs-ch__body">
+            {c.blocks.map((b) => (
+              b.t === 'p' ? <p class="rs-p">{b.text}</p>
+              : b.t === 'quote' ? <p class="rs-quote">{b.text}</p>
+              : b.t === 'h' ? <h3 class="rs-h">{b.text}</h3>
+              : b.t === 'note' ? <p class="rs-note"><span class="label">Note</span>{b.text}</p>
+              : b.t === 'ref' ? <p class="rs-ref"><span class="label">{b.k}</span><span>{b.v}</span></p>
+              : b.t === 'links' ? <p class="rs-links">{b.items.map((a) => <a href={a.href} target="_blank" rel="noopener" data-hover>{a.label} <i aria-hidden="true">↗</i></a>)}</p>
+              : b.t === 'table' ? (
+                <figure class="rs-tbl">
+                  <div class="rs-tbl__scroll" tabindex="0"><table>
+                    <thead><tr>{b.head.map((x) => <th scope="col">{x}</th>)}</tr></thead>
+                    <tbody>{b.rows.map((r) => <tr>{r.map((x, j) => j === 0 ? <th scope="row">{x}</th> : <td>{DECISIONS.includes(x) ? <span class={`rs-dec rs-dec--${x.toLowerCase()}`}>{x}</span> : x}</td>)}</tr>)}</tbody>
+                  </table></div>
+                  {b.cap && <figcaption class="label">{b.cap}</figcaption>}
+                </figure>
+              )
+              : b.t === 'fig' ? (
+                <div class={`rs-figs rs-figs--${Math.min(b.items.length, 3)}${b.seq ? ' rs-figs--seq' : ''}`}>
+                  {b.items.map((x, j) => (
+                    <figure class="rs-fig" data-lightbox>
+                      {b.seq && <span class="label rs-fig__step" aria-hidden="true">{n2(j)}</span>}
+                      {x.night
+                        ? <img src={x.night} data-night={x.night} data-day={x.src} width={x.w} height={x.h} alt={x.alt} loading="lazy" decoding="async" style={`aspect-ratio:${ratio(x)}`} />
+                        : <img src={x.small || x.src} data-full={x.small ? x.src : undefined} width={x.w} height={x.h} alt={x.alt} loading="lazy" decoding="async" style={`aspect-ratio:${ratio(x)}`} />}
+                      {x.cap && <figcaption class="label">{x.cap}</figcaption>}
+                    </figure>
+                  ))}
+                </div>
+              )
+              : b.t === 'video' ? (
+                <figure class="rs-video" id={b.id}>
+                  <div class="rs-video__frame">
+                    <video controls muted playsinline loop preload="metadata" poster={b.poster} width={b.w} height={b.h} aria-describedby={`${b.id}-alt`} data-rs-video>
+                      <source src={b.src} type="video/mp4" />
+                      <track kind="captions" src={b.captions} srclang="en" label="English" default />
+                    </video>
+                  </div>
+                  <figcaption>
+                    <p class="rs-video__cap">{b.cap}</p>
+                    <p class="label rs-video__meta">{b.meta}</p>
+                    <details class="rs-video__alt"><summary class="label">Text alternative</summary><p id={`${b.id}-alt`}>{b.alt}</p></details>
+                  </figcaption>
+                </figure>
+              )
+              : b.t === 'eq' ? (
+                <div class="rs-eq">
+                  <div class="rs-eq__top"><span class="rs-eq__id">{b.id}</span><h4 class="rs-eq__q">{b.q}</h4></div>
+                  <figure class="rs-eq__fig" data-lightbox>
+                    <img src={b.eq.night} data-night={b.eq.night} data-day={b.eq.src} width={b.eq.w} height={b.eq.h} alt={b.eq.alt} loading="lazy" decoding="async" style={`aspect-ratio:${ratio(b.eq)};width:min(100%, ${Math.round(b.eq.w * 0.82)}px)`} />
+                  </figure>
+                  <p class="rs-eq__defs">{b.defs}</p>
+                  {b.text.map((t) => <p class="rs-p">{t}</p>)}
+                  <p class="rs-ref"><span class="label">Source</span><span>{b.src}</span></p>
+                </div>
+              )
+              : b.t === 'code' ? (
+                <div class="rs-code">
+                  <div class="rs-code__head">
+                    <span class="rs-code__n">Code {b.n}</span>
+                    <h4 class="rs-code__q">{b.q}</h4>
+                    <p class="label rs-code__where"><span>{b.file}</span> · {b.where}</p>
+                  </div>
+                  <div class="rs-code__src" tabindex="0" aria-label={`Code excerpt ${b.n}: ${b.file}, ${b.where}`}>
+                    <Code code={dedent(b.code)} lang={b.lang} themes={{ night: 'github-dark-dimmed', day: 'github-light-high-contrast' }} defaultColor={false} />
+                  </div>
+                  <p class="rs-p">{b.text}</p>
+                </div>
+              )
+              : null
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <!-- optional reading: open a group to read on -->
+  <div class="dos__block" data-reveal>
+    <p class="dos__h">{rs.deepTitle}</p>
+    <div class="rs-deep">
+      {rs.deep.map((g) => (
+        <details class="rs-dg" id={`deep-${g.id}`} data-rs-deep>
+          <summary>
+            <span class="label rs-dg__k">{g.kicker}</span>
+            <span class="rs-dg__t">{g.title}</span>
+            <span class="rs-dg__s">{g.summary}</span>
+            <span class="label rs-dg__n">{g.chapters.length} {g.chapters.length === 1 ? 'note' : 'notes'}<i class="rs-dg__chev" aria-hidden="true"></i></span>
+          </summary>
+          <div class="rs-chs rs-chs--deep">
+            {g.chapters.map((c, k) => (
+              <section class="rs-ch" aria-labelledby={`rs-${g.id}-${k}`}>
+                <header class="rs-ch__head"><p class="label rs-ch__k">{c.kicker}</p><h3 class="rs-ch__h" id={`rs-${g.id}-${k}`}>{c.h}</h3></header>
+                <div class="rs-ch__body">
+                  {c.blocks.map((b) => (
+                    b.t === 'p' ? <p class="rs-p">{b.text}</p>
+                    : b.t === 'quote' ? <p class="rs-quote">{b.text}</p>
+                    : b.t === 'h' ? <h4 class="rs-h">{b.text}</h4>
+                    : b.t === 'note' ? <p class="rs-note"><span class="label">Note</span>{b.text}</p>
+                    : b.t === 'ref' ? <p class="rs-ref"><span class="label">{b.k}</span><span>{b.v}</span></p>
+                    : b.t === 'links' ? <p class="rs-links">{b.items.map((a) => <a href={a.href} target="_blank" rel="noopener" data-hover>{a.label} <i aria-hidden="true">↗</i></a>)}</p>
+                    : b.t === 'table' ? (
+                      <figure class="rs-tbl">
+                        <div class="rs-tbl__scroll" tabindex="0"><table>
+                          <thead><tr>{b.head.map((x) => <th scope="col">{x}</th>)}</tr></thead>
+                          <tbody>{b.rows.map((r) => <tr>{r.map((x, j) => j === 0 ? <th scope="row">{DECISIONS.includes(x) ? <span class={`rs-dec rs-dec--${x.toLowerCase()}`}>{x}</span> : x}</th> : <td>{x}</td>)}</tr>)}</tbody>
+                        </table></div>
+                        {b.cap && <figcaption class="label">{b.cap}</figcaption>}
+                      </figure>
+                    )
+                    : b.t === 'fig' ? (
+                      <div class={`rs-figs rs-figs--${Math.min(b.items.length, 3)}`}>
+                        {b.items.map((x) => (
+                          <figure class="rs-fig" data-lightbox>
+                            {x.night
+                              ? <img src={x.night} data-night={x.night} data-day={x.src} width={x.w} height={x.h} alt={x.alt} loading="lazy" decoding="async" style={`aspect-ratio:${ratio(x)}`} />
+                              : <img src={x.small || x.src} data-full={x.small ? x.src : undefined} width={x.w} height={x.h} alt={x.alt} loading="lazy" decoding="async" style={`aspect-ratio:${ratio(x)}${x.w < 900 ? `;width:min(100%, ${x.w}px)` : ''}`} />}
+                            {x.cap && <figcaption class="label">{x.cap}</figcaption>}
+                          </figure>
+                        ))}
+                      </div>
+                    )
+                    : b.t === 'eq' ? (
+                      <div class="rs-eq">
+                        <div class="rs-eq__top"><span class="rs-eq__id">{b.id}</span><h5 class="rs-eq__q">{b.q}</h5></div>
+                        <figure class="rs-eq__fig" data-lightbox>
+                          <img src={b.eq.night} data-night={b.eq.night} data-day={b.eq.src} width={b.eq.w} height={b.eq.h} alt={b.eq.alt} loading="lazy" decoding="async" style={`aspect-ratio:${ratio(b.eq)};width:min(100%, ${Math.round(b.eq.w * 0.82)}px)`} />
+                        </figure>
+                        <p class="rs-eq__defs">{b.defs}</p>
+                        {b.text.map((t) => <p class="rs-p">{t}</p>)}
+                        <p class="rs-ref"><span class="label">Source</span><span>{b.src}</span></p>
+                      </div>
+                    )
+                    : b.t === 'code' ? (
+                      <div class="rs-code">
+                        <div class="rs-code__head">
+                          <span class="rs-code__n">Code {b.n}</span>
+                          <h5 class="rs-code__q">{b.q}</h5>
+                          <p class="label rs-code__where"><span>{b.file}</span> · {b.where}</p>
+                        </div>
+                        <div class="rs-code__src" tabindex="0" aria-label={`Code excerpt ${b.n}: ${b.file}, ${b.where}`}>
+                          <Code code={dedent(b.code)} lang={b.lang} themes={{ night: 'github-dark-dimmed', day: 'github-light-high-contrast' }} defaultColor={false} />
+                        </div>
+                        <p class="rs-p">{b.text}</p>
+                      </div>
+                    )
+                    : null
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+
+  <!-- the application, screen by screen -->
+  <div class="dos__block" data-reveal>
+    <div class="rs-bar">
+      <p class="dos__h">{rs.screensTitle}</p>
+      <div class="rs-filter" role="group" aria-label="Show screens">
+        <button type="button" class="is-on" data-rs-filter="all" aria-pressed="true">All</button>
+        {rs.filters.map((f) => <button type="button" data-rs-filter={f} aria-pressed="false">{f}</button>)}
+      </div>
+    </div>
+    <div class="rs-strip" data-rs-strip tabindex="0" aria-label="Application screens, scroll sideways">
+      {rs.screens.map((x) => (
+        <figure class="rs-shot" data-rs-tag={x.tag} data-lightbox>
+          <div class="rs-shot__frame">
+            <img src={x.small || x.src} data-full={x.src} width={1280} height={720} alt={x.alt} loading="lazy" decoding="async" />
+          </div>
+          <figcaption><span>{x.cap}</span><i class="label">{x.tag}</i></figcaption>
+        </figure>
+      ))}
+    </div>
+    <p class="label rs-hint">Scroll sideways · tap a screen to see it at full size</p>
+  </div>
+
+  <!-- retrospective wireframes -->
+  <div class="dos__block" data-reveal>
+    <div class="rs-bar">
+      <p class="dos__h">{rs.wireTitle}</p>
+      <div class="rs-filter" role="tablist" aria-label="Wireframes">
+        {rs.wireframes.map((w, k) => (
+          <button type="button" role="tab" id={`rs-tab-${k}`} aria-controls={`rs-wf-${k}`} aria-selected={k === 0 ? 'true' : 'false'} tabindex={k === 0 ? 0 : -1} class={k === 0 ? 'is-on' : ''} data-rs-tab={k}>{w.tab}</button>
+        ))}
+      </div>
+    </div>
+    <p class="label rs-hint">{rs.wireNote}</p>
+    {rs.wireframes.map((w, k) => (
+      <figure class="rs-fig rs-wf" role="tabpanel" id={`rs-wf-${k}`} aria-labelledby={`rs-tab-${k}`} hidden={k !== 0} data-lightbox>
+        <img src={w.src} width={w.w} height={w.h} alt={w.alt} loading="lazy" decoding="async" style={`aspect-ratio:${ratio(w)}`} />
+        {w.cap && <figcaption class="label">{w.cap}</figcaption>}
+      </figure>
+    ))}
+  </div>
+
+  <!-- flight plan -->
+  <div class="dos__block" data-reveal>
+    <p class="dos__h">Flight plan · what I’d try next</p>
+    <ol class="rs-next">
+      {rs.next.map((s, k) => <li><span class="case__n">{n2(k)}</span><div><strong>{s.t}</strong><p>{s.d}</p></div><i class="label rs-next__s">Proposed</i></li>)}
+    </ol>
+  </div>
+
+  <!-- credits -->
+  <div class="dos__block" data-reveal>
+    <p class="dos__h">Credits & provenance</p>
+    <div class="rs-credits">
+      {rs.credits.map((c) => (
+        <div class="rs-credit">
+          <h3 class="label rs-credit__h">{c.h}</h3>
+          {c.text.map((t) => <p>{t}</p>)}
+          {c.links && <p class="rs-links">{c.links.map((a) => <a href={a.href} target="_blank" rel="noopener" data-hover>{a.label} <i aria-hidden="true">↗</i></a>)}</p>}
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  // charts and formulas: day file in the day theme, night file at night
+  const swap = () => {
+    const day = document.documentElement.dataset.theme === 'day';
+    document.querySelectorAll<HTMLImageElement>('img[data-night]').forEach((img) => {
+      const want = (day ? img.dataset.day : img.dataset.night)!;
+      if (img.getAttribute('src') !== want) img.setAttribute('src', want);
+    });
+  };
+  swap();
+  new MutationObserver(swap).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // the demonstration: captions on; it plays (muted) when it scrolls into view and pauses when it leaves
+  document.querySelectorAll<HTMLVideoElement>('[data-rs-video]').forEach((v) => {
+    const tr = v.textTracks[0]; if (tr) tr.mode = 'showing';
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let touched = false;
+    v.addEventListener('pause', () => { if (!v.dataset.auto) touched = true; delete v.dataset.auto; });
+    v.addEventListener('play', () => { delete v.dataset.auto; });
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !touched) v.play().catch(() => {});
+      else if (!e.isIntersecting && !v.paused) { v.dataset.auto = '1'; v.pause(); }
+    }, { threshold: 0.55 }).observe(v);
+  });
+
+  // optional reading: the page grows when a group opens, so let the scroll and reveal code measure again
+  document.querySelectorAll<HTMLDetailsElement>('[data-rs-deep]').forEach((d) => d.addEventListener('toggle', () => window.dispatchEvent(new Event('resize'))));
+
+  // screen strip filter
+  document.querySelectorAll<HTMLButtonElement>('[data-rs-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const v = btn.dataset.rsFilter!;
+      btn.parentElement!.querySelectorAll('button').forEach((b) => { b.classList.toggle('is-on', b === btn); b.setAttribute('aria-pressed', String(b === btn)); });
+      document.querySelectorAll<HTMLElement>('[data-rs-tag]').forEach((f) => { f.hidden = v !== 'all' && f.dataset.rsTag !== v; });
+      document.querySelector('[data-rs-strip]')?.scrollTo({ left: 0, behavior: 'smooth' });
+    });
+  });
+
+  // wireframe tabs
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-rs-tab]'));
+  const pick = (t: HTMLButtonElement) => tabs.forEach((b) => {
+    const on = b === t;
+    b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+    const panel = document.getElementById(b.getAttribute('aria-controls')!); if (panel) panel.hidden = !on;
+  });
+  tabs.forEach((t, k) => {
+    t.addEventListener('click', () => pick(t));
+    t.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault(); const n = tabs[(k + d + tabs.length) % tabs.length]; pick(n); n.focus();
+    });
+  });
+</script>
+
+<style>
+  .rs { display: grid; }
+  .rs-hero { margin: clamp(48px, 6vw, 80px) 0 0; display: grid; gap: 10px; cursor: zoom-in; }
+  .rs-hero img { display: block; width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--line-strong); background: #05060a; box-shadow: 0 40px 80px -50px rgba(94, 225, 255, 0.35); }
+  .rs-hero figcaption, .rs-fig figcaption, .rs-tbl figcaption { color: var(--dim); }
+  .rs-meta { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .rs-meta li { padding: 7px 12px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--sand); }
+
+  .rs-lede { display: grid; gap: 18px; max-width: 64ch; margin: clamp(40px, 5vw, 64px) 0 0; }
+  .rs-lede p { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.6; color: var(--ivory); }
+  .rs-lede__first { font: 400 clamp(21px, 2.2vw, 28px)/1.45 var(--display) !important; color: var(--ivory); }
+
+  .rs-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: clamp(44px, 5vw, 70px) 0 0; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--line); }
+  @media (min-width: 860px) { .rs-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .rs-stat { padding: 24px 22px; background: #0b0d13; display: grid; gap: 10px; align-content: start; }
+  .rs-stat dt { font: 400 clamp(26px, 3.4vw, 46px)/1 var(--display); color: var(--ivory); text-shadow: var(--neon-text); white-space: nowrap; }
+  .rs-stat dd { margin: 0; color: var(--dim); font-size: 15px; line-height: 1.5; }
+
+  /* chapters: a sticky head on the left, the story on the right */
+  .rs-chs { display: grid; }
+  .rs-ch { display: grid; gap: 18px 40px; padding: clamp(30px, 4vw, 52px) 0; border-bottom: 1px solid var(--line); scroll-margin-top: 90px; }
+  @media (min-width: 1000px) { .rs-ch { grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); } .rs-ch__head { position: sticky; top: 110px; align-self: start; } }
+  .rs-ch__k { color: var(--spice); margin-bottom: 10px; }
+  .rs-ch__h { font: 400 clamp(20px, 2vw, 27px)/1.3 var(--display); color: var(--ivory); }
+  .rs-ch__body { display: grid; gap: 16px; min-width: 0; max-width: 880px; }
+  .rs-p { font-size: 17px; line-height: 1.68; color: var(--ivory); max-width: 68ch; }
+  .rs-h { font: 400 clamp(16px, 1.5vw, 19px)/1.35 var(--display); color: var(--sand); margin-top: 12px; }
+  .rs-quote { font: 400 clamp(20px, 2.1vw, 27px)/1.4 var(--display); color: var(--sand); padding-left: 18px; border-left: 2px solid var(--spice); max-width: 40ch; }
+  .rs-note { display: grid; gap: 6px; max-width: 68ch; padding: 14px 18px; border-left: 2px dashed rgba(226, 121, 58, 0.75); background: rgba(226, 121, 58, 0.06); border-radius: 0 12px 12px 0; color: var(--ivory); font-size: 15.5px; line-height: 1.6; }
+  .rs-note .label { color: var(--spice); }
+  .rs-ref { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font: 400 13px/1.55 var(--mono); color: var(--dim); }
+  .rs-ref .label { color: var(--faint); }
+  .rs-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rs-links a { font: 400 13px/1 var(--mono); padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--ivory); text-decoration: none; transition: border-color 0.3s, color 0.3s; }
+  .rs-links a:hover, .rs-links a:focus-visible { border-color: var(--spice); color: var(--sand); }
+  .rs-links i { font-style: normal; color: var(--spice); }
+
+  /* pictures: framed, never cropped */
+  .rs-figs { display: grid; gap: 16px; margin: 6px 0; }
+  @media (min-width: 760px) { .rs-figs--2 { grid-template-columns: 1fr 1fr; } .rs-figs--3 { grid-template-columns: repeat(3, 1fr); } }
+  .rs-fig { margin: 0; display: grid; gap: 10px; align-content: start; cursor: zoom-in; position: relative; justify-items: center; }
+  .rs-fig img { display: block; width: 100%; height: auto; border: 1px solid var(--line-strong); border-radius: 14px; background: #0b0d13; transition: border-color 0.4s; }
+  .rs-fig:hover img { border-color: rgba(226, 121, 58, 0.55); }
+  .rs-fig figcaption { justify-self: stretch; }
+  .rs-fig__step { position: absolute; top: 10px; left: 10px; z-index: 1; padding: 5px 9px; border-radius: 999px; background: rgba(5, 6, 10, 0.78); color: var(--sand); border: 1px solid var(--line-strong); }
+  @media (min-width: 760px) {
+    .rs-figs--seq .rs-fig:not(:last-child)::after { content: '→'; position: absolute; right: -14px; top: 26%; transform: translateX(50%); color: var(--spice); font: 400 18px/1 var(--mono); }
+  }
+
+  /* tables */
+  .rs-tbl { margin: 4px 0; display: grid; gap: 10px; }
+  .rs-tbl__scroll { overflow-x: auto; border: 1px solid var(--line-strong); border-radius: 14px; }
+  .rs-tbl table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .rs-tbl th, .rs-tbl td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .rs-tbl thead th { font: 400 12px/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); background: rgba(237, 229, 213, 0.03); }
+  .rs-tbl tbody th { font-weight: 500; color: var(--sand); white-space: nowrap; }
+  .rs-tbl td { color: var(--ivory); font-variant-numeric: tabular-nums; }
+  .rs-tbl tr:last-child th, .rs-tbl tr:last-child td { border-bottom: 0; }
+  .rs-dec { display: inline-block; font: 400 12px/1 var(--mono); padding: 5px 8px; border-radius: 6px; border: 1px solid; }
+  .rs-dec--avoid { color: #7cc4ff; border-color: rgba(124, 196, 255, 0.5); background: rgba(124, 196, 255, 0.08); }
+  .rs-dec--hold { color: #7bd88f; border-color: rgba(123, 216, 143, 0.5); background: rgba(123, 216, 143, 0.08); }
+  .rs-dec--unresolved { color: #ffb070; border-color: rgba(255, 152, 86, 0.55); background: rgba(255, 152, 86, 0.08); }
+  .rs-dec--observe { color: var(--dim); border-color: var(--line-strong); }
+
+  /* the demonstration video */
+  .rs-video { margin: 10px 0; display: grid; gap: 14px; scroll-margin-top: 90px; }
+  .rs-video__frame { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid rgba(94, 225, 255, 0.35); background: #05060a; box-shadow: 0 0 0 1px rgba(94, 225, 255, 0.08), 0 30px 70px -40px rgba(94, 225, 255, 0.5); }
+  .rs-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #05060a; }
+  .rs-video video::cue { font: 500 17px/1.4 var(--body); color: #f2eade; background: rgba(5, 6, 10, 0.78); }
+  .rs-video__cap { font: 400 clamp(16px, 1.5vw, 19px)/1.45 var(--display); color: var(--ivory); }
+  .rs-video__meta { color: var(--spice); margin-top: 4px; }
+  .rs-video__alt summary { cursor: pointer; color: var(--dim); }
+  .rs-video__alt p { margin-top: 8px; color: var(--ivory); font-size: 15.5px; line-height: 1.6; max-width: 68ch; }
+
+  /* formulas */
+  .rs-eq { display: grid; gap: 12px; padding: 20px 0 22px; border-top: 1px dashed var(--line-strong); }
+  .rs-eq:first-child { border-top: 0; padding-top: 0; }
+  .rs-eq__top { display: flex; align-items: baseline; gap: 12px; }
+  .rs-eq__id { font: 400 13px/1 var(--mono); color: var(--void); background: var(--sand); padding: 5px 8px; border-radius: 6px; }
+  .rs-eq__q { font: 400 clamp(16px, 1.5vw, 19px)/1.35 var(--display); color: var(--ivory); }
+  .rs-eq__fig { margin: 0; cursor: zoom-in; }
+  .rs-eq__fig img { display: block; max-width: 100%; height: auto; border-radius: 12px; }
+  .rs-eq__defs { font-size: 15px; line-height: 1.6; color: var(--dim); max-width: 70ch; }
+
+  /* code */
+  .rs-code { display: grid; gap: 12px; padding: 18px 0 20px; border-top: 1px dashed var(--line-strong); min-width: 0; }
+  .rs-code:first-child { border-top: 0; padding-top: 0; }
+  .rs-code__head { display: grid; gap: 6px; }
+  .rs-code__n { font: 400 12px/1 var(--mono); color: var(--spice); }
+  .rs-code__q { font: 400 clamp(16px, 1.5vw, 19px)/1.35 var(--display); color: var(--ivory); }
+  .rs-code__where { color: var(--dim); overflow-wrap: anywhere; }
+  .rs-code__where span { color: var(--sand); }
+  .rs-code__src { border-radius: 14px; border: 1px solid var(--line-strong); overflow: hidden; }
+  .rs-code__src :global(pre) { margin: 0; padding: 18px 20px; overflow-x: auto; font: 400 13.5px/1.65 var(--mono); tab-size: 4; background-color: var(--shiki-night-bg) !important; }
+  .rs-code__src :global(pre span) { color: var(--shiki-night); }
+  :global(html[data-theme='day']) .rs-code__src :global(pre) { background-color: #ffffff !important; }
+  :global(html[data-theme='day']) .rs-code__src :global(pre span) { color: var(--shiki-day); }
+
+  /* optional reading */
+  .rs-deep { display: grid; gap: 14px; margin-top: 18px; }
+  .rs-dg { border: 1px solid var(--line-strong); border-radius: 18px; background: linear-gradient(180deg, rgba(237, 229, 213, 0.025), transparent); transition: border-color 0.4s; }
+  .rs-dg[open] { border-color: rgba(226, 121, 58, 0.45); }
+  .rs-dg summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 6px 20px; padding: 22px 24px; border-radius: 18px; }
+  .rs-dg summary::-webkit-details-marker { display: none; }
+  .rs-dg summary:hover { background: rgba(237, 229, 213, 0.03); }
+  .rs-dg summary:focus-visible { outline: 2px solid var(--spice); outline-offset: 2px; }
+  .rs-dg__k { color: var(--spice); grid-column: 1; }
+  .rs-dg__t { font: 400 clamp(19px, 2vw, 25px)/1.3 var(--display); color: var(--ivory); grid-column: 1; }
+  .rs-dg__s { color: var(--dim); font-size: 15.5px; line-height: 1.55; grid-column: 1; max-width: 70ch; }
+  .rs-dg__n { grid-column: 2; grid-row: 1 / span 3; align-self: center; display: flex; align-items: center; gap: 12px; color: var(--sand); white-space: nowrap; }
+  .rs-dg__chev { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line-strong); position: relative; transition: transform 0.4s var(--ease), border-color 0.3s; }
+  .rs-dg__chev::before { content: ''; position: absolute; left: 50%; top: 45%; width: 8px; height: 8px; border-right: 1.5px solid var(--sand); border-bottom: 1.5px solid var(--sand); transform: translate(-50%, -50%) rotate(45deg); }
+  .rs-dg[open] .rs-dg__chev { transform: rotate(180deg); border-color: var(--spice); }
+  .rs-chs--deep { padding: 0 24px 10px; border-top: 1px solid var(--line); }
+  .rs-chs--deep .rs-ch:last-child { border-bottom: 0; }
+  @media (max-width: 640px) { .rs-dg summary { grid-template-columns: 1fr; padding: 18px; } .rs-dg__n { grid-column: 1; grid-row: auto; } .rs-chs--deep { padding: 0 16px 6px; } }
+
+  /* screens */
+  .rs-bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 20px; border-bottom: 1px dashed var(--line-strong); }
+  .rs-bar .dos__h { border-bottom: 0; }
+  .rs-filter { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 10px; }
+  .rs-filter button { font: 400 12.5px/1 var(--mono); padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--dim); background: transparent; cursor: pointer; transition: color 0.3s, border-color 0.3s, background-color 0.3s; }
+  .rs-filter button:hover { color: var(--ivory); border-color: var(--sand); }
+  .rs-filter button.is-on { color: var(--void); background: var(--sand); border-color: var(--sand); }
+  .rs-filter button:focus-visible { outline: 2px solid var(--spice); outline-offset: 2px; }
+  .rs-strip { display: flex; gap: 18px; overflow-x: auto; padding: 26px 4px 18px; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  .rs-shot { flex: 0 0 clamp(270px, 36vw, 470px); margin: 0; scroll-snap-align: start; cursor: zoom-in; display: grid; gap: 12px; align-content: start; }
+  .rs-shot[hidden] { display: none; }
+  .rs-shot__frame { border-radius: 14px; overflow: hidden; border: 1px solid var(--line-strong); background: #05060a; box-shadow: 0 30px 50px -30px rgba(0, 0, 0, 0.9); transition: transform 0.6s var(--ease), border-color 0.4s; }
+  .rs-shot:hover .rs-shot__frame { transform: translateY(-6px); border-color: rgba(226, 121, 58, 0.55); }
+  .rs-shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .rs-shot figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; line-height: 1.45; color: var(--ivory); }
+  .rs-shot figcaption i { font-style: normal; color: var(--faint); white-space: nowrap; }
+  .rs-hint { color: var(--faint); margin-top: 10px; }
+  .rs-wf { margin-top: 20px; }
+  .rs-wf[hidden] { display: none; }
+
+  .rs-next { list-style: none; margin: 10px 0 0; padding: 0; display: grid; }
+  .rs-next li { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .rs-next strong { font: 400 clamp(16px, 1.5vw, 19px)/1.3 var(--display); }
+  .rs-next p { margin-top: 6px; color: var(--dim); font-size: 16px; line-height: 1.55; max-width: 64ch; }
+  .rs-next__s { font-style: normal; color: var(--spice); }
+
+  .rs-credits { display: grid; gap: 22px; margin-top: 16px; }
+  @media (min-width: 900px) { .rs-credits { grid-template-columns: 1fr 1fr; } }
+  .rs-credit { display: grid; gap: 10px; align-content: start; padding: 20px 22px; border: 1px solid var(--line); border-radius: 16px; }
+  .rs-credit__h { color: var(--spice); }
+  .rs-credit p { color: var(--dim); font-size: 15px; line-height: 1.6; }
+
+  :global(html[data-theme='day']) .rs-stat { background: var(--panel); }
+  :global(html[data-theme='day']) .rs-note { background: rgba(168, 67, 15, 0.05); }
+  :global(html[data-theme='day']) .rs-note .label { color: #8a360b; }
+  :global(html[data-theme='day']) .rs-dec--avoid { color: #0a4f84; }
+  :global(html[data-theme='day']) .rs-dec--hold { color: #17602b; }
+  :global(html[data-theme='day']) .rs-dec--unresolved { color: #823406; }
+  @media (prefers-reduced-motion: reduce) { .rs-shot:hover .rs-shot__frame { transform: none; } }
+</style>

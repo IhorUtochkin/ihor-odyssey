@@ -155,7 +155,8 @@ export const missions: {
   media?: { src: string; caption: string }[];
   repo?: string;
   emblem?: Emblem; // a custom badge instead of the planet (src/lib/emblems.ts). Remove it and the planet comes back.
-  caseStudy?: 'lumen' | 'futurecast' | 'p300' | 'asw'; // a full case study page (see src/data/lumen.ts, futurecast.ts)
+  caseStudy?: 'lumen' | 'futurecast' | 'p300' | 'asw' | 'aegis'; // a full case study page (see src/data/lumen.ts, futurecast.ts; aegis.ts is a research page)
+  research?: boolean; // part of the Research & experiments collection (its own filter in Missions)
 }[] = [
   {
     code: 'FC-01',
@@ -237,6 +238,28 @@ export const missions: {
     caseStudy: 'p300',
   },
   {
+    code: 'AEG',
+    notes: [
+      'One 0.30 m/s push, ten minutes in, opened a 125 m pass to 1.38 km',
+      'The price: 5.46 km from the old path 100 minutes later',
+      '54 alternatives, each flown in its own calculation; 8 clear the target',
+      'Two reference cases stay unresolved, and the page says why',
+      'Basilisk does the physics; Unity lets me change an input and run it again',
+    ],
+    world: 'earth',
+    emblem: 'aegis',
+    name: 'Project AEGIS',
+    short: 'AEGIS',
+    kind: 'Research & experiments',
+    status: 'In flight',
+    disc: ['aero', 'math', 'software'],
+    year: '2026',
+    text: 'I gave a simulated satellite three possible times for one manoeuvre. Its closest pass went from 125 metres to 1.38 kilometres. By the end it was 5.46 kilometres from where it would have been. AEGIS lets me test that choice again.',
+    stack: ['Basilisk', 'Python', 'Unity', 'C#', 'NumPy', 'SciPy'],
+    research: true,
+    caseStudy: 'aegis',
+  },
+  {
     code: 'PTH',
     notes: ['Planned after Harvard CS50 AI with Python', 'Interactive maps where you watch search algorithms think', 'Compare A*, BFS and other strategies side by side'],
     world: 'ice',
@@ -271,6 +294,7 @@ export const missions: {
     year: '2027–28',
     text: 'Intelligent autonomous decision-making under uncertainty. A full research cycle: literature review, hypothesis, controlled experiments against baselines, statistical evaluation and a paper aimed at a conference or journal.',
     stack: ['Python', 'Reinforcement learning', 'Probabilistic models', 'Experiment design'],
+    research: true,
     flagship: true,
   },
   {

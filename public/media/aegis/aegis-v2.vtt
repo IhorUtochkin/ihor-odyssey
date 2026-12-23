@@ -1,0 +1,51 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.800
+Recorded orbit • Inclined crossing
+The clock advances through the saved run.
+
+00:00:04.800 --> 00:00:06.700
+Track follows the enlarged satellite.
+
+00:00:06.700 --> 00:00:08.600
+Coast • The closest gap is 125 m.
+
+00:00:08.600 --> 00:00:10.600
+Selected • The gap reaches 1,360 m.
+Each view uses its own scale.
+
+00:00:10.600 --> 00:00:13.100
+New scenario • Inclined ellipse
+Three fragments, 6,000 seconds.
+
+00:00:13.100 --> 00:00:19.550
+Unity starts a local Basilisk worker.
+The clock waits at the initial epoch.
+
+00:00:19.550 --> 00:00:21.900
+The planner tests 54 impulses.
+Eight meet the 1,270 m target.
+
+00:00:21.900 --> 00:00:25.000
+Accelerated execution • At 600 s
+the craft changes velocity by −0.30 m/s.
+
+00:00:25.000 --> 00:00:32.300
+Basilisk sends timed updates as it runs.
+The final record keeps every 10 s step.
+
+00:00:32.300 --> 00:00:35.350
+Closest gap • 125 m to 1,380 m
+Final position shifts by 5.46 km.
+
+00:00:35.350 --> 00:00:37.900
+Trials • Each point represents a plan.
+
+00:00:37.900 --> 00:00:40.000
+Library • The new run joins six replays.
+
+00:00:40.000 --> 00:00:41.400
+Short warning • Unresolved at 90 m.
+
+00:00:41.400 --> 00:00:43.390
+Earlier pass • The first burn comes too late.

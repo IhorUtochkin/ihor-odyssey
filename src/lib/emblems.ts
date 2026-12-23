@@ -6,11 +6,11 @@
 //  Glows are SVG-native (filters with a generous region, and radial gradients), never CSS filters
 //  on SVG parts, so no box or hard edge appears around the light.
 // ─────────────────────────────────────────────────────────────
-export type Emblem = 'lumen' | 'futurecast' | 'p300' | 'asw';
-export const EMBLEMS: Emblem[] = ['lumen', 'futurecast', 'p300', 'asw'];
-export const emblemName: Record<Emblem, string> = { lumen: 'Lumi, the firefly', futurecast: 'The Future Cast core', p300: 'The Arena Engine', asw: 'The small world, turning' };
+export type Emblem = 'lumen' | 'futurecast' | 'p300' | 'asw' | 'aegis';
+export const EMBLEMS: Emblem[] = ['lumen', 'futurecast', 'p300', 'asw', 'aegis'];
+export const emblemName: Record<Emblem, string> = { lumen: 'Lumi, the firefly', futurecast: 'The Future Cast core', p300: 'The Arena Engine', asw: 'The small world, turning', aegis: 'A close pass, avoided' };
 // the glow colour of each emblem's display stage on the mission card
-export const emblemGlow: Record<Emblem, string> = { lumen: '#ffb020', futurecast: '#3b82f6', p300: '#e0a845', asw: '#7ddc8a' };
+export const emblemGlow: Record<Emblem, string> = { lumen: '#ffb020', futurecast: '#3b82f6', p300: '#e0a845', asw: '#7ddc8a', aegis: '#7cc8ff' };
 
 const ticksPath = () =>
   Array.from({ length: 48 }, (_, i) => {
@@ -718,11 +718,195 @@ function asw(id: string, code: string, year: string) {
 </g>`;
 }
 
+// Project AEGIS: a close pass, avoided. Inspired by the project's own patch: a shaded Earth (light from the
+// upper left), a small gold and blue satellite on an ice-blue orbit and an amber fragment on a dashed one.
+// The two orbits are real 3D circles, seen at a tilt, so each object goes behind Earth and comes back.
+// Once a lap: a short burn (ice-blue flash), a faint ghost keeps flying the old path and meets the fragment
+// (amber ring: the close call it avoided), while the satellite, now a little higher, passes clear:
+// a white line joins the two at the closest moment.
+function aegis(id: string, year: string) {
+  year = (year.match(/\d{4}/) || [year])[0];
+  const CX = 60, CY = 60, ER = 18.5; // Earth
+  const T = 16, N = 96; // one lap (s), samples per lap
+  type V = [number, number, number];
+  // a circle of radius r: tilt about the screen x axis by i, then turn in the screen plane by f (degrees)
+  const orbit = (i: number, f: number) => {
+    const ri = (i * Math.PI) / 180, rf = (f * Math.PI) / 180;
+    return (th: number, r: number): V => {
+      const x = r * Math.cos(th), y0 = r * Math.sin(th);
+      const y = y0 * Math.cos(ri), z = y0 * Math.sin(ri); // z > 0: towards us
+      return [x * Math.cos(rf) - y * Math.sin(rf), x * Math.sin(rf) + y * Math.cos(rf), z];
+    };
+  };
+  const A = orbit(74, -14), B = orbit(-50, -60);
+  const RA = 31, RB = 39;
+  // where the two paths cross in front (closest pair of angles, on the near side)
+  let best = { d: 1e9, a: 0, b: 0 };
+  for (let a = 0; a < 360; a += 1) for (let b = 0; b < 360; b += 1) {
+    const p = A((a * Math.PI) / 180, RA), q = B((b * Math.PI) / 180, RB);
+    if (p[2] < 4 || q[2] < 4 || Math.hypot(p[0], p[1]) < ER + 8 || Math.hypot(q[0], q[1]) < ER + 8) continue;
+    const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+    if (d < best.d) best = { d, a, b };
+  }
+  const tc = 0.62; // the encounter, as a share of the lap
+  const tb = 0.4; // the burn
+  const w = (2 * Math.PI); // one lap
+  const thA = (u: number) => (best.a * Math.PI) / 180 + w * (u - tc);
+  const thB = (u: number) => (best.b * Math.PI) / 180 + w * (u - tc) * 0.97;
+  const smooth = (e: number) => e <= 0 ? 0 : e >= 1 ? 1 : e * e * (3 - 2 * e);
+  // after the burn the satellite climbs a little, then settles back on the far side so the loop is seamless
+  const lift = (u: number) => 8.5 * smooth((u - tb) / 0.06) * (1 - smooth((u - 0.8) / 0.18));
+  const us = Array.from({ length: N + 1 }, (_, k) => k / N);
+  const fx = (n: number) => n.toFixed(2);
+  const scr = (p: V) => [CX + p[0], CY + p[1]] as const;
+  const sat = us.map((u) => A(thA(u), RA + lift(u)));
+  const ghost = us.map((u) => A(thA(u), RA));
+  const frag = us.map((u) => B(thB(u), RB));
+  const kt = us.map((u) => u.toFixed(4)).join(';');
+  const motion = (ps: V[]) => `<animateMotion calcMode="linear" values="${ps.map((p) => { const [x, y] = scr(p); return `${fx(x)},${fx(y)}`; }).join(';')}" keyTimes="${kt}" dur="${T}s" repeatCount="indefinite"/>`;
+  // depth: the front copy shows while an object is towards us, the back copy (under Earth) the rest of the time
+  const vis = (ps: V[], front: boolean) => `<animate attributeName="opacity" calcMode="discrete" values="${ps.map((p) => ((p[2] >= 0) === front ? 1 : 0)).join(';')}" keyTimes="${kt}" dur="${T}s" repeatCount="indefinite"/>`;
+  const size = (ps: V[]) => `<animateTransform attributeName="transform" type="scale" values="${ps.map((p) => fx(1 + p[2] / 90)).join(';')}" keyTimes="${kt}" dur="${T}s" repeatCount="indefinite"/>`;
+  // a path line, split into its far and near halves
+  const track = (f: (th: number) => V, front: boolean) => {
+    let d = '', pen = false;
+    for (let k = 0; k <= 180; k++) {
+      const p = f((k / 180) * 2 * Math.PI), on = (p[2] >= 0) === front;
+      const [x, y] = scr(p);
+      if (on) { d += `${pen ? 'L' : 'M'}${fx(x)} ${fx(y)}`; pen = true; } else pen = false;
+    }
+    return d;
+  };
+  const trA = (th: number) => A(th, RA), trB = (th: number) => B(th, RB);
+  // one moment of the lap, as a soft flash: on, peak, off (shares of the lap)
+  const flash = (attr: string, lo: string, hi: string, a: number, b: number, c: number) =>
+    `<animate attributeName="${attr}" values="${lo};${lo};${hi};${lo};${lo}" keyTimes="0;${a};${b};${c};1" dur="${T}s" repeatCount="indefinite"/>`;
+
+  const satBody = (op = 1) => `<g opacity="${op}">
+      <rect x="-6.6" y="-1.15" width="4.4" height="2.3" rx=".3" fill="#2f6fd6" stroke="#9fd2ff" stroke-width=".35"/>
+      <rect x="2.2" y="-1.15" width="4.4" height="2.3" rx=".3" fill="#2f6fd6" stroke="#9fd2ff" stroke-width=".35"/>
+      <path d="M-5.1 -1.15 V1.15 M-3.6 -1.15 V1.15 M3.7 -1.15 V1.15 M5.2 -1.15 V1.15" stroke="#9fd2ff" stroke-width=".22" stroke-opacity=".7"/>
+      <path d="M-2.2 0 H-1.6 M1.6 0 H2.2" stroke="#d9c08a" stroke-width=".5"/>
+      <rect x="-1.6" y="-1.6" width="3.2" height="3.2" rx=".45" fill="#e0a845" stroke="#fff0c2" stroke-width=".35"/>
+      <path d="M-1.6 -1.6 L1.6 1.6" stroke="#fff3cf" stroke-width=".3" stroke-opacity=".6"/>
+    </g>`;
+  const shard = `<path d="M-1.9 -.6 L-.4 -1.9 L1.7 -1 L1.2 1.2 L-.9 1.6 Z" fill="#ffb347" stroke="#fff0d0" stroke-width=".3" stroke-linejoin="round">
+      <animateTransform attributeName="transform" type="rotate" values="0;360" dur="3.4s" repeatCount="indefinite"/></path>`;
+  // the burn: thrusters fire along the path for a moment
+  const burn = `<g opacity="0">${flash('opacity', '0', '1', tb - 0.004, tb + 0.012, tb + 0.05)}
+      <circle r="6" fill="#bfe8ff" opacity=".7" filter="url(#nb-${id})"/>
+      <circle r="1.2" fill="#ffffff"/>
+      <circle r="2" fill="none" stroke="#bfe8ff" stroke-width=".6"><animate attributeName="r" values="2;2;9;9" keyTimes="0;${tb};${tb + 0.05};1" dur="${T}s" repeatCount="indefinite"/></circle>
+    </g>`;
+  const sA = sat.map(scr), sF = frag.map(scr);
+  const flown = sat.map((p, k) => ({ p, k })).filter(({ p, k }) => k >= Math.round(tb * N) && k <= Math.round((tc + 0.04) * N) && p[2] >= 0)
+    .map(({ p }, j) => { const [x, y] = scr(p); return `${j ? 'L' : 'M'}${fx(x)} ${fx(y)}`; }).join('');
+  const kc = Math.round(tc * N);
+  // the white line at the closest moment: it follows both ends while it is lit
+  const lineVals = (j: 0 | 1, xy: 0 | 1) => us.map((_, k) => fx((j ? sF : sA)[k][xy])).join(';');
+  const stars = [[22, 34, 1.5], [96, 30, 1.8], [30, 92, 1.2], [92, 92, 1.4], [44, 20, 1.1], [80, 18, 1.2], [18, 60, 1], [102, 64, 1.1], [70, 102, 1]].map(([x, y, s2], k) =>
+    `<path d="M${x} ${y - s2} Q${x} ${y} ${x + s2} ${y} Q${x} ${y} ${x} ${y + s2} Q${x} ${y} ${x - s2} ${y} Q${x} ${y} ${x} ${y - s2}Z" fill="#eaf4ff"><animate attributeName="opacity" values=".15;.9;.15" dur="${2.4 + k * 0.37}s" begin="${k * 0.45}s" repeatCount="indefinite"/></path>`).join('');
+  // city lights on the night side (lower right): they drift with the land
+  const cities = [[4, 6], [9, 3], [12, 9], [7, 12], [15, 4], [2, 14], [11, 15], [17, 11], [-3, 12], [5, 17]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".5" fill="#ffcf7a"/>`).join('');
+  const land = `<path d="M-14 -9 C-10 -13 -4 -12 -2 -8 C0 -5 -5 -3 -4 1 C-3 5 -8 6 -11 3 C-14 0 -17 -5 -14 -9 Z M4 -14 C8 -16 13 -13 12 -9 C11 -6 6 -7 5 -4 C4 -1 1 -3 1 -7 C1 -10 2 -12 4 -14 Z M6 2 C10 0 15 3 14 8 C13 12 8 14 5 11 C3 8 3 4 6 2 Z" fill="#3f8a6a" opacity=".85"/>
+      <path d="M-14 -9 C-10 -13 -4 -12 -2 -8" fill="none" stroke="#a8d8a0" stroke-width=".5" stroke-opacity=".6"/>
+      <g opacity=".9">${cities}</g>`;
+  const clouds = `<path d="M-18 -3 C-12 -5 -6 -2 0 -4 S10 -7 16 -4" fill="none" stroke="#f4f8ff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+      <path d="M-10 7 C-4 5 2 8 8 6" fill="none" stroke="#f4f8ff" stroke-width="1.2" stroke-linecap="round" opacity=".45"/>
+      <path d="M-4 -12 C0 -13 4 -11 9 -12" fill="none" stroke="#f4f8ff" stroke-width="1" stroke-linecap="round" opacity=".5"/>`;
+  return `<g style="color:#d6e6f5">
+  <defs>
+    <radialGradient id="bg-${id}" cx="50%" cy="42%" r="62%"><stop offset="0" stop-color="#193957"/><stop offset=".55" stop-color="#0c1a2e"/><stop offset="1" stop-color="#05070c"/></radialGradient>
+    <radialGradient id="oc-${id}" cx="30%" cy="24%" r="85%"><stop offset="0" stop-color="#87dfff"/><stop offset=".26" stop-color="#2b6ea4"/><stop offset=".66" stop-color="#132340"/><stop offset="1" stop-color="#070d18"/></radialGradient>
+    <linearGradient id="nt-${id}" x1="0" y1="0" x2="1" y2="1"><stop offset=".42" stop-color="#03060d" stop-opacity="0"/><stop offset=".78" stop-color="#03060d" stop-opacity=".72"/></linearGradient>
+    <radialGradient id="at-${id}"><stop offset=".74" stop-color="#7cc8ff" stop-opacity="0"/><stop offset=".86" stop-color="#7cc8ff" stop-opacity=".5"/><stop offset="1" stop-color="#7cc8ff" stop-opacity="0"/></radialGradient>
+    <filter id="nb-${id}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.4"/></filter>
+    <filter id="sb-${id}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3.4"/></filter>
+    <clipPath id="ec-${id}"><circle cx="${CX}" cy="${CY}" r="${ER}"/></clipPath>
+    <path id="tx-${id}" d="M 13 60 A 47 47 0 0 0 107 60"/>
+  </defs>
+
+  <!-- dial -->
+  <circle cx="60" cy="60" r="56" fill="url(#bg-${id})"/>
+  ${stars}
+  <path d="${ticksPath()}" stroke="currentColor" stroke-opacity=".3" stroke-width=".8"/>
+  <circle cx="60" cy="60" r="56.5" fill="none" stroke="#867966" stroke-opacity=".8"/>
+
+  <!-- far halves of both paths, and the objects while they are behind -->
+  <path d="${track(trA, false)}" fill="none" stroke="#7cc8ff" stroke-width=".7" stroke-opacity=".4" stroke-linecap="round"/>
+  <path d="${track(trB, false)}" fill="none" stroke="#ffb347" stroke-width=".6" stroke-opacity=".35" stroke-dasharray="1.6 1.6"/>
+  <g>${motion(frag)}${vis(frag, false)}<g>${size(frag)}<g transform="scale(.8)">${shard}</g></g></g>
+  <g>${motion(sat)}${vis(sat, false)}<g>${size(sat)}<g transform="scale(.66)">${satBody(0.9)}</g></g></g>
+
+  <!-- Earth: lit from the upper left, land and clouds drifting, city lights on the night side -->
+  <circle cx="${CX}" cy="${CY}" r="${ER + 7}" fill="url(#at-${id})"/>
+  <circle cx="${CX}" cy="${CY}" r="${ER}" fill="url(#oc-${id})"/>
+  <g clip-path="url(#ec-${id})">
+    <g><animateTransform attributeName="transform" type="translate" values="${CX - 40} ${CY};${CX + 40} ${CY}" dur="48s" repeatCount="indefinite"/>
+      <g>${land}</g><g transform="translate(40 0)">${land}</g><g transform="translate(-40 0)">${land}</g>
+    </g>
+    <g><animateTransform attributeName="transform" type="translate" values="${CX - 40} ${CY};${CX + 40} ${CY}" dur="30s" repeatCount="indefinite"/>
+      <g>${clouds}</g><g transform="translate(40 0)">${clouds}</g><g transform="translate(-40 0)">${clouds}</g>
+    </g>
+    <circle cx="${CX}" cy="${CY}" r="${ER}" fill="url(#nt-${id})"/>
+    <circle cx="${CX - 7}" cy="${CY - 8}" r="7" fill="#d8f4ff" opacity=".18" filter="url(#sb-${id})"/>
+  </g>
+  <path d="M${CX - 15.2} ${CY + 7} A${ER} ${ER} 0 0 1 ${CX + 4} ${CY - 18}" fill="none" stroke="#bfe8ff" stroke-width="1.6" stroke-opacity=".55" filter="url(#nb-${id})"/>
+  <path d="M${CX - 15.2} ${CY + 7} A${ER} ${ER} 0 0 1 ${CX + 4} ${CY - 18}" fill="none" stroke="#e6f7ff" stroke-width=".5" stroke-opacity=".8" stroke-linecap="round"/>
+  <circle cx="${CX}" cy="${CY}" r="${ER}" fill="none" stroke="#0a1426" stroke-width=".6"/>
+
+  <!-- near halves of both paths -->
+  <path d="${track(trA, true)}" fill="none" stroke="#7cc8ff" stroke-width="2.2" stroke-opacity=".25" filter="url(#nb-${id})"/>
+  <path d="${track(trA, true)}" fill="none" stroke="#a9dcff" stroke-width=".8" stroke-opacity=".85" stroke-linecap="round"/>
+  <path d="${track(trB, true)}" fill="none" stroke="#ffb347" stroke-width=".75" stroke-opacity=".8" stroke-dasharray="1.6 1.6"/>
+
+  <!-- the path the satellite flies after the burn -->
+  <g opacity="0">${flash('opacity', '0', '.9', tb + 0.02, tb + 0.08, tc + 0.1)}
+    <path d="${flown}" fill="none" stroke="#bfe8ff" stroke-width="1.8" stroke-opacity=".3" filter="url(#nb-${id})"/>
+    <path d="${flown}" fill="none" stroke="#dff2ff" stroke-width=".5" stroke-dasharray="1 1.2" stroke-linecap="round"/>
+  </g>
+  <!-- the ghost: where the satellite would have gone without the burn -->
+  <g opacity="0">${flash('opacity', '0', '.55', tb + 0.01, tb + 0.06, tc + 0.05)}
+    <g>${motion(ghost)}<circle r="2.4" fill="none" stroke="#cfe6ff" stroke-width=".5" stroke-dasharray=".8 .8"/></g>
+  </g>
+  <!-- the close call it avoided: an amber ring where the ghost meets the fragment -->
+  <g transform="translate(${fx(scr(ghost[kc])[0])} ${fx(scr(ghost[kc])[1])})" opacity="0">${flash('opacity', '0', '1', tc - 0.03, tc, tc + 0.07)}
+    <circle r="3" fill="none" stroke="#ff9d4d" stroke-width=".7"><animate attributeName="r" values="3;3;3;8;8" keyTimes="0;${tc - 0.03};${tc};${tc + 0.07};1" dur="${T}s" repeatCount="indefinite"/></circle>
+    <circle r="3.6" fill="#ff8a3c" opacity=".45" filter="url(#nb-${id})"/>
+  </g>
+  <!-- the closest approach: a white line between the satellite and the fragment -->
+  <g opacity="0">${flash('opacity', '0', '1', tc - 0.06, tc, tc + 0.08)}
+    <line stroke="#ffffff" stroke-width="2.2" stroke-opacity=".35" filter="url(#nb-${id})">
+      <animate attributeName="x1" values="${lineVals(0, 0)}" keyTimes="${kt}" dur="${T}s" repeatCount="indefinite"/><animate attributeName="y1" values="${lineVals(0, 1)}" keyTimes="${kt}" dur="${T}s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="${lineVals(1, 0)}" keyTimes="${kt}" dur="${T}s" repeatCount="indefinite"/><animate attributeName="y2" values="${lineVals(1, 1)}" keyTimes="${kt}" dur="${T}s" repeatCount="indefinite"/>
+    </line>
+    <line stroke="#ffffff" stroke-width=".7" stroke-linecap="round">
+      <animate attributeName="x1" values="${lineVals(0, 0)}" keyTimes="${kt}" dur="${T}s" repeatCount="indefinite"/><animate attributeName="y1" values="${lineVals(0, 1)}" keyTimes="${kt}" dur="${T}s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="${lineVals(1, 0)}" keyTimes="${kt}" dur="${T}s" repeatCount="indefinite"/><animate attributeName="y2" values="${lineVals(1, 1)}" keyTimes="${kt}" dur="${T}s" repeatCount="indefinite"/>
+    </line>
+  </g>
+
+  <!-- the objects while they are in front -->
+  <g>${motion(frag)}${vis(frag, true)}
+    <circle r="3.2" fill="#ff9d4d" opacity=".55" filter="url(#nb-${id})"/>
+    <g>${size(frag)}<g transform="scale(.9)">${shard}</g></g>
+  </g>
+  <g>${motion(sat)}${vis(sat, true)}
+    <circle r="4" fill="#bfe8ff" opacity=".3" filter="url(#nb-${id})"/>
+    <g>${size(sat)}<g transform="scale(.66)">${satBody()}</g></g>
+  </g>
+  <g>${motion(sat)}${burn}</g>
+
+  <text font-family="JetBrains Mono, monospace" font-size="6.4" letter-spacing="1.6" fill="currentColor" fill-opacity=".75"><textPath href="#tx-${id}" startOffset="50%" text-anchor="middle">AEGIS · ${year}</textPath></text>
+</g>`;
+}
+
 export function emblemSVG(name: Emblem, code: string, year: string) {
   const id = 'em' + code.replace(/\W/g, '');
   if (name === 'lumen') return lumen(id, code, year);
   if (name === 'futurecast') return futurecast(id, code, year);
   if (name === 'p300') return p300(id, code, year);
   if (name === 'asw') return asw(id, code, year);
+  if (name === 'aegis') return aegis(id, year);
   return '';
 }
