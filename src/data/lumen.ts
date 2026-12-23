@@ -3,28 +3,14 @@
 //  Text: Ihor's own words from Lumen_Page_Text.md. Images: public/media/lumen/ (lossless WebP,
 //  phone screens also have a small "-s" preview). Edit text here; the page is mission-hwt.html.
 // ─────────────────────────────────────────────────────────────
-import { ver } from '../lib/ver';
+import { picsIn, type CaseStudy } from './casestudy';
 
-export type Pic = { src: string; w: number; h: number; alt: string; cap?: string; small?: string; narrow?: boolean };
-const pic = (name: string, w: number, h: number, alt: string, cap?: string, small = false): Pic => ({
-  src: ver(`media/lumen/${name}.webp`), w, h, alt, cap, small: small ? ver(`media/lumen/${name}-s.webp`) : undefined,
-});
-
-export type CaseRow = { h: string; text: string[]; figs?: Pic[]; quote?: string };
-export type CaseStudy = {
-  label: string;
-  facts: [string, string][];
-  links: { label: string; href: string; solid?: boolean }[];
-  hero: Pic[];
-  stats: [string, string][];
-  rows: CaseRow[];
-  screens: (Pic & { theme: 'light' | 'dark' })[];
-  landscape: Pic[];
-  boards: (Pic & { tab: string })[];
-  next: { t: string; d: string }[];
-};
+const pic = picsIn('lumen');
 
 export const lumen: CaseStudy = {
+  screenShape: 'phone',
+  filters: ['light', 'dark'],
+  boardsTitle: 'Design files · Figma',
   label: 'Android app · university project',
   facts: [
     ['Role', 'Idea, design and build'],
@@ -114,23 +100,23 @@ export const lumen: CaseStudy = {
     },
   ],
   screens: [
-    { ...pic('app-01-onboarding-light', 1080, 2400, 'Onboarding: “Hi, I’m Lumi!” with starter habits', 'Onboarding', true), theme: 'light' },
-    { ...pic('app-01-onboarding-dark', 1080, 2400, 'Onboarding in dark mode', 'Onboarding', true), theme: 'dark' },
-    { ...pic('app-02-today-light', 1080, 2400, 'Today screen with three of five habits done', 'Today', true), theme: 'light' },
-    { ...pic('app-02-today-dark', 1080, 2400, 'Today screen in dark mode', 'Today', true), theme: 'dark' },
-    { ...pic('app-02-today-after-checkin-light', 1080, 2400, 'Today right after a check-in, with the Undo bar', 'Check-in saved · Undo', true), theme: 'light' },
-    { ...pic('app-02-today-all-done-light', 1080, 2400, 'All five habits done: “All done! You made me glow.”', 'All done', true), theme: 'light' },
-    { ...pic('app-02-today-sleepy-dark', 1080, 2400, 'Evening: sleepy Lumi says “It’s getting dark… one to go before bed.”', 'Sleepy Lumi', true), theme: 'dark' },
-    { ...pic('app-03-detail-light', 1080, 2400, 'Habit detail: streaks, completion and calendar', 'Habit detail', true), theme: 'light' },
-    { ...pic('app-03-detail-dark', 1080, 2400, 'Habit detail in dark mode', 'Habit detail', true), theme: 'dark' },
-    { ...pic('app-03-detail-history-light', 1080, 2400, 'Habit detail scrolled to recent check-ins with photos and notes', 'Check-in history', true), theme: 'light' },
-    { ...pic('app-03-delete-dialog-light', 1080, 2400, 'Delete dialog with a sad Lumi', 'Delete — Lumi is sad', true), theme: 'light' },
-    { ...pic('app-04-new-habit-light', 1080, 2400, 'New habit form: name, icon, category, daily target and repeat days', 'New habit', true), theme: 'light' },
-    { ...pic('app-05-checkin-camera-light', 1080, 2400, 'Photo check-in: camera view', 'Photo check-in', true), theme: 'light' },
-    { ...pic('app-05-checkin-photo-light', 1080, 2400, 'Photo check-in after taking the photo, with mood and note', 'Mood + note', true), theme: 'light' },
-    { ...pic('app-06-insights-light', 1080, 2400, 'Insights: completion, best streak, check-ins and habits per day', 'Insights', true), theme: 'light' },
-    { ...pic('app-06-insights-dark', 1080, 2400, 'Insights in dark mode', 'Insights', true), theme: 'dark' },
-    { ...pic('app-07-settings-light', 1080, 2400, 'Settings: theme (System, Light, Dark, Adaptive), reminders and sensors', 'Settings', true), theme: 'light' },
+    { ...pic('app-01-onboarding-light', 1080, 2400, 'Onboarding: “Hi, I’m Lumi!” with starter habits', 'Onboarding', true), tag: 'light' },
+    { ...pic('app-01-onboarding-dark', 1080, 2400, 'Onboarding in dark mode', 'Onboarding', true), tag: 'dark' },
+    { ...pic('app-02-today-light', 1080, 2400, 'Today screen with three of five habits done', 'Today', true), tag: 'light' },
+    { ...pic('app-02-today-dark', 1080, 2400, 'Today screen in dark mode', 'Today', true), tag: 'dark' },
+    { ...pic('app-02-today-after-checkin-light', 1080, 2400, 'Today right after a check-in, with the Undo bar', 'Check-in saved · Undo', true), tag: 'light' },
+    { ...pic('app-02-today-all-done-light', 1080, 2400, 'All five habits done: “All done! You made me glow.”', 'All done', true), tag: 'light' },
+    { ...pic('app-02-today-sleepy-dark', 1080, 2400, 'Evening: sleepy Lumi says “It’s getting dark… one to go before bed.”', 'Sleepy Lumi', true), tag: 'dark' },
+    { ...pic('app-03-detail-light', 1080, 2400, 'Habit detail: streaks, completion and calendar', 'Habit detail', true), tag: 'light' },
+    { ...pic('app-03-detail-dark', 1080, 2400, 'Habit detail in dark mode', 'Habit detail', true), tag: 'dark' },
+    { ...pic('app-03-detail-history-light', 1080, 2400, 'Habit detail scrolled to recent check-ins with photos and notes', 'Check-in history', true), tag: 'light' },
+    { ...pic('app-03-delete-dialog-light', 1080, 2400, 'Delete dialog with a sad Lumi', 'Delete — Lumi is sad', true), tag: 'light' },
+    { ...pic('app-04-new-habit-light', 1080, 2400, 'New habit form: name, icon, category, daily target and repeat days', 'New habit', true), tag: 'light' },
+    { ...pic('app-05-checkin-camera-light', 1080, 2400, 'Photo check-in: camera view', 'Photo check-in', true), tag: 'light' },
+    { ...pic('app-05-checkin-photo-light', 1080, 2400, 'Photo check-in after taking the photo, with mood and note', 'Mood + note', true), tag: 'light' },
+    { ...pic('app-06-insights-light', 1080, 2400, 'Insights: completion, best streak, check-ins and habits per day', 'Insights', true), tag: 'light' },
+    { ...pic('app-06-insights-dark', 1080, 2400, 'Insights in dark mode', 'Insights', true), tag: 'dark' },
+    { ...pic('app-07-settings-light', 1080, 2400, 'Settings: theme (System, Light, Dark, Adaptive), reminders and sensors', 'Settings', true), tag: 'light' },
   ],
   landscape: [
     pic('app-02-today-landscape-light', 2400, 1080, 'Today in landscape, light mode', 'Landscape · light'),

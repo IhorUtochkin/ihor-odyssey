@@ -153,27 +153,27 @@ export const missions: {
   media?: { src: string; caption: string }[];
   repo?: string;
   emblem?: Emblem; // a custom badge instead of the planet (src/lib/emblems.ts). Remove it and the planet comes back.
-  caseStudy?: 'lumen'; // a full case study page (see src/data/lumen.ts)
+  caseStudy?: 'lumen' | 'futurecast'; // a full case study page (see src/data/lumen.ts, futurecast.ts)
 }[] = [
   {
     code: 'FC-01',
-    notes: ['Designed SQL Server data models for HR, projects and reporting', 'Built the back end with ASP.NET Core and EF Core services', 'Developed React and TypeScript interfaces from stakeholder feedback', 'Deployed and maintain the system on Azure — as the sole developer'],
+    notes: [
+      'One web app replaces a pile of spreadsheets',
+      'Projects, people, leave, time, bookings, finance and reports in one place',
+      'Role-based access, checked on the server, with private fields kept private',
+      'Every change logged: who, what and when',
+      'One deploy ships everything; database updates apply by themselves',
+      'A SharePoint quality site, scripted and built around one actions list',
+    ],
     world: 'ocean',
     name: 'Future Cast production system',
     kind: 'Professional',
     status: 'Deployed',
     disc: ['software'],
     year: '2026',
-    text: 'A production management platform for HR, projects and reporting. I designed and built it alone — SQL Server models, ASP.NET Core and EF Core services, a React interface shaped with stakeholders — and deployed it on Azure.',
-    stack: ['ASP.NET Core', 'EF Core', 'SQL Server', 'React', 'TypeScript', 'Azure'],
-    // DRAFT — check every line and make it yours.
-    story: {
-      problem: 'Future Cast ran HR, projects and reporting across separate tools and spreadsheets. The team needed one system that matched how the company actually works.',
-      role: 'Sole developer, end to end: requirements with stakeholders, data model, back end, front end, deployment and maintenance.',
-      approach: 'SQL Server models first, then ASP.NET Core and EF Core services on top. The React and TypeScript interface was shaped in short feedback rounds with the people who use it.',
-      result: 'Live in production on Azure. I keep maintaining it and ship new features as the company’s needs change.',
-      learned: 'How to own a real system: talk to users early, keep the data model clean, and treat deployment and maintenance as part of the product.',
-    },
+    text: 'A production system for HR, projects, finance and reporting that replaced a pile of spreadsheets. I designed and built it alone, from the database to the React screens, deployed it on Azure, and set up the company’s SharePoint quality site.',
+    stack: ['ASP.NET Core', 'EF Core', 'SQL Server', 'React', 'TypeScript', 'Tailwind CSS', 'shadcn/ui', 'TanStack Query', 'Azure', 'SharePoint', 'PowerShell (PnP)'],
+    caseStudy: 'futurecast',
   },
   {
     code: 'ODY',

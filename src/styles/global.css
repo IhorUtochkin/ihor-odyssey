@@ -370,6 +370,9 @@ html:not(.adm-open) .dos__gal:not(:has(.dos__fig:not(.is-empty))) { display: non
 .lbx.is-open { opacity: 1; }
 .lbx__in { max-width: 100%; max-height: 90vh; display: grid; gap: 12px; justify-items: center; }
 .lbx__in > img { max-width: min(1600px, 94vw); max-height: 84vh; width: auto; height: auto; border-radius: 10px; }
+.lbx__scroll { width: min(1400px, 92vw); max-height: 84vh; overflow-y: auto; overscroll-behavior: contain; border-radius: 10px; cursor: auto; scrollbar-width: thin; }
+.lbx__scroll > img { display: block; width: 100%; height: auto; }
+.lbx__scroll:focus-visible { outline: 2px solid var(--spice); outline-offset: 3px; }
 .lbx__in > svg { width: min(64vh, 80vw); height: auto; aspect-ratio: 4 / 5; display: block; border-radius: 10px; }
 .lbx__cap { font: 400 13px/1.4 var(--mono); color: #d9d2c4; }
 .lbx__nav { position: fixed; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(237,229,213,.3); color: #ede5d5; font-size: 20px; cursor: pointer; background: rgba(5,6,10,.6); }

@@ -121,3 +121,12 @@ Some missions can show a custom emblem instead of their planet. They are drawn i
 - Lumen (HWT) uses `emblem: 'lumen'` in `src/data/site.ts`: Lumi the firefly inside a ring of five habits, three done.
 - To bring the planet back: in `/#admin` → Planets, pick a planet for that mission and press Save. Or remove the `emblem:` line in `site.ts`.
 - To add a new emblem: write a function in `emblems.ts`, add its name to `EMBLEMS` and `emblemName`, then set `emblem: '<name>'` on the mission.
+
+## Case-study pages
+
+Full case-study pages: Lumen (`mission-hwt.html`) and Future Cast (`mission-fc-01.html`).
+- Text and image lists: `src/data/lumen.ts`, `src/data/futurecast.ts`. Shared shape: `src/data/casestudy.ts`.
+- Images: `public/media/<project>/`, lossless WebP; gallery screens also have a small `-s` preview.
+- A mission uses its page with `caseStudy: '<name>'` in `src/data/site.ts`.
+- Screens can be phones (`screenShape: 'phone'`) or desktop (`'desktop'`). Filter buttons come from `filters`.
+- A screen with `long: true` (a full-length capture) opens in a scrollable view.

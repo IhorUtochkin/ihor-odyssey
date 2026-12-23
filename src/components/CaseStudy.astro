@@ -1,9 +1,9 @@
 ---
-// A full case study for one mission (Lumen first). Sections, in order:
+// A full case study for one mission (Lumen, Future Cast). Data: src/data/<project>.ts, types: casestudy.ts. Sections, in order:
 // hero shots · stat callouts · numbered story with pictures and diagrams · the app screen by screen
-// (light / dark filter) · landscape · design boards (tabs) · flight plan.
+// (filters from the data; phone or desktop frames) · landscape · design boards (tabs) · flight plan.
 // Every picture opens large in the lightbox (full, lossless file).
-import type { CaseStudy, Pic } from '../data/lumen';
+import type { CaseStudy, Pic } from '../data/casestudy';
 interface Props { cs: CaseStudy }
 const { cs } = Astro.props;
 const n2 = (k: number) => String(k + 1).padStart(2, '0');
@@ -18,6 +18,7 @@ const ratio = (p: Pic) => `${p.w} / ${p.h}`;
         {p.cap && <figcaption class="label">{p.cap}</figcaption>}
       </figure>
     ))}
+    {cs.heroNote && <p class="label cs-note">{cs.heroNote}</p>}
   </div>
 
   <!-- stat callouts -->
@@ -33,6 +34,7 @@ const ratio = (p: Pic) => `${p.w} / ${p.h}`;
     <div class="cs-rows">
       {cs.rows.map((r, k) => (
         <section class="cs-row" data-reveal aria-labelledby={`cs-h-${k}`}>
+          <div class="cs-row__main">
           <div class="cs-row__head">
             <span class="case__n">{n2(k)}</span>
             <h2 class="cs-row__h" id={`cs-h-${k}`}>{r.h}</h2>
@@ -40,6 +42,16 @@ const ratio = (p: Pic) => `${p.w} / ${p.h}`;
           <div class="cs-row__body">
             {r.quote && <p class="cs-quote">{r.quote}</p>}
             {r.text.map((t) => <p class="cs-row__t">{t}</p>)}
+            {r.list && r.listKind === 'ol' && (
+              <ol class="cs-list cs-list--ol">{r.list.map((i) => <li>{i.b && <strong>{i.b}</strong>} {i.t}</li>)}</ol>
+            )}
+            {r.list && r.listKind === 'p' && r.list.map((i) => <p class="cs-row__t cs-lead">{i.b && <strong>{i.b}</strong>} {i.t}</p>)}
+            {r.list && (!r.listKind || r.listKind === 'ul') && (
+              <ul class="cs-list">{r.list.map((i) => <li>{i.b && <strong>{i.b}</strong>} {i.t}</li>)}</ul>
+            )}
+            {r.after?.map((t) => <p class="cs-row__t">{t}</p>)}
+            {r.link && <p><a class="btn btn--solid cs-cta" href={r.link.href}>{r.link.label}</a></p>}
+          </div>
           </div>
           {r.figs && (
             <div class={`cs-row__figs cs-row__figs--${Math.min(r.figs.length, 3)}`}>
@@ -59,39 +71,49 @@ const ratio = (p: Pic) => `${p.w} / ${p.h}`;
   <!-- the app, screen by screen -->
   <div class="dos__block" data-reveal>
     <div class="cs-bar">
-      <p class="dos__h">The app, screen by screen</p>
+      <p class="dos__h">{cs.screensTitle || 'The app, screen by screen'}</p>
       <div class="cs-filter" role="group" aria-label="Show screens">
         <button type="button" class="is-on" data-cs-filter="all" aria-pressed="true">All</button>
-        <button type="button" data-cs-filter="light" aria-pressed="false">Light</button>
-        <button type="button" data-cs-filter="dark" aria-pressed="false">Dark</button>
+        {cs.filters.map((f) => <button type="button" data-cs-filter={f} aria-pressed="false">{f[0].toUpperCase() + f.slice(1)}</button>)}
       </div>
     </div>
-    <div class="cs-phones" data-cs-phones tabindex="0" aria-label="App screens, scroll sideways">
-      {cs.screens.map((p) => (
-        <figure class="cs-phone" data-theme-shot={p.theme} data-lightbox>
+    <div class={`cs-phones${cs.screenShape === 'desktop' ? ' cs-phones--desk' : ''}`} data-cs-phones tabindex="0" aria-label="App screens, scroll sideways">
+      {cs.screens.map((p) => cs.screenShape === 'phone' ? (
+        <figure class="cs-phone" data-shot-tag={p.tag} data-lightbox>
           <div class="cs-phone__frame">
             <img src={p.small} data-full={p.src} width={540} height={1200} alt={p.alt} loading="lazy" decoding="async" />
           </div>
-          <figcaption><span>{p.cap}</span><i class="label">{p.theme}</i></figcaption>
+          <figcaption><span>{p.cap}</span><i class="label">{p.tag}</i></figcaption>
+        </figure>
+      ) : (
+        <figure class="cs-desk" data-shot-tag={p.tag} data-lightbox data-tall={p.long ? '' : undefined}>
+          <div class="cs-desk__frame">
+            <div class="cs-desk__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+            <img src={p.small} data-full={p.src} width={1280} height={800} alt={p.alt} loading="lazy" decoding="async" />
+            {p.long && <span class="label cs-desk__long">Full length ↕</span>}
+          </div>
+          <figcaption><span>{p.cap}</span><i class="label">{p.tag}</i></figcaption>
         </figure>
       ))}
     </div>
-    <p class="label cs-hint">Scroll sideways · tap a screen to see it full size</p>
+    <p class="label cs-hint">{cs.screensHint || 'Scroll sideways · tap a screen to see it full size'}</p>
 
-    <div class="cs-land">
-      {cs.landscape.map((p) => (
-        <figure class="cs-fig cs-fig--device" data-lightbox>
-          <img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" style={`aspect-ratio:${ratio(p)}`} />
-          {p.cap && <figcaption class="label">{p.cap}</figcaption>}
-        </figure>
-      ))}
-    </div>
+    {cs.landscape?.length ? (
+      <div class="cs-land">
+        {cs.landscape.map((p) => (
+          <figure class="cs-fig cs-fig--device" data-lightbox>
+            <img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" style={`aspect-ratio:${ratio(p)}`} />
+            {p.cap && <figcaption class="label">{p.cap}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    ) : null}
   </div>
 
   <!-- design boards -->
   <div class="dos__block" data-reveal>
     <div class="cs-bar">
-      <p class="dos__h">Design files · Figma</p>
+      <p class="dos__h">{cs.boardsTitle}</p>
       <div class="cs-filter" role="tablist" aria-label="Design boards">
         {cs.boards.map((b, k) => (
           <button type="button" role="tab" id={`cs-tab-${k}`} aria-controls={`cs-board-${k}`} aria-selected={k === 0 ? 'true' : 'false'} tabindex={k === 0 ? 0 : -1} class={k === 0 ? 'is-on' : ''} data-cs-tab={k}>{b.tab}</button>
@@ -123,7 +145,7 @@ const ratio = (p: Pic) => `${p.w} / ${p.h}`;
     btn.addEventListener('click', () => {
       const v = btn.dataset.csFilter!;
       btn.parentElement!.querySelectorAll('button').forEach((b) => { b.classList.toggle('is-on', b === btn); b.setAttribute('aria-pressed', String(b === btn)); });
-      document.querySelectorAll<HTMLElement>('[data-theme-shot]').forEach((f) => { f.hidden = v !== 'all' && f.dataset.themeShot !== v; });
+      document.querySelectorAll<HTMLElement>('[data-shot-tag]').forEach((f) => { f.hidden = v !== 'all' && f.dataset.shotTag !== v; });
       document.querySelector('[data-cs-phones]')?.scrollTo({ left: 0, behavior: 'smooth' });
     });
   });
@@ -165,7 +187,8 @@ const ratio = (p: Pic) => `${p.w} / ${p.h}`;
 
   .cs-rows { display: grid; }
   .cs-row { display: grid; gap: 14px 24px; padding: clamp(28px, 4vw, 44px) 0; border-bottom: 1px solid var(--line); }
-  @media (min-width: 900px) { .cs-row { grid-template-columns: minmax(220px, 300px) 1fr; } .cs-row__figs { grid-column: 1 / -1; } }
+  .cs-row__main { display: grid; gap: 14px 24px; }
+  @media (min-width: 900px) { .cs-row__main { grid-template-columns: minmax(220px, 300px) 1fr; } }
   .cs-row__head { display: grid; grid-template-columns: 40px 1fr; align-items: baseline; gap: 8px; align-self: start; }
   @media (min-width: 900px) { .cs-row__head { position: sticky; top: 110px; } }
   .cs-row__h { font: 400 clamp(18px, 1.7vw, 22px)/1.3 var(--display); }
@@ -196,6 +219,27 @@ const ratio = (p: Pic) => `${p.w} / ${p.h}`;
   .cs-phone figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; color: var(--ivory); }
   .cs-phone figcaption i { font-style: normal; color: var(--faint); }
   .cs-hint { color: var(--faint); }
+  .cs-note { color: var(--faint); grid-column: 1 / -1; }
+
+  /* desktop screens: a browser window frame, 16:10 preview (the top of long pages) */
+  .cs-desk { flex: 0 0 clamp(270px, 36vw, 470px); margin: 0; scroll-snap-align: start; cursor: zoom-in; display: grid; gap: 12px; }
+  .cs-desk[hidden] { display: none; }
+  .cs-desk__frame { position: relative; border-radius: 14px; overflow: hidden; background: #0b0d13; border: 1px solid var(--line-strong); box-shadow: 0 30px 50px -30px rgba(0, 0, 0, 0.9); transition: transform 0.6s var(--ease), border-color 0.4s; }
+  .cs-desk:hover .cs-desk__frame { transform: translateY(-6px); border-color: rgba(226, 121, 58, 0.55); }
+  .cs-desk__bar { display: flex; gap: 6px; padding: 9px 12px; background: linear-gradient(180deg, #22262f, #151821); border-bottom: 1px solid var(--line); }
+  .cs-desk__bar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(237, 229, 213, 0.22); }
+  .cs-desk__bar i:first-child { background: rgba(226, 121, 58, 0.75); }
+  .cs-desk__frame img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; background: #eef1f6; }
+  .cs-desk__long { position: absolute; right: 10px; bottom: 10px; padding: 6px 10px; border-radius: 999px; background: rgba(5, 6, 10, 0.82); color: var(--sand); }
+  .cs-desk figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; line-height: 1.45; color: var(--ivory); }
+  .cs-desk figcaption i { font-style: normal; color: var(--faint); white-space: nowrap; }
+
+  /* lists inside a section */
+  .cs-list { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; font-size: 17px; line-height: 1.6; color: var(--ivory); }
+  .cs-list li::marker { color: var(--spice); }
+  .cs-list--ol li::marker { font: 400 14px var(--mono); }
+  .cs-list strong, .cs-lead strong { font-weight: 600; color: var(--sand); }
+  .cs-cta { margin-top: 6px; }
   .cs-land { display: grid; gap: 16px; margin-top: 30px; }
   @media (min-width: 760px) { .cs-land { grid-template-columns: 1fr 1fr; } }
   .cs-fig--device img { padding: 7px; border-radius: 22px; background: linear-gradient(160deg, #22262f, #0b0d12); border: 1px solid var(--line-strong); }
@@ -212,5 +256,5 @@ const ratio = (p: Pic) => `${p.w} / ${p.h}`;
 
   :global(html[data-theme='day']) .cs-stat { background: var(--panel); }
   :global(html[data-theme='day']) .cs-fig--frame img { background: #fff; }
-  @media (prefers-reduced-motion: reduce) { .cs-phone:hover .cs-phone__frame { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .cs-phone:hover .cs-phone__frame, .cs-desk:hover .cs-desk__frame { transform: none; } }
 </style>

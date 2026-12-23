@@ -18,8 +18,15 @@ export function initLightbox() {
     const { node, cap } = content(list[idx]);
     const inner = box.querySelector('.lbx__in')!;
     inner.innerHTML = '';
-    if (node) inner.appendChild(node);
-    const c = document.createElement('p'); c.className = 'lbx__cap'; c.textContent = `${cap ? cap + '   ' : ''}${idx + 1} / ${list.length}`; inner.appendChild(c);
+    // a very tall picture (a full-length page) opens at full width and scrolls, instead of shrinking
+    if (node && list[idx].hasAttribute('data-tall')) {
+      const sc = document.createElement('div');
+      sc.className = 'lbx__scroll'; sc.setAttribute('data-lenis-prevent', ''); sc.tabIndex = 0;
+      sc.setAttribute('aria-label', 'Full-length screen, scroll to see it all');
+      sc.addEventListener('click', (ev) => ev.stopPropagation());
+      sc.appendChild(node); inner.appendChild(sc);
+    } else if (node) inner.appendChild(node);
+    const c = document.createElement('p'); c.className = 'lbx__cap'; c.textContent = `${cap ? cap + '   ' : ''}${idx + 1} / ${list.length}${list[idx].hasAttribute('data-tall') ? '   · scroll to see it all' : ''}`; inner.appendChild(c);
   };
   const close = () => { if (!box) return; const b = box; box = null; b.classList.remove('is-open'); setTimeout(() => b.remove(), 400); removeEventListener('keydown', onKey); };
   const step = (d: number) => { const n = figs().length; idx = (idx + d + n) % n; render(); };
