@@ -23,12 +23,12 @@ const ticksPath = () =>
 function lumen(id: string, code: string, year: string) {
   // rising sparks from the lantern: [x, drift, size, duration, delay]
   const motes: [number, number, number, number, number][] = [
-    [55, -6, 0.8, 5.2, 0], [61, 7, 0.6, 6.4, 1.1], [58, -2, 1, 4.6, 2.3], [53, -11, 0.55, 7, 3.2],
-    [63, 12, 0.75, 5.8, 0.6], [59, 4, 0.5, 6.8, 2.9], [56, -8, 0.7, 5.6, 4.1], [60, 9, 0.6, 7.4, 1.8],
+    [51, -6, 0.8, 5.2, 0], [57, 7, 0.6, 6.4, 1.1], [54, -2, 1, 4.6, 2.3], [49, -11, 0.55, 7, 3.2],
+    [59, 12, 0.75, 5.8, 0.6], [55, 4, 0.5, 6.8, 2.9], [52, -8, 0.7, 5.6, 4.1], [56, 9, 0.6, 7.4, 1.8],
   ];
   const sparks = motes.map(([x, dx, r, d, b]) =>
-    `<circle cx="${x}" cy="72" r="${r}" fill="#ffe7a0" opacity="0">
-      <animate attributeName="cy" values="72;${(24 + r * 6).toFixed(1)}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/>
+    `<circle cx="${x}" cy="77" r="${r}" fill="#ffe7a0" opacity="0">
+      <animate attributeName="cy" values="77;${(26 + r * 6).toFixed(1)}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/>
       <animate attributeName="cx" values="${x};${x + dx * 0.4};${x + dx}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/>
       <animate attributeName="opacity" values="0;1;.8;0" keyTimes="0;.15;.7;1" dur="${d}s" begin="${b}s" repeatCount="indefinite"/>
     </circle>`).join('');
@@ -56,39 +56,57 @@ function lumen(id: string, code: string, year: string) {
     <radialGradient id="s1c-${id}" gradientUnits="userSpaceOnUse" cx="-13.6" cy=".4" r="3.6"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#fffbd0" stop-opacity="0"/></radialGradient>
     <radialGradient id="s1e-${id}" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#efeaff"/><stop offset="1" stop-color="#c9c0ff"/></radialGradient>
     <filter id="sf-${id}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation=".8"/></filter>`;
-  // the lantern sits at about (57.8, 71.7); the tail tip at (53.7, 75.7)
-  const firefly = `<g transform="translate(69.4 60.6) rotate(-42) scale(1.24)">
-  <!-- far wing, then near wing (beating) -->
-  <g opacity=".55">${flap(4.6, -6.6, '-26;-10;-26')}
+  // the drawing is centred on the dial; the lantern sits at about (53, 77.5)
+  const firefly = `<g transform="translate(64.6 66.4) rotate(-42) scale(1.24)">
+  <!-- wings: a fast beat; the far wing follows a moment behind; faint fans show the blur of the beat -->
+  <g opacity=".5">
+    <path d="M4.6 -6.6 C4 -16.6 .4 -25.4 -5.6 -27 C-9.6 -28 -10.8 -24.4 -8.8 -21.2 C-5.6 -15.8 -.4 -10.4 3.6 -6.8" transform="rotate(-34 4.6 -6.6)" fill="#a9c3ff" fill-opacity=".05"/><path d="M4.6 -6.6 C4 -16.6 .4 -25.4 -5.6 -27 C-9.6 -28 -10.8 -24.4 -8.8 -21.2 C-5.6 -15.8 -.4 -10.4 3.6 -6.8" transform="rotate(-12 4.6 -6.6)" fill="#a9c3ff" fill-opacity=".05"/>
+  </g>
+  <g opacity=".55">${flap(4.6, -6.6, '-34;-12;-34', 0.32)}<animate attributeName="opacity" values=".55;.4;.55" dur=".32s" repeatCount="indefinite"/>
     <path d="M4.6 -6.6 C4 -16.6 .4 -25.4 -5.6 -27 C-9.6 -28 -10.8 -24.4 -8.8 -21.2 C-5.6 -15.8 -.4 -10.4 3.6 -6.8" fill="#a9c3ff" fill-opacity=".07"/>
     ${tube('M4.6 -6.6 C4 -16.6 .4 -25.4 -5.6 -27 C-9.6 -28 -10.8 -24.4 -8.8 -21.2 C-5.6 -15.8 -.4 -10.4 3.6 -6.8', '#a9c3ff', 0.55, 0.3)}
   </g>
-  <g>${flap(4.6, -6.6, '-6;10;-6')}
+  <g opacity=".6">
+    <path d="M4.6 -6.6 C4 -16.6 .4 -25.4 -5.6 -27 C-9.6 -28 -10.8 -24.4 -8.8 -21.2 C-5.6 -15.8 -.4 -10.4 3.6 -6.8" transform="rotate(-18 4.6 -6.6)" fill="#b8ccff" fill-opacity=".05"/><path d="M4.6 -6.6 C4 -16.6 .4 -25.4 -5.6 -27 C-9.6 -28 -10.8 -24.4 -8.8 -21.2 C-5.6 -15.8 -.4 -10.4 3.6 -6.8" transform="rotate(14 4.6 -6.6)" fill="#b8ccff" fill-opacity=".05"/>
+    <path d="M4.6 -6.6 C4 -16.6 .4 -25.4 -5.6 -27 C-9.6 -28 -10.8 -24.4 -8.8 -21.2 C-5.6 -15.8 -.4 -10.4 3.6 -6.8" transform="rotate(-18 4.6 -6.6)" fill="none" stroke="#cfdcff" stroke-width=".3" stroke-opacity=".25"/><path d="M4.6 -6.6 C4 -16.6 .4 -25.4 -5.6 -27 C-9.6 -28 -10.8 -24.4 -8.8 -21.2 C-5.6 -15.8 -.4 -10.4 3.6 -6.8" transform="rotate(14 4.6 -6.6)" fill="none" stroke="#cfdcff" stroke-width=".3" stroke-opacity=".25"/>
+  </g>
+  <g>${flap(4.6, -6.6, '-18;14;-18', 0.32)}
     <path d="M4.6 -6.6 C4 -16.6 .4 -25.4 -5.6 -27 C-9.6 -28 -10.8 -24.4 -8.8 -21.2 C-5.6 -15.8 -.4 -10.4 3.6 -6.8" fill="#b8ccff" fill-opacity=".1"/>
     ${tube('M4.6 -6.6 C4 -16.6 .4 -25.4 -5.6 -27 C-9.6 -28 -10.8 -24.4 -8.8 -21.2 C-5.6 -15.8 -.4 -10.4 3.6 -6.8', '#b4c8ff', 0.6)}
     ${tube('M3.8 -7.6 C2 -14.4 -1.4 -20.6 -5.8 -24.2', '#b4c8ff', 0.28, 0.25)}
-    <path d="M-12.4 -24.4 Q-14.6 -20.6 -13.6 -16.4 M-14.8 -21.6 Q-16 -19 -15.4 -16.4" fill="none" stroke="#cfdcff" stroke-width=".35" stroke-opacity=".35" stroke-linecap="round" stroke-dasharray="1.4 1.2"/>
   </g>
-  <!-- raised wing cover -->
+  <!-- raised wing cover: it lifts a little with each beat -->
+  <g>${flap(8.4, -5.4, '0;-3;0', 0.32)}
   <path d="M8.4 -5.4 C5 -11.4 -1.6 -15.2 -7.4 -14.8 C-10 -14.6 -10.2 -12.2 -8.2 -11.2 C-3.4 -8.8 2.6 -6.6 6.4 -4 Z" fill="#e2a8ff" fill-opacity=".1"/>
   ${tube('M8.4 -5.4 C5 -11.4 -1.6 -15.2 -7.4 -14.8 C-10 -14.6 -10.2 -12.2 -8.2 -11.2 C-3.4 -8.8 2.6 -6.6 6.4 -4', '#e2a8ff', 0.7)}
   ${tube('M5.4 -7.8 C2 -10.8 -2.4 -12.8 -6.2 -13.2', '#f1d4ff', 0.28, 0.25)}
+  </g>
   <!-- tiny tucked legs -->
-  ${tube('M10 5 C11 6.2 10.8 7.4 9.8 7.8 M6.6 5.7 C7.4 7 7.1 8.2 6 8.6 M3.2 6 C3.7 7.3 3.3 8.4 2.2 8.8', '#c4b5ff', 0.42, 0.3)}
+  <g>${flap(6.6, 5.6, '0;7;-3;0', 1.7).replace('keyTimes="0;.5;1"', 'keyTimes="0;.4;.75;1"').replace('keySplines=".45 0 .55 1;.45 0 .55 1"', 'keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1"')}
+  ${tube('M10 5 C11 6.2 10.8 7.4 9.8 7.8 M6.6 5.7 C7.4 7 7.1 8.2 6 8.6 M3.2 6 C3.7 7.3 3.3 8.4 2.2 8.8', '#c4b5ff', 0.42, 0.3)}</g>
   <!-- body and its segments -->
   <path d="M7.8 -4.6 C1 -6.6 -8 -6 -14.6 -2.8 C-18.2 -1 -18.4 2.8 -15 4.2 C-8 6.8 1 6.4 8.2 4.6 Z" fill="#c4b5ff" fill-opacity=".07"/>
   ${tube('M7.8 -4.6 C1 -6.6 -8 -6 -14.6 -2.8 C-18.2 -1 -18.4 2.8 -15 4.2 C-8 6.8 1 6.4 8.2 4.6', 'url(#s1b-${id})', 0.85)}
   ${tube('M2 -5.6 Q3 0 2 5.8 M-3.4 -5.5 Q-2.4 0 -3.4 5.7', '#c4b5ff', 0.32, 0.25)}
-  <!-- the lantern: the only filled part, the brightest -->
+  <!-- the lantern: the only filled part, the brightest; it swells a little with each flash -->
+  <g transform="translate(-12.6 .4)"><g>
+    <animateTransform attributeName="transform" type="scale" values="1;1.07;1.05;1" keyTimes="0;.28;.42;1" calcMode="spline" keySplines=".55 0 .3 1;.4 0 .6 1;.25 0 .45 1" dur="2.8s" repeatCount="indefinite"/>
+    <g transform="translate(12.6 -.4)">
   <path d="M-8.2 -5 C-12.6 -4.2 -16 -2.8 -17.2 -.6 C-18.1 1.4 -16.8 3.6 -14 4.6 C-12.2 5.3 -10 5.8 -8.2 5.9 Q-6.8 .4 -8.2 -5 Z" fill="url(#s1l-${id})"/>
   <ellipse cx="-13.6" cy=".4" rx="3.6" ry="3" fill="url(#s1c-${id})"><animate attributeName="opacity" values=".55;1;.55" dur="2.8s" repeatCount="indefinite"/></ellipse>
   ${tube('M-8.2 -5 Q-6.8 .4 -8.2 5.9', '#ffd23c', 0.6, 0.55)}
   <path d="M-11.6 -4 Q-10.4 .4 -11.6 5.2 M-14.8 -2.6 Q-13.8 .4 -14.6 4.2" fill="none" stroke="#fff6c8" stroke-width=".3" stroke-opacity=".55" stroke-linecap="round"/>
   <circle cx="-12.6" cy=".4" r="7" fill="#ffd23c" opacity=".6" filter="url(#nb-${id})"><animate attributeName="opacity" values=".35;.8;.35" keyTimes="0;.45;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1" dur="2.8s" repeatCount="indefinite"/></circle>
-  <!-- head, shield, face -->
+    </g></g></g>
+  <!-- head, shield and face: a gentle nod -->
+  <g><animateTransform attributeName="transform" type="rotate" values="0 9 0;-3.5 9 0;1.5 9 0;0 9 0" keyTimes="0;.3;.65;1" calcMode="spline" keySplines=".4 0 .5 1;.4 0 .5 1;.4 0 .5 1" dur="3.1s" begin="0s" repeatCount="indefinite"/>
+  <g><animateTransform attributeName="transform" type="rotate" values="0 18.2 -4.8;-6 18.2 -4.8;3 18.2 -4.8;0 18.2 -4.8" keyTimes="0;.3;.65;1" calcMode="spline" keySplines=".4 0 .5 1;.4 0 .5 1;.4 0 .5 1" dur="3.1s" begin="-0.35s" repeatCount="indefinite"/>
   ${tube('M18.2 -4.8 C19.4 -9.6 17.8 -14 14.2 -15.4 C11.8 -16.4 9.8 -15.2 10.2 -13.6 C10.4 -12.6 11.6 -12.4 12.2 -13.2', '#c4b5ff', 0.42, 0.22, 'opacity=".5"')}
+  </g>
+  <g><animateTransform attributeName="transform" type="rotate" values="0 19.6 -3.8;-8 19.6 -3.8;3 19.6 -3.8;0 19.6 -3.8" keyTimes="0;.3;.65;1" calcMode="spline" keySplines=".4 0 .5 1;.4 0 .5 1;.4 0 .5 1" dur="3.1s" begin="-0.2s" repeatCount="indefinite"/>
   ${tube('M19.6 -3.8 C21.4 -9 20 -14.4 15.6 -16.6 C12.6 -18 9.6 -16.8 9.8 -14.6 C9.9 -13.2 11.4 -12.8 12.2 -13.8', '#c4b5ff', 0.6)}
   <circle cx="12.2" cy="-13.8" r="2.4" fill="#ffc93c" opacity=".75" filter="url(#nb-${id})"><animate attributeName="opacity" values=".45;.95;.45" dur="2.8s" begin=".4s" repeatCount="indefinite"/></circle><circle cx="12.2" cy="-13.8" r=".95" fill="#fff6d0"/>
+  </g>
   <ellipse cx="14.2" cy=".2" rx="6" ry="5.6" fill="#c4b5ff" fill-opacity=".1"/>
   ${tube('M20.2 .2 A6 5.6 0 1 1 8.2 .2 A6 5.6 0 1 1 20.2 .2', '#c9bcff', 0.8)}
   ${tube('M7.1 -1.4 A7.3 6.9 0 0 1 19.6 -4.4', '#ffcf8a', 0.95)}
@@ -96,50 +114,20 @@ function lumen(id: string, code: string, year: string) {
   <ellipse cx="15.6" cy="-.4" rx="3.6" ry="3.9" fill="#ffffff" opacity=".2" filter="url(#nb-${id})"/>
   <ellipse cx="15.6" cy="-.4" rx="2.5" ry="2.8" fill="url(#s1e-${id})"><animate attributeName="ry" values="2.8;2.8;.3;2.8;2.8" ${blink}/></ellipse>
   <g><animate attributeName="opacity" values="1;1;0;1;1" ${blink}/>
+    <g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;.45 -.5;.45 -.5;0 0;0 0" keyTimes="0;.5;.56;.8;.86;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .3 1;0 0 1 1;.4 0 .3 1;0 0 1 1" dur="7.3s" repeatCount="indefinite"/>
     <ellipse cx="16.4" cy="-.1" rx="1.6" ry="1.85" fill="#1b1640"/>
-    <circle cx="15.9" cy="-.9" r=".62" fill="#ffffff"/><circle cx="17" cy=".7" r=".28" fill="#ffffff" opacity=".85"/></g>
+    <circle cx="15.9" cy="-.9" r=".62" fill="#ffffff"/><circle cx="17" cy=".7" r=".28" fill="#ffffff" opacity=".85"/></g></g>
   ${tube('M13 -2.9 Q15.6 -4.6 18.3 -2.8', '#c9bcff', 0.36, 0.3)}
   <circle cx="12.2" cy="2.8" r="1.3" fill="#ff8fb0" opacity=".6" filter="url(#sf-${id})"/>
   ${tube('M14.8 3.3 Q16.4 4.5 18 3.1', '#ffdca8', 0.38, 0.35)}
+  </g>
 </g>`;
 
   // ── light ──
-  const LX = 57.8, LY = 71.7; // the lantern's centre on the dial
+  const LX = 53, LY = 77.5; // the lantern's centre on the dial
   // a firefly flash: a quick rise, a short peak, then a slow fade
   const flash = (lo: number, hi: number) =>
     `<animate attributeName="opacity" values="${lo};${hi};${(hi * 0.9).toFixed(2)};${lo}" keyTimes="0;.28;.42;1" calcMode="spline" keySplines=".55 0 .3 1;.4 0 .6 1;.25 0 .45 1" dur="2.8s" repeatCount="indefinite"/>`;
-  // a smooth tapered ribbon along cubic curves: widest at the start (the lantern), a point at the end
-  type P = [number, number];
-  const bez = (c: P[], t: number): P => { const u = 1 - t; return [0, 1].map((i) => u * u * u * c[0][i] + 3 * u * u * t * c[1][i] + 3 * u * t * t * c[2][i] + t * t * t * c[3][i]) as P; };
-  const ribbon = (curves: P[][], w0: number, n = 36) => {
-    const pts: P[] = [];
-    curves.forEach((c, i) => { for (let j = i ? 1 : 0; j <= n; j++) pts.push(bez(c, j / n)); });
-    const N = pts.length, A: string[] = [], B: string[] = [];
-    pts.forEach((p, i) => {
-      const q = pts[Math.min(N - 1, i + 1)], o = pts[Math.max(0, i - 1)];
-      let dx = q[0] - o[0], dy = q[1] - o[1]; const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m;
-      const f = i / (N - 1), w = w0 * Math.pow(1 - f, 0.9) * (0.6 + 0.4 * Math.min(1, f * 10)) + 0.015; // a soft neck at the lantern, then a long taper
-      A.push(`${(p[0] - dy * w).toFixed(2)} ${(p[1] + dx * w).toFixed(2)}`); B.push(`${(p[0] + dy * w).toFixed(2)} ${(p[1] - dx * w).toFixed(2)}`);
-    });
-    return `M${A.join(' L')} L${B.reverse().join(' L')} Z`;
-  };
-  // the flight path: a fine line of light out of the tail, with the slight wobble of a real firefly's flight
-  const PATH: P[][] = [[[53.7, 75.7], [49.4, 79.6], [45.4, 80.2], [41.8, 82]], [[41.8, 82], [38.4, 83.8], [36.6, 85.4], [33.8, 84.6]]];
-  const glints = [0.18, 0.32, 0.47, 0.62, 0.78].map((t, k) => {
-    const [x, y] = t < 0.5 ? bez(PATH[0], t * 2) : bez(PATH[1], (t - 0.5) * 2);
-    const sz = (0.9 - t * 0.6).toFixed(2), d = (2.2 + k * 0.45).toFixed(2), b = (k * 0.55).toFixed(2);
-    return `<g><animateTransform attributeName="transform" type="translate" values="0 0;${(k % 2 ? 1.2 : -1).toFixed(1)} -2.6" dur="${d}s" begin="${b}s" repeatCount="indefinite"/>
-      <path d="M${x.toFixed(2)} ${(y - +sz * 1.6).toFixed(2)} Q${x.toFixed(2)} ${y.toFixed(2)} ${(x + +sz).toFixed(2)} ${y.toFixed(2)} Q${x.toFixed(2)} ${y.toFixed(2)} ${x.toFixed(2)} ${(y + +sz * 1.6).toFixed(2)} Q${x.toFixed(2)} ${y.toFixed(2)} ${(x - +sz).toFixed(2)} ${y.toFixed(2)} Q${x.toFixed(2)} ${y.toFixed(2)} ${x.toFixed(2)} ${(y - +sz * 1.6).toFixed(2)}Z" fill="#fff6d0" opacity="0">
-        <animate attributeName="opacity" values="0;1;0" keyTimes="0;.3;1" dur="${d}s" begin="${b}s" repeatCount="indefinite"/></path></g>`;
-  }).join('');
-  const trail = `
-    <path d="${ribbon(PATH, 2.2)}" fill="url(#tr-${id})" opacity=".4" filter="url(#nb-${id})"/>
-    <g>${flash(0.65, 1)}
-      <path d="${ribbon(PATH, 1.1)}" fill="url(#tr-${id})" opacity=".8" filter="url(#fl-${id})"/>
-      <path d="${ribbon(PATH, 0.62)}" fill="url(#tr-${id})"/>
-      <path d="${ribbon(PATH, 0.24)}" fill="url(#tc-${id})"/>
-    </g>
-    ${glints}`;
   // light rays: thin soft wedges that turn slowly
   const rays = Array.from({ length: 12 }, (_, k) => {
     const ang = (k * 30 + (k % 3) * 7) * (Math.PI / 180), len = k % 2 ? 15 : 25, half = (k % 2 ? 1.1 : 1.6) * (Math.PI / 180);
@@ -192,9 +180,7 @@ function lumen(id: string, code: string, year: string) {
   return `<g style="color:#ede5d5">
   <defs>
     <linearGradient id="ar-${id}" gradientUnits="userSpaceOnUse" x1="20" y1="20" x2="100" y2="100"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#ffc93c"/><stop offset="1" stop-color="#ff8a00"/></linearGradient>
-    <radialGradient id="ry-${id}" gradientUnits="userSpaceOnUse" cx="57.8" cy="71.7" r="25"><stop offset=".12" stop-color="#fff4c0" stop-opacity=".55"/><stop offset=".5" stop-color="#ffd25a" stop-opacity=".22"/><stop offset="1" stop-color="#ffd25a" stop-opacity="0"/></radialGradient>
-    <linearGradient id="tr-${id}" gradientUnits="userSpaceOnUse" x1="53.7" y1="75.7" x2="33.8" y2="84.6"><stop offset="0" stop-color="#fffbe0"/><stop offset=".15" stop-color="#ffe680"/><stop offset=".6" stop-color="#ffb020" stop-opacity=".8"/><stop offset="1" stop-color="#ff9d00" stop-opacity="0"/></linearGradient>
-    <linearGradient id="tc-${id}" gradientUnits="userSpaceOnUse" x1="53.7" y1="75.7" x2="40" y2="83"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="ry-${id}" gradientUnits="userSpaceOnUse" cx="53" cy="77.5" r="25"><stop offset=".12" stop-color="#fff4c0" stop-opacity=".55"/><stop offset=".5" stop-color="#ffd25a" stop-opacity=".22"/><stop offset="1" stop-color="#ffd25a" stop-opacity="0"/></radialGradient>
     <radialGradient id="bg-${id}" cx="50%" cy="46%" r="62%"><stop offset="0" stop-color="#1f1940"/><stop offset=".55" stop-color="#0d0b1a"/><stop offset="1" stop-color="#05060a"/></radialGradient>
     <radialGradient id="ha-${id}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd25a" stop-opacity=".62"/><stop offset=".35" stop-color="#f5b301" stop-opacity=".22"/><stop offset="1" stop-color="#f5b301" stop-opacity="0"/></radialGradient>
     <filter id="nb-${id}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.2"/></filter>
@@ -205,7 +191,7 @@ ${flyDefs}
 
   <!-- dial -->
   <circle cx="60" cy="60" r="56" fill="url(#bg-${id})"/>
-  <circle cx="58" cy="70" r="40" fill="url(#ha-${id})" opacity=".55"/>
+  <circle cx="56" cy="72" r="40" fill="url(#ha-${id})" opacity=".55"/>
   <path d="${ticksPath()}" stroke="currentColor" stroke-opacity=".3" stroke-width=".8"/>
   <circle cx="60" cy="60" r="56.5" fill="none" stroke="currentColor" stroke-opacity=".45"/>
   ${dust}${stars}
@@ -220,13 +206,15 @@ ${flyDefs}
 
   ${sparks}
 
-  <!-- Lumi hovers gently; the light and the trail move with it -->
-  <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -1.2;0 0" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" dur="3.6s" repeatCount="indefinite"/>
+  <!-- Lumi drifts in a soft loop (two slow waves at different speeds) and tilts nose-up as it rises; the light moves with it -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="-1.3 0;1.3 0;-1.3 0" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" dur="7.4s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="0 1.1;0 -1.5;0 1.1" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" dur="3.1s" additive="sum" repeatCount="indefinite"/>
+    <g><animateTransform attributeName="transform" type="rotate" values="2 60 60;-3 60 60;2 60 60" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" dur="3.1s" repeatCount="indefinite"/>
   ${lightBack}
-  <!-- the flight trail, like a long-exposure photo: a streak of light that tapers and fades -->
-  ${trail}
   ${firefly}
   ${lightFront}
+    </g>
   </g>
 
   <text font-family="JetBrains Mono, monospace" font-size="6.4" letter-spacing="1.6" fill="currentColor" fill-opacity=".75"><textPath href="#tx-${id}" startOffset="50%" text-anchor="middle">${code} · ${year}</textPath></text>
