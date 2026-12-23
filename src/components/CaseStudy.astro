@@ -55,11 +55,28 @@ const sr = cs.screenRatio || [1280, 800];
           </div>
           </div>
 {r.figs && (
-            <div class={`cs-row__figs cs-row__figs--${Math.min(r.figs.length, 3)}`}>
+            <div class={`cs-row__figs cs-row__figs--${Math.min(r.figs.length, 3)}${r.figs.every((p) => p.phone) ? ' cs-row__figs--phones' : ''}`}>
               {r.figs.map((p) => (
-                <figure class={`cs-fig cs-fig--frame${p.full || p.w / p.h > 2.2 ? ' cs-fig--diagram' : ''}${p.narrow ? ' cs-fig--narrow' : ''}`} data-lightbox>
+                <figure class={`cs-fig cs-fig--frame${p.full || p.w / p.h > 2.2 ? ' cs-fig--diagram' : ''}${p.narrow ? ' cs-fig--narrow' : ''}${p.phone ? ' cs-fig--phone' : ''}`} data-lightbox>
                   <img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" style={`aspect-ratio:${ratio(p)}`} />
                   {p.cap && <figcaption class="label">{p.cap}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          )}
+          {r.compare && (
+            <div class={`cs-cmps cs-cmps--${Math.min(r.compare.length, 2)}`}>
+              {r.compare.map((c) => (
+                <figure class="cs-cmp" data-cmp>
+                  <div class="cs-cmp__box" style={`aspect-ratio:${c.before.w} / ${c.before.h}`}>
+                    <img src={c.before.src} width={c.before.w} height={c.before.h} alt={c.before.alt} loading="lazy" decoding="async" />
+                    <div class="cs-cmp__after"><img src={c.after.src} width={c.after.w} height={c.after.h} alt={c.after.alt} loading="lazy" decoding="async" /></div>
+                    <span class="cs-cmp__line" aria-hidden="true"><i></i></span>
+                    <span class="label cs-cmp__tag cs-cmp__tag--l" aria-hidden="true">{c.labels[0]}</span>
+                    <span class="label cs-cmp__tag cs-cmp__tag--r" aria-hidden="true">{c.labels[1]}</span>
+                    <input class="cs-cmp__range" type="range" min="0" max="100" value="50" step="0.5" aria-label={`Compare ${c.labels[0]} and ${c.labels[1]}: ${c.cap}`} />
+                  </div>
+                  <figcaption class="label">{c.cap}</figcaption>
                 </figure>
               ))}
             </div>
@@ -78,11 +95,28 @@ const sr = cs.screenRatio || [1280, 800];
                 </div>
               )}
               {st.figs && (
-            <div class={`cs-row__figs cs-row__figs--${Math.min(st.figs.length, 3)}`}>
+            <div class={`cs-row__figs cs-row__figs--${Math.min(st.figs.length, 3)}${st.figs.every((p) => p.phone) ? ' cs-row__figs--phones' : ''}`}>
               {st.figs.map((p) => (
-                <figure class={`cs-fig cs-fig--frame${p.full || p.w / p.h > 2.2 ? ' cs-fig--diagram' : ''}${p.narrow ? ' cs-fig--narrow' : ''}`} data-lightbox>
+                <figure class={`cs-fig cs-fig--frame${p.full || p.w / p.h > 2.2 ? ' cs-fig--diagram' : ''}${p.narrow ? ' cs-fig--narrow' : ''}${p.phone ? ' cs-fig--phone' : ''}`} data-lightbox>
                   <img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" style={`aspect-ratio:${ratio(p)}`} />
                   {p.cap && <figcaption class="label">{p.cap}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          )}
+              {st.compare && (
+            <div class={`cs-cmps cs-cmps--${Math.min(st.compare.length, 2)}`}>
+              {st.compare.map((c) => (
+                <figure class="cs-cmp" data-cmp>
+                  <div class="cs-cmp__box" style={`aspect-ratio:${c.before.w} / ${c.before.h}`}>
+                    <img src={c.before.src} width={c.before.w} height={c.before.h} alt={c.before.alt} loading="lazy" decoding="async" />
+                    <div class="cs-cmp__after"><img src={c.after.src} width={c.after.w} height={c.after.h} alt={c.after.alt} loading="lazy" decoding="async" /></div>
+                    <span class="cs-cmp__line" aria-hidden="true"><i></i></span>
+                    <span class="label cs-cmp__tag cs-cmp__tag--l" aria-hidden="true">{c.labels[0]}</span>
+                    <span class="label cs-cmp__tag cs-cmp__tag--r" aria-hidden="true">{c.labels[1]}</span>
+                    <input class="cs-cmp__range" type="range" min="0" max="100" value="50" step="0.5" aria-label={`Compare ${c.labels[0]} and ${c.labels[1]}: ${c.cap}`} />
+                  </div>
+                  <figcaption class="label">{c.cap}</figcaption>
                 </figure>
               ))}
             </div>
@@ -104,18 +138,18 @@ const sr = cs.screenRatio || [1280, 800];
       </div>
     </div>
     <div class={`cs-phones${cs.screenShape === 'desktop' ? ' cs-phones--desk' : ''}`} data-cs-phones tabindex="0" aria-label="App screens, scroll sideways">
-      {cs.screens.map((p) => cs.screenShape === 'phone' ? (
+      {cs.screens.map((p) => cs.screenShape === 'phone' || p.phone ? (
         <figure class="cs-phone" data-shot-tag={p.tag} data-lightbox>
           <div class="cs-phone__frame">
-            <img src={p.small} data-full={p.src} width={540} height={1200} alt={p.alt} loading="lazy" decoding="async" />
+            <img src={p.small} data-full={p.src} width={p.sw || 540} height={p.sh || 1200} alt={p.alt} loading="lazy" decoding="async" style={p.sw ? `aspect-ratio:${p.sw} / ${p.sh}` : undefined} />
           </div>
-          <figcaption><span>{p.cap}</span><i class="label">{p.tag}</i></figcaption>
+          <figcaption><span>{p.cap}</span><i class="label">{p.tag}</i>{p.sub && <span class="cs-desk__sub">{p.sub}</span>}</figcaption>
         </figure>
       ) : (
         <figure class="cs-desk" data-shot-tag={p.tag} data-lightbox data-tall={p.long ? '' : undefined}>
           <div class="cs-desk__frame">
             <div class="cs-desk__bar" aria-hidden="true"><i></i><i></i><i></i></div>
-            <img src={p.small} data-full={p.src} width={sr[0]} height={sr[1]} alt={p.alt} loading="lazy" decoding="async" style={`aspect-ratio:${sr[0]} / ${sr[1]}`} />
+            <img src={p.small} data-full={p.src} width={p.sw || sr[0]} height={p.sh || sr[1]} alt={p.alt} loading="lazy" decoding="async" style={`aspect-ratio:${p.sw || sr[0]} / ${p.sh || sr[1]}${p.long ? '; object-fit:cover; object-position:top center' : ''}`} />
             {p.long && <span class="label cs-desk__long">Full length ↕</span>}
           </div>
           <figcaption><span>{p.cap}</span><i class="label">{p.tag}</i>{p.sub && <span class="cs-desk__sub">{p.sub}</span>}</figcaption>
@@ -192,6 +226,28 @@ const sr = cs.screenRatio || [1280, 800];
       e.preventDefault(); const n = tabs[(k + d + tabs.length) % tabs.length]; pick(n); n.focus();
     });
   });
+
+  // before / after sliders: drag (or use the arrow keys) to compare
+  document.querySelectorAll<HTMLElement>('[data-cmp]').forEach((f) => {
+    const range = f.querySelector<HTMLInputElement>('.cs-cmp__range')!;
+    const set = (v: number) => f.style.setProperty('--x', `${v}%`);
+    range.addEventListener('input', () => set(+range.value));
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now(), keys = [50, 72, 30, 50];
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / 2600), seg = Math.min(2, Math.floor(k * 3)), u = k * 3 - seg;
+        const e2 = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        const v = keys[seg] + (keys[seg + 1] - keys[seg]) * e2;
+        if (document.activeElement !== range) { set(v); range.value = String(v); }
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, { threshold: 0.6 });
+    io.observe(f);
+  });
 </script>
 
 <style>
@@ -256,7 +312,7 @@ const sr = cs.screenRatio || [1280, 800];
   .cs-desk__bar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(237, 229, 213, 0.22); }
   .cs-desk__bar i:first-child { background: rgba(226, 121, 58, 0.75); }
   .cs-desk__frame img { display: block; width: 100%; height: auto; background: #eef1f6; }
-  .cs-desk__long { position: absolute; right: 10px; bottom: 10px; padding: 6px 10px; border-radius: 999px; background: rgba(5, 6, 10, 0.82); color: var(--sand); }
+  .cs-desk .cs-desk__long { position: absolute; right: 10px; bottom: 10px; padding: 6px 10px; border-radius: 999px; background: rgba(5, 6, 10, 0.82); color: #e9dcc4; }
   .cs-desk figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; line-height: 1.45; color: var(--ivory); }
   .cs-desk figcaption { flex-wrap: wrap; }
   .cs-desk figcaption i { font-style: normal; color: var(--faint); white-space: nowrap; }
@@ -287,4 +343,32 @@ const sr = cs.screenRatio || [1280, 800];
   :global(html[data-theme='day']) .cs-stat { background: var(--panel); }
   :global(html[data-theme='day']) .cs-fig--frame img { background: #fff; }
   @media (prefers-reduced-motion: reduce) { .cs-phone:hover .cs-phone__frame, .cs-desk:hover .cs-desk__frame { transform: none; } }
+
+  /* phone screenshots inside a section: a sensible height, side by side */
+  .cs-fig--phone { justify-self: center; width: auto; }
+  .cs-fig--phone img { max-height: min(640px, 80vh); width: auto; max-width: 100%; margin: 0 auto; }
+  .cs-phone figcaption { flex-wrap: wrap; }
+
+  /* before / after: drag to compare */
+  .cs-cmps { display: grid; gap: 22px; }
+  @media (min-width: 900px) { .cs-cmps--2 { grid-template-columns: 1fr 1fr; } }
+  .cs-cmp { margin: 0; display: grid; gap: 10px; --x: 50%; }
+  .cs-cmp__box { position: relative; overflow: hidden; border-radius: 14px; border: 1px solid var(--line-strong); background: #0b0d13; touch-action: pan-y; }
+  .cs-cmp__box > img, .cs-cmp__after img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cs-cmp__after { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--x)); }
+  .cs-cmp__line { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: #ede5d5; box-shadow: 0 0 12px rgba(226, 121, 58, 0.8); pointer-events: none; }
+  .cs-cmp__line i { position: absolute; top: 50%; left: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: rgba(5, 6, 10, 0.72); border: 1.5px solid #ede5d5; box-shadow: 0 0 16px rgba(226, 121, 58, 0.6); }
+  .cs-cmp__line i::before, .cs-cmp__line i::after { content: ''; position: absolute; top: 50%; margin-top: -5px; border: 5px solid transparent; }
+  .cs-cmp__line i::before { left: 6px; border-right-color: #ede5d5; }
+  .cs-cmp__line i::after { right: 6px; border-left-color: #ede5d5; }
+  .cs-cmp__tag { position: absolute; top: 12px; padding: 6px 10px; border-radius: 999px; background: rgba(5, 6, 10, 0.72); color: #ede5d5; pointer-events: none; }
+  .cs-cmp__tag--l { left: 12px; } .cs-cmp__tag--r { right: 12px; }
+  .cs-cmp__range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+  .cs-cmp__box:has(.cs-cmp__range:focus-visible) { outline: 2px solid var(--spice); outline-offset: 3px; }
+  .cs-cmp figcaption { color: var(--dim); }
+
+  /* a row of phone shots: side by side, centred, same height */
+  .cs-row__figs--phones { display: flex !important; flex-wrap: wrap; justify-content: center; gap: 18px; }
+  .cs-row__figs--phones > .cs-fig { flex: 0 1 auto; grid-column: auto !important; }
+  .cs-row__figs--phones .cs-fig img { max-height: min(600px, 72vh); }
 </style>

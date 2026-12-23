@@ -131,7 +131,7 @@ export const disciplines = [
   },
 ];
 
-export type MissionStatus = 'Deployed' | 'In flight' | 'Planned' | 'Concept';
+export type MissionStatus = 'Deployed' | 'In flight' | 'Planned' | 'Concept' | 'Retired';
 
 export const missions: {
   code: string;
@@ -153,7 +153,7 @@ export const missions: {
   media?: { src: string; caption: string }[];
   repo?: string;
   emblem?: Emblem; // a custom badge instead of the planet (src/lib/emblems.ts). Remove it and the planet comes back.
-  caseStudy?: 'lumen' | 'futurecast' | 'p300'; // a full case study page (see src/data/lumen.ts, futurecast.ts)
+  caseStudy?: 'lumen' | 'futurecast' | 'p300' | 'asw'; // a full case study page (see src/data/lumen.ts, futurecast.ts)
 }[] = [
   {
     code: 'FC-01',
@@ -175,19 +175,6 @@ export const missions: {
     text: 'A production system for HR, projects, finance and reporting that replaced a pile of spreadsheets. I designed and built it alone, from the database to the React screens, deployed it on Azure, and set up the company’s SharePoint quality site.',
     stack: ['ASP.NET Core', 'EF Core', 'SQL Server', 'React', 'TypeScript', 'Tailwind CSS', 'shadcn/ui', 'TanStack Query', 'Azure', 'SharePoint', 'PowerShell (PnP)'],
     caseStudy: 'futurecast',
-  },
-  {
-    code: 'ODY',
-    notes: ['Literature review and choosing a research supervisor', 'Formulating the research question and hypothesis', 'Methodology and experimental design', 'System implementation and model development', 'Controlled experiments against baselines, then statistical evaluation', 'Scientific report aimed at a conference or journal'],
-    world: 'gas',
-    name: 'Project Odyssey',
-    kind: 'Flagship research',
-    status: 'Planned',
-    disc: ['ai', 'aero', 'math'],
-    year: '2027–28',
-    text: 'Intelligent autonomous decision-making under uncertainty. A full research cycle: literature review, hypothesis, controlled experiments against baselines, statistical evaluation and a paper aimed at a conference or journal.',
-    stack: ['Python', 'Reinforcement learning', 'Probabilistic models', 'Experiment design'],
-    flagship: true,
   },
   {
     code: 'P300',
@@ -225,6 +212,26 @@ export const missions: {
     caseStudy: 'lumen', // full case study: src/data/lumen.ts
   },
   {
+    code: 'ASW',
+    notes: [
+      'The whole world is made from code: no models, no textures, no downloaded art',
+      'The sky uses your local time, so the site looks different in the morning and at night',
+      'A recruiter can skip the game: “Browse sections instead” and the dock open everything straight away',
+      'I can edit all the text and photos from the browser, with a draft and a publish button',
+      'The big upgrade was planned with Claude and built with Claude Code, one checked pull request at a time',
+    ],
+    world: 'earth',
+    name: 'A Small World',
+    kind: 'Previous portfolio',
+    status: 'Retired',
+    disc: ['games', 'software'],
+    year: 'Jul–Dec 2026',
+    text: 'My first real portfolio: a tiny 3D planet you walk around. Every building opens a part of my work, and flowers grow where you walk.',
+    stack: ['React', 'TypeScript', 'Vite', 'Three.js', 'React Three Fiber', 'Custom shaders (GLSL)', 'Post-processing', 'Zustand', 'Cloudflare Pages', 'Pages Functions', 'Workers KV', 'Resend', 'Web Audio', 'Playwright', 'Claude Code'],
+    link: 'https://ihorutochkin.pages.dev',
+    caseStudy: 'asw',
+  },
+  {
     code: 'PTH',
     notes: ['Planned after Harvard CS50 AI with Python', 'Interactive maps where you watch search algorithms think', 'Compare A*, BFS and other strategies side by side'],
     world: 'ice',
@@ -249,6 +256,19 @@ export const missions: {
     stack: ['Python', 'pandas', 'Modelling'],
   },
   {
+    code: 'ODY',
+    notes: ['Literature review and choosing a research supervisor', 'Formulating the research question and hypothesis', 'Methodology and experimental design', 'System implementation and model development', 'Controlled experiments against baselines, then statistical evaluation', 'Scientific report aimed at a conference or journal'],
+    world: 'gas',
+    name: 'Project Odyssey',
+    kind: 'Flagship research',
+    status: 'Planned',
+    disc: ['ai', 'aero', 'math'],
+    year: '2027–28',
+    text: 'Intelligent autonomous decision-making under uncertainty. A full research cycle: literature review, hypothesis, controlled experiments against baselines, statistical evaluation and a paper aimed at a conference or journal.',
+    stack: ['Python', 'Reinforcement learning', 'Probabilistic models', 'Experiment design'],
+    flagship: true,
+  },
+  {
     code: 'SNT',
     notes: ['Planned after Harvard\'s Machine Learning and AI with Python', 'End-to-end: dataset, features, model, evaluation', 'A risk prediction system with honest metrics'],
     world: 'lava',
@@ -271,19 +291,6 @@ export const missions: {
     year: '2027',
     text: 'Three builds that turn maths into code: linear algebra and numerical computing, calculus and numerical optimisation, probability and uncertainty modelling.',
     stack: ['Python', 'NumPy', 'Optimisation'],
-  },
-  {
-    code: 'ASW',
-    notes: ['My previous portfolio, still live', 'A small procedural 3D planet you can walk around', 'Procedural assets only — no imported models'],
-    world: 'earth',
-    name: 'A Small World',
-    kind: 'Previous portfolio',
-    status: 'Deployed',
-    disc: ['games', 'software'],
-    year: '2025',
-    text: 'My earlier portfolio: a small procedural 3D planet you can walk around.',
-    stack: ['Three.js', 'Procedural 3D'],
-    link: 'https://ihorutochkin.pages.dev',
   },
   {
     code: 'KND',

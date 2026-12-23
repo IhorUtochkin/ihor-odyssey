@@ -1,7 +1,7 @@
 ---
 import Sub from '../layouts/Sub.astro';
 import { person, log, missions, toolkit, telemetry } from '../data/site';
-const projects = missions.filter((m) => m.status === 'Deployed' || m.status === 'In flight');
+const projects = missions.filter((m) => m.status === 'Deployed' || m.status === 'In flight' || m.status === 'Retired');
 const jobs = log.filter((l) => l.slug !== 'atu');
 const edu = log.find((l) => l.slug === 'atu');
 const langs: Record<string, string> = { EN: 'English', UK: 'Ukrainian', RU: 'Russian', BG: 'Bulgarian' };

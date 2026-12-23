@@ -226,7 +226,7 @@ html:not(.js) .manifesto .w { opacity: 1; }
 .dos__param dd a { color: var(--sand); border-bottom: 1px solid rgba(216, 189, 143, 0.35); }
 .dos__param dd a:hover { color: var(--spice); border-color: var(--spice); }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ice); box-shadow: 0 0 8px currentColor; }
-.dot--deployed { background: #7bd88f; } .dot--in-flight { background: var(--spice); } .dot--concept { background: var(--dim); }
+.dot--deployed { background: #7bd88f; } .dot--in-flight { background: var(--spice); } .dot--concept { background: var(--dim); } .dot--retired { background: var(--sand); }
 .dos__block { margin-top: clamp(50px, 6vw, 80px); }
 .dos__h { font: 400 12.5px/1 var(--mono); color: var(--spice); padding-bottom: 14px; border-bottom: 1px dashed var(--line-strong); }
 .dos__notes { list-style: none; counter-reset: n; margin: 10px 0 0; padding: 0; }
@@ -481,12 +481,12 @@ svg.is-paused, svg.is-paused * { animation-play-state: paused !important; }
 .fly__say.is-on { opacity: 1; transform: translate(calc(-50% + var(--sx, 0px)), 0) scale(1); }
 .fly__say b { font-weight: 400; color: #a03f13; }
 /* on the right side of the screen the bubble opens towards the middle */
-.fly--cadet.say-left .fly__say { left: auto; right: 35%; transform: translate(0, 8px) scale(0.6); transform-origin: 92% 100%; }
-.fly--cadet.say-left .fly__say.is-on { transform: none; }
-.fly--cadet.say-left .fly__say::after { left: auto; right: 12px; }
-.fly--cadet.say-right .fly__say { left: 35%; transform: translate(0, 8px) scale(0.6); transform-origin: 8% 100%; }
-.fly--cadet.say-right .fly__say.is-on { transform: none; }
-.fly--cadet.say-right .fly__say::after { left: 12px; margin-left: 0; }
+.fly--cadet.say-left .fly__say { left: auto; right: 35%; transform: translate(var(--sx, 0px), 8px) scale(0.6); transform-origin: 92% 100%; }
+.fly--cadet.say-left .fly__say.is-on { transform: translateX(var(--sx, 0px)); }
+.fly--cadet.say-right .fly__say { left: 35%; transform: translate(var(--sx, 0px), 8px) scale(0.6); transform-origin: 8% 100%; }
+.fly--cadet.say-right .fly__say.is-on { transform: translateX(var(--sx, 0px)); }
+/* the tail always points at the speaker (--tl is set in crew.ts) */
+.fly--cadet.say-left .fly__say::after, .fly--cadet.say-right .fly__say::after { left: var(--tl, 50%); right: auto; margin-left: -6px; }
 @media (prefers-reduced-motion: reduce) { .fly { display: none !important; } }
 /* keep the flyers cheap: they already move as a whole, so most inner loops are switched off */
 .fly--cadet .cd-body, .fly--cadet .cd-glint, .fly .hv-prop, .fly .hv-body { animation: none; }

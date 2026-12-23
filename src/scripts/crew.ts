@@ -46,30 +46,43 @@ let speaker: Id | null = null, speakUntil = 0, inScene = false;
 const readTime = (t: string) => clamp(1300 + t.replace(/\[|\]/g, '').length * 58, 2200, 5400);
 const busy = () => speaker !== null && performance.now() < speakUntil;
 const others = (id: Id) => (Object.keys(voices) as Id[]).filter((o) => o !== id);
-/* Keep a bubble fully on screen: slide it sideways if it would cross an edge,
-   and move its tail so it still points at the cadet who speaks. */
+/* Keep a bubble fully on screen: measure where it would sit when fully open, slide it sideways if it
+   would cross an edge, and point its tail at the cadet who speaks. The shift is applied with no
+   transition, so the bubble never pops up off screen and slides in. */
 function fitBubble(b: HTMLElement) {
   const host = b.parentElement; if (!host) return;
-  b.style.setProperty('--sx', '0px'); b.style.removeProperty('--tl');
-  const w = b.offsetWidth; if (!w) return;
-  const r = host.getBoundingClientRect();
-  const centre = r.left + r.width / 2;           // the bubble is centred on its cadet
+  const wasOn = b.classList.contains('is-on');
+  b.style.transition = 'none';
+  b.style.setProperty('--sx', '0px');
+  b.classList.add('is-on');
+  const r = b.getBoundingClientRect();
+  if (!r.width) { if (!wasOn) b.classList.remove('is-on'); b.style.transition = ''; return; }
   const m = 10, vw = document.documentElement.clientWidth;
-  const left = centre - w / 2;
-  const sx = clamp(left, m, Math.max(m, vw - m - w)) - left;
-  if (Math.abs(sx) < 0.5) return;
+  let sx = 0;
+  if (r.left < m) sx = m - r.left;
+  else if (r.right > vw - m) sx = vw - m - r.right;
+  if (r.width > vw - 2 * m) sx = m - r.left;
+  const h = host.getBoundingClientRect();
+  const tail = clamp(h.left + h.width / 2 - (r.left + sx), 16, r.width - 16);
   b.style.setProperty('--sx', `${Math.round(sx)}px`);
-  b.style.setProperty('--tl', `${Math.round(clamp(w / 2 - sx, 16, w - 16))}px`);
+  b.style.setProperty('--tl', `${Math.round(tail)}px`);
+  if (!wasOn) b.classList.remove('is-on');
+  void b.offsetWidth; // apply the new position before the transition comes back
+  b.style.transition = '';
 }
 function show(id: Id, text: string) {
   const v = voices[id]!, ms = readTime(text);
   v.bubble.innerHTML = censor(text);
   fitBubble(v.bubble);
-  v.bubble.classList.add('is-on');
+  requestAnimationFrame(() => v.bubble.classList.add('is-on'));
+  // the cadets keep moving while they talk, so keep the bubble on screen the whole time
+  let keep = 0;
+  const start = window.setTimeout(() => { keep = window.setInterval(() => fitBubble(v.bubble), 160); }, 500);
   speaker = id; speakUntil = performance.now() + ms;
   const p = v.pos();
   others(id).forEach((o) => voices[o]!.look?.(p.x));
   return new Promise<void>((res) => window.setTimeout(() => {
+    window.clearTimeout(start); window.clearInterval(keep);
     v.bubble.classList.remove('is-on');
     if (speaker === id) { speaker = null; others(id).forEach((o) => voices[o]!.look?.(null)); }
     res();

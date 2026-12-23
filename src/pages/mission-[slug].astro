@@ -7,6 +7,7 @@ import CaseStudy from '../components/CaseStudy.astro';
 import { lumen } from '../data/lumen';
 import { futurecast } from '../data/futurecast';
 import { p300 } from '../data/p300';
+import { asw } from '../data/asw';
 
 export function getStaticPaths() {
   return missions.map((m, i) => ({ params: { slug: m.code.toLowerCase() }, props: { i } }));
@@ -21,7 +22,7 @@ const steps = m.story ? [['The problem', m.story.problem], ['My role', m.story.r
 const slots = m.status === 'Deployed' || m.status === 'In flight' ? 3 : 0;
 const media = Array.from({ length: Math.max(slots, m.media?.length || 0) }, (_, k) => m.media?.[k]);
 const fields = m.disc.map((k) => disciplines.find((d) => d.key === k)).filter(Boolean);
-const cs = m.caseStudy === 'lumen' ? lumen : m.caseStudy === 'futurecast' ? futurecast : m.caseStudy === 'p300' ? p300 : null; // a full case study page
+const cs = m.caseStudy === 'lumen' ? lumen : m.caseStudy === 'futurecast' ? futurecast : m.caseStudy === 'p300' ? p300 : m.caseStudy === 'asw' ? asw : null; // a full case study page
 ---
 <Sub title={cs?.seo?.title || m.name} description={cs?.seo?.description || m.text} back={{ href: 'index.html#missions', label: 'All missions' }}>
   <section class="dos wrap">

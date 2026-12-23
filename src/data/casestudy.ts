@@ -5,12 +5,15 @@
 // ─────────────────────────────────────────────────────────────
 import { ver } from '../lib/ver';
 
-export type Pic = { src: string; w: number; h: number; alt: string; cap?: string; small?: string; narrow?: boolean; full?: boolean };
+export type Pic = { src: string; w: number; h: number; alt: string; cap?: string; small?: string; narrow?: boolean; full?: boolean; phone?: boolean };
 
 // pic('name', w, h, alt, caption, hasSmallPreview) for images in public/media/<folder>/
-export const picsIn = (folder: string) => (name: string, w: number, h: number, alt: string, cap?: string, small = false): Pic => ({
-  src: ver(`media/${folder}/${name}.webp`), w, h, alt, cap, small: small ? ver(`media/${folder}/${name}-s.webp`) : undefined,
-});
+// A name with its own extension (photo.jpg) is used as it is; it is its own preview.
+export const picsIn = (folder: string) => (name: string, w: number, h: number, alt: string, cap?: string, small = false): Pic => {
+  const own = /\.\w+$/.test(name);
+  const src = ver(`media/${folder}/${own ? name : `${name}.webp`}`);
+  return { src, w, h, alt, cap, small: own ? src : small ? ver(`media/${folder}/${name}-s.webp`) : undefined };
+};
 
 export type CaseRow = {
   h: string;
@@ -23,10 +26,13 @@ export type CaseRow = {
   link?: { label: string; href: string };
   figs?: Pic[];
   // the section goes on: more text, then more pictures, in turns
-  more?: { text?: string[]; list?: { b?: string; t: string }[]; listKind?: 'ul' | 'ol' | 'p'; figs?: Pic[] }[];
+  more?: { text?: string[]; list?: { b?: string; t: string }[]; listKind?: 'ul' | 'ol' | 'p'; figs?: Pic[]; compare?: Compare[] }[];
+  compare?: Compare[];
 };
 
-export type Screen = Pic & { tag: string; long?: boolean; sub?: string };
+export type Screen = Pic & { tag: string; long?: boolean; sub?: string; sw?: number; sh?: number };
+// a before / after pair you drag to compare
+export type Compare = { before: Pic; after: Pic; cap: string; labels: [string, string] };
 
 export type CaseStudy = {
   label: string;
