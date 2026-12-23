@@ -1,31 +1,21 @@
 // ─────────────────────────────────────────────────────────────
-//  Album viewer: click an album (its stack of prints) to open it.
+//  Album viewer: click an album to open it.
 //  Arrows, the thumbnail row, the keyboard (← → Esc) and a swipe move through the photos.
-//  The first photo is the album's cover as shown on the page, so a cover replaced in /#admin shows here too.
+//  Photos are shown whole (not cropped). The next and previous photos are loaded in advance.
 // ─────────────────────────────────────────────────────────────
 import { gsap } from 'gsap';
 
-type Photo = { scene: string; zoom?: number; x?: number; y?: number; flip?: boolean; tone?: 'mono' | 'warm' | 'cool'; cap?: string };
-type Album = { title: string; place: string; kind: string; photos: Photo[] };
-const TONE: Record<string, string> = {
-  mono: 'grayscale(1) contrast(1.12)',
-  warm: 'sepia(0.28) saturate(1.2) hue-rotate(-8deg)',
-  cool: 'saturate(0.82) hue-rotate(14deg) brightness(0.95)',
-};
+type Photo = { src: string; small: string; w: number; h: number; alt: string };
+type Album = { title: string; kind: string; place?: string; cover: number; pos: string; photos: Photo[] };
+const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 export function initAlbums() {
   const dataEl = document.getElementById('album-data');
   if (!dataEl) return;
-  const { albums, scenes } = JSON.parse(dataEl.textContent || '{}') as { albums: Album[]; scenes: Record<string, string> };
+  const { albums } = JSON.parse(dataEl.textContent || '{}') as { albums: Album[] };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // one photo as an SVG: the scene, re-framed (zoom, shift, mirror) and toned
-  const photoSvg = (p: Photo) => {
-    const z = p.zoom ?? 1, sx = p.flip ? -z : z;
-    const tf = `translate(200 250) scale(${sx} ${z}) translate(${-200 + (p.x ?? 0)} ${-250 + (p.y ?? 0)})`;
-    const style = p.tone ? ` style="filter:${TONE[p.tone]}"` : '';
-    return `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"${style}><g transform="${tf}">${scenes[p.scene] ?? ''}</g></svg>`;
-  };
+  const preload = (src: string) => { const i = new Image(); i.decoding = 'async'; i.src = src; };
+  const big = (p: Photo) => `<img src="${p.src}" width="${p.w}" height="${p.h}" alt="${esc(p.alt)}" decoding="async">`;
 
   let box: HTMLElement | null = null, album = 0, idx = 0, opener: HTMLElement | null = null;
 
@@ -33,9 +23,9 @@ export function initAlbums() {
     if (!box) return;
     const a = albums[album];
     const stage = box.querySelector<HTMLElement>('.avw__stage')!;
-    const coverFig = document.querySelector<HTMLElement>(`[data-album="${album}"] .album__cover`);
-    const adminImg = coverFig?.querySelector<HTMLImageElement>('img.adm-img');
-    stage.innerHTML = idx === 0 && adminImg ? `<img src="${adminImg.src}" alt="">` : photoSvg(a.photos[idx]);
+    stage.innerHTML = big(a.photos[idx]);
+    const n = a.photos.length;
+    preload(a.photos[(idx + 1) % n].src); preload(a.photos[(idx - 1 + n) % n].src);
     if (!reduce && dir) gsap.fromTo(stage.firstElementChild, { opacity: 0, x: dir * 40 }, { opacity: 1, x: 0, duration: 0.45, ease: 'expo.out' });
     box.querySelector('.avw__n')!.textContent = `${idx + 1} / ${a.photos.length}`;
     box.querySelectorAll<HTMLElement>('.avw__thumb').forEach((t, k) => {
@@ -70,14 +60,14 @@ export function initAlbums() {
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', `Album: ${a.title}`);
     box.innerHTML = `
       <div class="avw__top">
-        <div><p class="avw__t">${a.title}</p><p class="avw__m">${a.kind} · ${a.place}</p></div>
+        <div><p class="avw__t">${esc(a.title)}</p><p class="avw__m">${esc(a.kind)}${a.place ? ` · ${esc(a.place)}` : ''}</p></div>
         <p class="avw__n" aria-live="polite"></p>
         <button class="avw__x" aria-label="Close album">×</button>
       </div>
       <div class="avw__stage"></div>
       <button class="avw__nav avw__nav--p" aria-label="Previous photo">←</button>
       <button class="avw__nav avw__nav--n" aria-label="Next photo">→</button>
-      <div class="avw__thumbs">${a.photos.map((p, k) => `<button class="avw__thumb" aria-label="Photo ${k + 1}">${photoSvg(p)}</button>`).join('')}</div>`;
+      <div class="avw__thumbs">${a.photos.map((p, k) => `<button class="avw__thumb" aria-label="Photo ${k + 1}"><img src="${p.small}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`;
     box.addEventListener('click', (ev) => {
       const t = ev.target as HTMLElement;
       if (t.closest('.avw__nav--p')) return step(-1);
@@ -107,19 +97,23 @@ export function initAlbums() {
       const segs = [...fig.querySelectorAll<HTMLElement>('.album__seg i')];
       if (!a || !flip || a.photos.length < 2) return;
       let timer = 0, k = 0;
+      const order = a.photos.map((_, j) => (a.cover + j) % a.photos.length); // start from the cover
       const show = (n: number) => {
-        segs.forEach((s, j) => s.classList.toggle('is-on', j <= n));
-        if (n === 0) { flip.querySelectorAll('svg').forEach((s) => s.classList.remove('is-on')); return; }
+        segs.forEach((s, j) => s.classList.toggle('is-on', j <= Math.floor((n / a.photos.length) * segs.length)));
+        if (n === 0) { flip.querySelectorAll('img').forEach((s) => s.classList.remove('is-on')); return; }
         // two layers that take turns, so each new photo fades in over the last one
-        const old = flip.querySelector('svg.is-on');
-        flip.insertAdjacentHTML('beforeend', photoSvg(a.photos[n]));
-        const svg = flip.lastElementChild as SVGElement;
-        requestAnimationFrame(() => { svg.classList.add('is-on'); });
+        const old = flip.querySelector('img.is-on');
+        const p = a.photos[order[n]];
+        const img = new Image(); img.alt = ''; img.decoding = 'async'; img.src = p.small;
+        flip.appendChild(img);
+        const on = () => requestAnimationFrame(() => img.classList.add('is-on'));
+        img.complete ? on() : img.addEventListener('load', on, { once: true });
         if (old) setTimeout(() => old.remove(), 500);
         while (flip.children.length > 2) flip.firstElementChild!.remove();
       };
       fig.addEventListener('pointerenter', () => {
         clearInterval(timer); k = 0;
+        a.photos.slice(0, 6).forEach((p) => preload(p.small));
         timer = window.setInterval(() => { k = (k + 1) % a.photos.length; show(k); }, 850);
       });
       fig.addEventListener('pointerleave', () => { clearInterval(timer); k = 0; show(0); });

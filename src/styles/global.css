@@ -547,12 +547,12 @@ html[data-theme='day'] .chapter > span { text-shadow: none; }
 @keyframes albumblink { 50% { opacity: 0.3; } }
 .album__meta { color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .album__cover { position: relative; aspect-ratio: 4 / 5; border-radius: 6px; overflow: hidden; background: #0e1119; }
-.album__cover > svg, .album__cover > img, .album__flip > svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.album__cover > svg, .album__cover > img, .album__flip > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .album__cover > svg, .album__cover > img { transform: scale(1.02); transition: transform 1.4s var(--ease), filter 1.4s var(--ease); filter: saturate(0.92) contrast(1.02); }
 .album__cover::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), inset 0 0 50px rgba(0, 0, 0, 0.45); }
 .album__flip { position: absolute; inset: 0; }
-.album__flip > svg { opacity: 0; transition: opacity 0.45s var(--ease); }
-.album__flip > svg.is-on { opacity: 1; }
+.album__flip > img { opacity: 0; transition: opacity 0.45s var(--ease); }
+.album__flip > img.is-on { opacity: 1; }
 .album__seg { display: flex; gap: 3px; margin-top: 12px; }
 .album__seg i { flex: 1; height: 3px; border-radius: 2px; background: var(--line-strong); transition: background 0.35s, box-shadow 0.35s; }
 .album__seg i.is-on { background: var(--spice); box-shadow: 0 0 6px rgba(226, 121, 58, 0.7); }
@@ -577,14 +577,15 @@ html.avw-lock { overflow: hidden; }
 .avw__m { margin: 6px 0 0; font: 400 12.5px/1 var(--mono); color: #a89f90; }
 .avw__n { margin: 0 0 0 auto; font: 400 13px/1 var(--mono); color: #d9d2c4; font-variant-numeric: tabular-nums; }
 .avw__x { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(237, 229, 213, 0.3); background: rgba(5, 6, 10, 0.6); color: #ede5d5; font-size: 22px; line-height: 1; cursor: pointer; }
-.avw__stage { display: grid; place-items: center; min-height: 0; padding: 0 9vw; touch-action: pan-y; }
-.avw__stage > svg, .avw__stage > img { width: min(82vw, 72vh * 0.8, 100%); height: auto; max-height: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.9); }
+.avw__stage { position: relative; min-height: 0; margin: 0 9vw; touch-action: pan-y; }
+/* the whole photo, as large as fits (portrait or landscape) */
+.avw__stage > img { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 8px; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.9); background: #0e1119; }
 .avw__nav { position: fixed; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(237, 229, 213, 0.3); color: #ede5d5; font-size: 20px; cursor: pointer; background: rgba(5, 6, 10, 0.6); }
 .avw__nav--p { left: 3vw; } .avw__nav--n { right: 3vw; }
 .avw__nav:hover, .avw__x:hover { border-color: var(--spice); color: var(--spice); }
 .avw__thumbs { display: flex; gap: 8px; overflow-x: auto; padding: 16px 5vw 24px; justify-content: safe center; scrollbar-width: none; }
 .avw__thumb { flex: 0 0 50px; aspect-ratio: 4 / 5; padding: 0; border: 1px solid transparent; border-radius: 6px; overflow: hidden; background: #0e1119; opacity: 0.45; cursor: pointer; transition: opacity 0.3s, border-color 0.3s, box-shadow 0.3s; }
-.avw__thumb svg { display: block; width: 100%; height: 100%; }
+.avw__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .avw__thumb:hover { opacity: 0.8; }
 .avw__thumb.is-on { opacity: 1; border-color: var(--spice); box-shadow: 0 0 12px rgba(226, 121, 58, 0.55); }
-@media (max-width: 700px) { .avw__nav { top: auto; bottom: 96px; transform: none; width: 44px; height: 44px; } .avw__stage { padding: 0 5vw; } }
+@media (max-width: 700px) { .avw__nav { top: auto; bottom: 96px; transform: none; width: 44px; height: 44px; } .avw__stage { margin: 0 4vw; } }

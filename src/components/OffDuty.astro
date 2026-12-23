@@ -34,7 +34,7 @@ import { scenes } from '../lib/scenes';
           <button class="arrow" data-film-next aria-label="Next album" data-hover>→</button>
         </div>
       </div>
-      <p class="label sample">Sample albums — your own photos go here. Open one to look through it.</p>
+      <p class="label sample">Open an album to look through it.</p>
       <div class="film__strip" data-film tabindex="0" aria-label="Photo albums">
         {albums.map((a, i) => <AlbumCard album={a} i={i} cls="frame" />)}
       </div>

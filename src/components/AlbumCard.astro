@@ -2,13 +2,13 @@
 // One photo album as a small "mission dossier" console, like the Telemetry panel:
 // a status light and album code, the cover in a bracketed frame, one progress segment per photo.
 // On hover the cover flips through the album (scripts/albums.ts); a click opens the album viewer.
-import { scenes } from '../lib/scenes';
 import type { Album } from '../data/site';
 interface Props { album: Album; i: number; cls?: string }
 const { album, i, cls = '' } = Astro.props;
-const c = album.photos[0];
+const c = album.photos[album.cover] ?? album.photos[0];
 const code = `ALB-${String(i + 1).padStart(2, '0')}`;
 const n = album.photos.length;
+const segs = Math.min(n, 16); // one segment per photo, at most 16 so the bar stays readable
 ---
 <figure class={`album ${cls}`} data-album={i}>
   <button type="button" class="album__open" aria-label={`Open album: ${album.title}, ${n} photos`}></button>
@@ -16,10 +16,10 @@ const n = album.photos.length;
     <span class="album__cb album__cb--tl"></span><span class="album__cb album__cb--tr"></span><span class="album__cb album__cb--bl"></span><span class="album__cb album__cb--br"></span>
     <div class="album__bar"><span class="album__code"><i class="album__live"></i>{code}</span><span class="album__meta">{n} frames</span></div>
     <div class="album__cover" data-img={`album-${i}`} data-img-label={`Album cover: ${album.title}`}>
-      <svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" set:html={scenes[c.scene]} />
+      <img src={c.small} srcset={`${c.small} 720w, ${c.src} 2000w`} sizes="(max-width: 700px) 76vw, 340px" width={c.w} height={c.h} alt="" loading="lazy" decoding="async" style={`object-position:${album.pos}`} />
       <div class="album__flip" data-flip></div>
     </div>
-    <div class="album__seg">{album.photos.map((_, k) => <i class={k === 0 ? 'is-on' : ''}></i>)}</div>
+    <div class="album__seg">{Array.from({ length: segs }, (_, k) => <i class={k === 0 ? 'is-on' : ''}></i>)}</div>
   </div>
-  <figcaption><span class="album__t">{album.title}</span><span class="label">{album.kind} · {album.place}</span></figcaption>
+  <figcaption><span class="album__t">{album.title}</span><span class="label">{album.kind}{album.place ? ` · ${album.place}` : ''}</span></figcaption>
 </figure>

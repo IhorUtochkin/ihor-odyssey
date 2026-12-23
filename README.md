@@ -78,7 +78,8 @@ How it works: `src/scripts/admin.ts` (panel), `functions/api/content.ts` (read: 
 - **`story`** on a mission — the case study on its page (problem, role, approach, result, what I learned). Future Cast and Project 300 have DRAFTS: rewrite them in your own words.
 - **`media`** on a mission — screenshots: put files in `public/media/` and list them, e.g. `{ src: 'media/fc-dashboard.jpg', caption: 'Dashboard' }`. The first one is shown wide. Empty slots are hidden from visitors and can also be filled from `/#admin` → Images.
 - **`repo`** / **`link`** on a mission — "Source code" and "Visit" buttons.
-- **`photos`** — the photo strip on the home page and the gallery on the Photography page (same images; replace them in `/#admin` → Images).
+- **`albums`** — the photo albums (home page strip and the Photography page). Photos live in `public/photos/<album>/` as `<name>.jpg` (large, up to 2000 px) and `<name>-s.jpg` (small, 720 px), without GPS or camera data. Each album lists its photos in viewing order; the first one is the cover. Album covers can also be replaced in `/#admin` → Images.
+- **`crew.photo`** — the Crew ID card portrait, `public/photos/crew.jpg` (800 × 1000).
 - **CV** — `cv.html` is built automatically from this file. "Print / save PDF" makes a clean one-page PDF.
 
 ## Before going live: your domain

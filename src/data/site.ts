@@ -75,9 +75,9 @@ export const toolkit = [
 ];
 
 // Your photo for the crew card in "Origin / About me".
-// Put the file in /public (for example /public/ihor.jpg) and set photo: '/ihor.jpg'.
+// The file is public/photos/crew.jpg (800 × 1000, cut from one of the photos in the 'Me' album).
 export const crew = {
-  photo: '',
+  photo: 'photos/crew.jpg',
   callsign: 'UTOCHKIN-01',
   role: 'Software engineer',
   base: 'Sligo, Ireland',
@@ -383,32 +383,21 @@ export const weaknesses = [
   'White belt in Brazilian Jiu-Jitsu — still tapping. A lot.',
 ];
 
-// Photo albums. Sample albums for now, built from illustrated scenes: replace them with your own photos.
-// Each photo is a scene, optionally re-framed: zoom (1 = as is), x / y shift, flip (mirror), tone (mono, warm, cool).
-export type AlbumPhoto = { scene: string; zoom?: number; x?: number; y?: number; flip?: boolean; tone?: 'mono' | 'warm' | 'cool'; cap?: string };
-export type Album = { title: string; place: string; kind: string; photos: AlbumPhoto[] };
+// Photo albums: real photos in public/photos/<album>/. Each photo has a large file (<name>.jpg, up to 2000 px)
+// and a small one (<name>-s.jpg, up to 720 px) for covers and thumbnails. The files have no GPS or camera data.
+// Each album shows its photos in the order listed; the first photo is the cover. `pos` moves the cover's crop.
+// More photos of each session are in ~/Portfolio-V2/web-photos on Ihor's Mac.
+export type AlbumPhoto = { src: string; small: string; w: number; h: number; alt: string };
+export type Album = { slug: string; title: string; kind: string; place?: string; cover: number; pos: string; photos: AlbumPhoto[] };
+const album = (slug: string, title: string, kind: string, pos: string, files: [string, number, number][]): Album => ({
+  slug, title, kind, cover: 0, pos,
+  photos: files.map(([f, w, h], k) => ({ src: `photos/${slug}/${f}.jpg`, small: `photos/${slug}/${f}-s.jpg`, w, h, alt: `${title}, photo ${k + 1} of ${files.length}` })),
+});
 export const albums: Album[] = [
-  { title: 'Atlantic light', place: 'Sligo', kind: 'Landscape', photos: [
-    { scene: 'coast' }, { scene: 'coast', zoom: 1.35, x: -40, y: 20 }, { scene: 'bluehour' }, { scene: 'coast', flip: true },
-    { scene: 'bluehour', zoom: 1.25, y: 30, flip: true }, { scene: 'coast', tone: 'mono' }, { scene: 'coast', zoom: 1.6, x: 50, y: -10, tone: 'warm' },
-  ] },
-  { title: 'Table mountain', place: 'Benbulben', kind: 'Landscape', photos: [
-    { scene: 'mountain' }, { scene: 'mountain', flip: true, zoom: 1.2 }, { scene: 'mountain', zoom: 1.5, x: 30, y: 40 },
-    { scene: 'mountain', tone: 'cool' }, { scene: 'mountain', tone: 'mono', zoom: 1.15, flip: true }, { scene: 'bluehour', zoom: 1.1 },
-  ] },
-  { title: 'Portrait sessions', place: 'Studio', kind: 'Portraits', photos: [
-    { scene: 'portrait' }, { scene: 'portrait', tone: 'mono' }, { scene: 'portrait', flip: true }, { scene: 'portrait', zoom: 1.4, y: -40 },
-    { scene: 'portrait', tone: 'warm', zoom: 1.15 }, { scene: 'portrait', zoom: 1.25, flip: true, tone: 'mono' }, { scene: 'portrait', tone: 'cool' },
-  ] },
-  { title: 'Event night', place: 'Ireland', kind: 'Events', photos: [
-    { scene: 'event' }, { scene: 'event', flip: true }, { scene: 'event', zoom: 1.4, x: -30 }, { scene: 'event', tone: 'warm' },
-    { scene: 'portrait', zoom: 1.3, tone: 'warm' }, { scene: 'event', tone: 'mono', zoom: 1.2 }, { scene: 'event', zoom: 1.6, x: 60, y: 20 }, { scene: 'event', tone: 'cool', flip: true },
-  ] },
-  { title: 'Blue hour', place: 'Atlantic coast', kind: 'Night', photos: [
-    { scene: 'bluehour' }, { scene: 'bluehour', flip: true }, { scene: 'bluehour', zoom: 1.4, y: 40 }, { scene: 'coast', tone: 'cool' }, { scene: 'bluehour', tone: 'mono' },
-  ] },
-  { title: 'Grain & dust', place: 'Somewhere warm', kind: 'Travel', photos: [
-    { scene: 'dunes' }, { scene: 'dunes', flip: true }, { scene: 'dunes', zoom: 1.45, x: -30, y: 30 }, { scene: 'dunes', tone: 'warm' },
-    { scene: 'dunes', tone: 'mono', zoom: 1.2 }, { scene: 'mountain', tone: 'warm', zoom: 1.2 },
-  ] },
+  album('marta', 'Marta', 'Portrait session', '50% 35%', [['marta-05', 2000, 1333], ['marta-03', 2000, 1333], ['marta-06', 2000, 1333], ['marta-12', 2000, 1333], ['marta-09', 2000, 1333], ['marta-08', 2000, 1334], ['marta-04', 2000, 1333], ['marta-13', 2000, 1333], ['marta-01', 2000, 1333], ['marta-11', 2000, 1333]]),
+  album('patrick-liza', 'Patrick & Liza', 'Couple session', '50% 40%', [['patrick-liza-06', 2000, 1500], ['patrick-liza-07', 2000, 1500], ['patrick-liza-04', 1334, 2000], ['patrick-liza-08', 2000, 1500], ['patrick-liza-03', 2000, 1333], ['patrick-liza-09', 2000, 1334], ['patrick-liza-10', 2000, 1125], ['patrick-liza-01', 2000, 1334], ['patrick-liza-02', 2000, 1334], ['patrick-liza-05', 1500, 2000]]),
+  album('valerii-yuliia', 'Valerii & Yuliia', 'Couple session', '62% 45%', [['valerii-yuliia-08', 2000, 1333], ['valerii-yuliia-03', 2000, 1333], ['valerii-yuliia-01', 2000, 1333], ['valerii-yuliia-06', 2000, 1333], ['valerii-yuliia-07', 2000, 1333], ['valerii-yuliia-12', 2000, 1333], ['valerii-yuliia-10', 2000, 1333], ['valerii-yuliia-11', 2000, 1333], ['valerii-yuliia-15', 2000, 1333], ['valerii-yuliia-09', 2000, 1333]]),
+  album('volleyball', 'Volleyball Club', 'Sport', '50% 35%', [['volleyball-10', 1500, 2000], ['volleyball-02', 1500, 2000], ['volleyball-05', 1500, 2000], ['volleyball-15', 1500, 2000], ['volleyball-07', 1500, 2000], ['volleyball-11', 1334, 2000], ['volleyball-09', 2000, 1334], ['volleyball-14', 1500, 2000], ['volleyball-13', 1500, 2000], ['volleyball-06', 1500, 2000]]),
+  album('prague', 'Prague', 'Street & architecture', '50% 50%', [['prague-05', 1500, 2000], ['prague-06', 1500, 2000], ['prague-02', 1500, 2000], ['prague-04', 1500, 2000], ['prague-03', 1500, 2000], ['prague-07', 1500, 2000], ['prague-01', 1500, 2000]]),
+  album('me', 'Me', 'Portraits', '55% 30%', [['me-01', 2000, 1333], ['me-03', 2000, 1333], ['me-06', 2000, 1333], ['me-05', 1333, 2000], ['me-04', 1333, 2000], ['me-08', 2000, 1333], ['me-09', 2000, 1333], ['me-07', 1333, 2000], ['me-02', 2000, 1333], ['me-10', 1500, 2000]]),
 ];
