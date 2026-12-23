@@ -75,7 +75,7 @@ export const toolkit = [
 ];
 
 // Your photo for the crew card in "Origin / About me".
-// The file is public/photos/crew.jpg (800 × 1000, cut from one of the photos in the 'Me' album).
+// The file is public/photos/crew.jpg (1200 × 1500, quality 92, cut from the full-size original).
 export const crew = {
   photo: 'photos/crew.jpg',
   callsign: 'UTOCHKIN-01',
@@ -383,8 +383,9 @@ export const weaknesses = [
   'White belt in Brazilian Jiu-Jitsu — still tapping. A lot.',
 ];
 
-// Photo albums: real photos in public/photos/<album>/. Each photo has a large file (<name>.jpg, up to 2000 px)
-// and a small one (<name>-s.jpg, up to 720 px) for covers and thumbnails. The files have no GPS or camera data.
+// Photo albums: real photos in public/photos/<album>/. Each photo has a large file (<name>.jpg, up to 2560 px, quality 90)
+// and a small one (<name>-s.jpg, up to 1080 px, quality 88) for covers and thumbnails. Full colour detail and the
+// original colour profile are kept; GPS and camera data are removed.
 // Each album shows its photos in the order listed; the first photo is the cover. `pos` moves the cover's crop.
 // More photos of each session are in ~/Portfolio-V2/web-photos on Ihor's Mac.
 export type AlbumPhoto = { src: string; small: string; w: number; h: number; alt: string };
@@ -394,10 +395,9 @@ const album = (slug: string, title: string, kind: string, pos: string, files: [s
   photos: files.map(([f, w, h], k) => ({ src: `photos/${slug}/${f}.jpg`, small: `photos/${slug}/${f}-s.jpg`, w, h, alt: `${title}, photo ${k + 1} of ${files.length}` })),
 });
 export const albums: Album[] = [
-  album('marta', 'Marta', 'Portrait session', '50% 35%', [['marta-05', 2000, 1333], ['marta-03', 2000, 1333], ['marta-06', 2000, 1333], ['marta-12', 2000, 1333], ['marta-09', 2000, 1333], ['marta-08', 2000, 1334], ['marta-04', 2000, 1333], ['marta-13', 2000, 1333], ['marta-01', 2000, 1333], ['marta-11', 2000, 1333]]),
-  album('patrick-liza', 'Patrick & Liza', 'Couple session', '50% 40%', [['patrick-liza-06', 2000, 1500], ['patrick-liza-07', 2000, 1500], ['patrick-liza-04', 1334, 2000], ['patrick-liza-08', 2000, 1500], ['patrick-liza-03', 2000, 1333], ['patrick-liza-09', 2000, 1334], ['patrick-liza-10', 2000, 1125], ['patrick-liza-01', 2000, 1334], ['patrick-liza-02', 2000, 1334], ['patrick-liza-05', 1500, 2000]]),
-  album('valerii-yuliia', 'Valerii & Yuliia', 'Couple session', '62% 45%', [['valerii-yuliia-08', 2000, 1333], ['valerii-yuliia-03', 2000, 1333], ['valerii-yuliia-01', 2000, 1333], ['valerii-yuliia-06', 2000, 1333], ['valerii-yuliia-07', 2000, 1333], ['valerii-yuliia-12', 2000, 1333], ['valerii-yuliia-10', 2000, 1333], ['valerii-yuliia-11', 2000, 1333], ['valerii-yuliia-15', 2000, 1333], ['valerii-yuliia-09', 2000, 1333]]),
-  album('volleyball', 'Volleyball Club', 'Sport', '50% 35%', [['volleyball-10', 1500, 2000], ['volleyball-02', 1500, 2000], ['volleyball-05', 1500, 2000], ['volleyball-15', 1500, 2000], ['volleyball-07', 1500, 2000], ['volleyball-11', 1334, 2000], ['volleyball-09', 2000, 1334], ['volleyball-14', 1500, 2000], ['volleyball-13', 1500, 2000], ['volleyball-06', 1500, 2000]]),
-  album('prague', 'Prague', 'Street & architecture', '50% 50%', [['prague-05', 1500, 2000], ['prague-06', 1500, 2000], ['prague-02', 1500, 2000], ['prague-04', 1500, 2000], ['prague-03', 1500, 2000], ['prague-07', 1500, 2000], ['prague-01', 1500, 2000]]),
-  album('me', 'Me', 'Portraits', '55% 30%', [['me-01', 2000, 1333], ['me-03', 2000, 1333], ['me-06', 2000, 1333], ['me-05', 1333, 2000], ['me-04', 1333, 2000], ['me-08', 2000, 1333], ['me-09', 2000, 1333], ['me-07', 1333, 2000], ['me-02', 2000, 1333], ['me-10', 1500, 2000]]),
+  album('marta', 'Marta', 'Portrait session', '50% 35%', [['marta-06', 2560, 1707], ['marta-05', 2560, 1707], ['marta-03', 2560, 1707], ['marta-12', 2560, 1707], ['marta-09', 2560, 1707], ['marta-08', 2560, 1707], ['marta-04', 2560, 1707], ['marta-13', 2560, 1707], ['marta-01', 2560, 1707], ['marta-11', 2560, 1707]]),
+  album('patrick-liza', 'Patrick & Liza', 'Couple session', '50% 40%', [['patrick-liza-06', 2560, 1920], ['patrick-liza-07', 2560, 1920], ['patrick-liza-04', 1707, 2560], ['patrick-liza-08', 2560, 1920], ['patrick-liza-03', 2560, 1707], ['patrick-liza-09', 2560, 1707], ['patrick-liza-10', 2560, 1440], ['patrick-liza-01', 2560, 1707], ['patrick-liza-02', 2560, 1707], ['patrick-liza-05', 1920, 2560]]),
+  album('valerii-yuliia', 'Valerii & Yuliia', 'Couple session', '62% 45%', [['valerii-yuliia-08', 2560, 1707], ['valerii-yuliia-03', 2560, 1707], ['valerii-yuliia-01', 2560, 1707], ['valerii-yuliia-05', 2560, 1707], ['valerii-yuliia-07', 2560, 1707], ['valerii-yuliia-06', 2560, 1707], ['valerii-yuliia-13', 2560, 1707], ['valerii-yuliia-15', 2560, 1707], ['valerii-yuliia-11', 2560, 1707], ['valerii-yuliia-09', 2560, 1707]]),
+  album('volleyball', 'Volleyball Club', 'Sport', '50% 40%', [['volleyball-11', 1707, 2560], ['volleyball-10', 1920, 2560], ['volleyball-02', 1920, 2560], ['volleyball-05', 1920, 2560], ['volleyball-15', 1920, 2560], ['volleyball-07', 1920, 2560], ['volleyball-09', 2560, 1707], ['volleyball-14', 1920, 2560], ['volleyball-13', 1920, 2560], ['volleyball-06', 1920, 2560]]),
+  album('prague', 'Prague', 'Street & architecture', '50% 50%', [['prague-05', 1920, 2560], ['prague-06', 1920, 2560], ['prague-02', 1920, 2560], ['prague-04', 1920, 2560], ['prague-03', 1920, 2560], ['prague-07', 1920, 2560], ['prague-01', 1920, 2560]]),
 ];

@@ -16,7 +16,7 @@ const segs = Math.min(n, 16); // one segment per photo, at most 16 so the bar st
     <span class="album__cb album__cb--tl"></span><span class="album__cb album__cb--tr"></span><span class="album__cb album__cb--bl"></span><span class="album__cb album__cb--br"></span>
     <div class="album__bar"><span class="album__code"><i class="album__live"></i>{code}</span><span class="album__meta">{n} frames</span></div>
     <div class="album__cover" data-img={`album-${i}`} data-img-label={`Album cover: ${album.title}`}>
-      <img src={c.small} srcset={`${c.small} 720w, ${c.src} 2000w`} sizes="(max-width: 700px) 76vw, 340px" width={c.w} height={c.h} alt="" loading="lazy" decoding="async" style={`object-position:${album.pos}`} />
+      <img src={c.small} srcset={`${c.small} 1080w, ${c.src} 2560w`} sizes="(max-width: 700px) 76vw, 340px" width={c.w} height={c.h} alt="" loading="lazy" decoding="async" style={`object-position:${album.pos}`} />
       <div class="album__flip" data-flip></div>
     </div>
     <div class="album__seg">{Array.from({ length: segs }, (_, k) => <i class={k === 0 ? 'is-on' : ''}></i>)}</div>
