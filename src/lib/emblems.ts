@@ -726,7 +726,7 @@ function asw(id: string, code: string, year: string) {
 // a white line joins the two at the closest moment.
 function aegis(id: string, year: string) {
   year = (year.match(/\d{4}/) || [year])[0];
-  const CX = 60, CY = 60, ER = 18.5; // Earth
+  const CX = 60, CY = 60, ER = 18.5, EK = 1.16, EV = ER * EK; // Earth: drawn at ER, shown EK times larger
   const T = 16, N = 96; // one lap (s), samples per lap
   type V = [number, number, number];
   // a circle of radius r: tilt about the screen x axis by i, then turn in the screen plane by f (degrees)
@@ -739,12 +739,12 @@ function aegis(id: string, year: string) {
     };
   };
   const A = orbit(74, -14), B = orbit(-50, -60);
-  const RA = 31, RB = 39;
+  const RA = 35.5, RB = 37;
   // where the two paths cross in front (closest pair of angles, on the near side)
   let best = { d: 1e9, a: 0, b: 0 };
   for (let a = 0; a < 360; a += 1) for (let b = 0; b < 360; b += 1) {
     const p = A((a * Math.PI) / 180, RA), q = B((b * Math.PI) / 180, RB);
-    if (p[2] < 4 || q[2] < 4 || Math.hypot(p[0], p[1]) < ER + 8 || Math.hypot(q[0], q[1]) < ER + 8) continue;
+    if (p[2] < 4 || q[2] < 4 || Math.hypot(p[0], p[1]) < EV + 8 || Math.hypot(q[0], q[1]) < EV + 8) continue;
     const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
     if (d < best.d) best = { d, a, b };
   }
@@ -752,10 +752,13 @@ function aegis(id: string, year: string) {
   const tb = 0.4; // the burn
   const w = (2 * Math.PI); // one lap
   const thA = (u: number) => (best.a * Math.PI) / 180 + w * (u - tc);
-  const thB = (u: number) => (best.b * Math.PI) / 180 + w * (u - tc) * 0.97;
+  const thB = (u: number) => (best.b * Math.PI) / 180 + w * (u - tc);
   const smooth = (e: number) => e <= 0 ? 0 : e >= 1 ? 1 : e * e * (3 - 2 * e);
   // after the burn the satellite climbs a little, then settles back on the far side so the loop is seamless
-  const lift = (u: number) => 8.5 * smooth((u - tb) / 0.06) * (1 - smooth((u - 0.8) / 0.18));
+  const tr = 0.27; // the return burn, on the near side, before the next lap's burn
+  const since = (u: number) => (((u - tb) % 1) + 1) % 1; // share of the lap since the burn
+  const RET = (((tr - tb) % 1) + 1) % 1;
+  const lift = (u: number) => { const v = since(u); return 12 * smooth(v / 0.06) * (1 - smooth((v - RET) / 0.07)); };
   const us = Array.from({ length: N + 1 }, (_, k) => k / N);
   const fx = (n: number) => n.toFixed(2);
   const scr = (p: V) => [CX + p[0], CY + p[1]] as const;
@@ -763,9 +766,10 @@ function aegis(id: string, year: string) {
   const ghost = us.map((u) => A(thA(u), RA));
   const frag = us.map((u) => B(thB(u), RB));
   const kt = us.map((u) => u.toFixed(4)).join(';');
-  const motion = (ps: V[]) => `<animateMotion calcMode="linear" values="${ps.map((p) => { const [x, y] = scr(p); return `${fx(x)},${fx(y)}`; }).join(';')}" keyTimes="${kt}" dur="${T}s" repeatCount="indefinite"/>`;
+  const at = (b: number) => (b ? ` begin="-${b.toFixed(3)}s"` : '');
+  const motion = (ps: V[], b = 0) => `<animateMotion${at(b)} calcMode="linear" values="${ps.map((p) => { const [x, y] = scr(p); return `${fx(x)},${fx(y)}`; }).join(';')}" keyTimes="${kt}" dur="${T}s" repeatCount="indefinite"/>`;
   // depth: the front copy shows while an object is towards us, the back copy (under Earth) the rest of the time
-  const vis = (ps: V[], front: boolean) => `<animate attributeName="opacity" calcMode="discrete" values="${ps.map((p) => ((p[2] >= 0) === front ? 1 : 0)).join(';')}" keyTimes="${kt}" dur="${T}s" repeatCount="indefinite"/>`;
+  const vis = (ps: V[], front: boolean, b = 0) => `<animate${at(b)} attributeName="opacity" calcMode="discrete" values="${ps.map((p) => ((p[2] >= 0) === front ? 1 : 0)).join(';')}" keyTimes="${kt}" dur="${T}s" repeatCount="indefinite"/>`;
   const size = (ps: V[]) => `<animateTransform attributeName="transform" type="scale" values="${ps.map((p) => fx(1 + p[2] / 90)).join(';')}" keyTimes="${kt}" dur="${T}s" repeatCount="indefinite"/>`;
   // a path line, split into its far and near halves
   const track = (f: (th: number) => V, front: boolean) => {
@@ -778,6 +782,42 @@ function aegis(id: string, year: string) {
     return d;
   };
   const trA = (th: number) => A(th, RA), trB = (th: number) => B(th, RB);
+  const near = (z: number, R: number) => Math.max(0, Math.min(1, (z / R + 1) / 2)); // 0 = far side, 1 = nearest point
+  const SEG = 180;
+  // a solid path: short pieces, each as bright as its depth; the bloom fades in smoothly towards us
+  const lineTrack = (f: (th: number) => V, R: number, c: string, w: number, front: boolean) => {
+    // pieces of 6 steps each: long enough to look like one smooth line, short enough to fade with depth
+    let core = '', bloom = '';
+    const CH = 6;
+    for (let k = 0; k < SEG; k += CH) {
+      const pts: V[] = [];
+      for (let j = 0; j <= CH; j++) pts.push(f(((k + j) / SEG) * 2 * Math.PI));
+      const z = pts[CH >> 1][2];
+      if ((z >= 0) !== front) continue;
+      const d = near(z, R), seg = pts.map((p, j) => { const [x, y] = scr(p); return `${j ? 'L' : 'M'}${fx(x)} ${fx(y)}`; }).join('');
+      core += `<path d="${seg}" stroke-opacity="${fx(0.28 + 0.72 * d ** 1.3)}"/>`;
+      if (front) bloom += `<path d="${seg}" stroke-opacity="${fx(0.5 * smooth((d - 0.5) * 2))}"/>`;
+    }
+    return (bloom ? `<g fill="none" stroke="${c}" stroke-width="${fx(w * 3.4)}" stroke-linejoin="round" filter="url(#nb-${id})">${bloom}</g>` : '') +
+      `<g fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round">${core}</g>`;
+  };
+  // a dotted path (the fragment): evenly spaced round beads, larger and brighter towards us
+  const dotTrack = (f: (th: number) => V, R: number, c: string, n: number, front: boolean) => {
+    let core = '', bloom = '';
+    for (let k = 0; k < n; k++) {
+      const p = f((k / n) * 2 * Math.PI);
+      if ((p[2] >= 0) !== front) continue;
+      const d = near(p[2], R), [x, y] = scr(p);
+      core += `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(0.38 + 0.3 * d)}" opacity="${fx(0.3 + 0.7 * d ** 1.3)}"/>`;
+      if (front) bloom += `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(1.1 + 0.5 * d)}" opacity="${fx(0.45 * smooth((d - 0.5) * 2))}"/>`;
+    }
+    return (bloom ? `<g fill="${c}" filter="url(#nb-${id})">${bloom}</g>` : '') + `<g fill="${c}">${core}</g>`;
+  };
+  // a glowing tail: small dots that follow the object a moment later, fading out (they hide behind Earth too)
+  const trail = (ps: V[], c: string, n: number, gap: number, r0: number, front: boolean) => Array.from({ length: n }, (_, k) => {
+    const b = (k + 1) * gap, o = (1 - (k + 1) / (n + 1)) * 0.85;
+    return `<g>${motion(ps, b)}${vis(ps, front, b)}<circle r="${fx(r0 * (1 - k / (n * 1.8)))}" fill="${c}" opacity="${fx(o)}"/></g>`;
+  }).join('');
   // one moment of the lap, as a soft flash: on, peak, off (shares of the lap)
   const flash = (attr: string, lo: string, hi: string, a: number, b: number, c: number) =>
     `<animate attributeName="${attr}" values="${lo};${lo};${hi};${lo};${lo}" keyTimes="0;${a};${b};${c};1" dur="${T}s" repeatCount="indefinite"/>`;
@@ -799,8 +839,41 @@ function aegis(id: string, year: string) {
       <circle r="2" fill="none" stroke="#bfe8ff" stroke-width=".6"><animate attributeName="r" values="2;2;9;9" keyTimes="0;${tb};${tb + 0.05};1" dur="${T}s" repeatCount="indefinite"/></circle>
     </g>`;
   const sA = sat.map(scr), sF = frag.map(scr);
-  const flown = sat.map((p, k) => ({ p, k })).filter(({ p, k }) => k >= Math.round(tb * N) && k <= Math.round((tc + 0.04) * N) && p[2] >= 0)
-    .map(({ p }, j) => { const [x, y] = scr(p); return `${j ? 'L' : 'M'}${fx(x)} ${fx(y)}`; }).join('');
+  // a piece of the flown path, from v0 to v1 (shares of the lap after the burn), split into its near or far part
+  const flownPath = (v0: number, v1: number, front: boolean) => {
+    let d = '', pen = false;
+    for (let v = v0; v <= v1; v += 0.003) {
+      const u = (tb + v) % 1, p = A(thA(u), RA + lift(u)), on = (p[2] >= 0) === front && lift(u) > 0.25;
+      const [x, y] = scr(p);
+      if (on) { d += `${pen ? 'L' : 'M'}${fx(x)} ${fx(y)}`; pen = true; } else pen = false;
+    }
+    return d;
+  };
+  // fade a piece in from a to b, hold, fade out from c to e (shares of the lap; may wrap past the loop point)
+  const window4 = (a: number, b: number, c: number, e: number) => {
+    const ks = [a, b, c, e].map((x) => ((x % 1) + 1) % 1), vs = [0, 0.9, 0.9, 0];
+    const pts = ks.map((k, i) => [k, vs[i]] as const).sort((p, q) => p[0] - q[0]);
+    const at0 = (() => { // the value at the loop point, by going round from the last key
+      const last = pts[pts.length - 1], first = pts[0], span = 1 - last[0] + first[0];
+      return span > 0 ? last[1] + (first[1] - last[1]) * ((1 - last[0]) / span) : first[1];
+    })();
+    const all = [[0, at0], ...pts, [1, at0]] as const;
+    return `<animate attributeName="opacity" values="${all.map((p) => fx(p[1])).join(';')}" keyTimes="${all.map((p) => p[0].toFixed(4)).join(';')}" dur="${T}s" repeatCount="indefinite"/>`;
+  };
+  const piece = (v0: number, v1: number, front: boolean, vis4: string) => `<g opacity="0">${vis4}
+    <path d="${flownPath(v0, v1, front)}" fill="none" stroke="#8fd3ff" stroke-width="2" stroke-opacity="${front ? 0.28 : 0.12}" filter="url(#nb-${id})"/>
+    <path d="${flownPath(v0, v1, front)}" fill="none" stroke="#dff2ff" stroke-width=".5" stroke-opacity="${front ? 0.8 : 0.4}" stroke-linecap="round"/>
+  </g>`;
+  // 1: from the burn past the close call; 2: the last stretch, dropping back onto the old orbit
+  const flownLine = (front: boolean) =>
+    piece(0.004, tc - tb + 0.05, front, window4(tb + 0.01, tb + 0.05, tc + 0.08, tc + 0.14)) +
+    piece(RET - 0.12, RET + 0.07, front, window4(tr - 0.12, tr - 0.08, tr + 0.07, tr + 0.11));
+  // the return burn: a smaller flash where the satellite drops back onto its old orbit
+  const back = `<g opacity="0">${flash('opacity', '0', '.9', tr - 0.004, tr + 0.01, tr + 0.045)}
+      <circle r="4.5" fill="#bfe8ff" opacity=".6" filter="url(#nb-${id})"/>
+      <circle r=".9" fill="#ffffff"/>
+      <circle r="2" fill="none" stroke="#bfe8ff" stroke-width=".5"><animate attributeName="r" values="2;2;7;7" keyTimes="0;${tr};${fx(tr + 0.045)};1" dur="${T}s" repeatCount="indefinite"/></circle>
+    </g>`;
   const kc = Math.round(tc * N);
   // the white line at the closest moment: it follows both ends while it is lit
   const lineVals = (j: 0 | 1, xy: 0 | 1) => us.map((_, k) => fx((j ? sF : sA)[k][xy])).join(';');
@@ -819,7 +892,6 @@ function aegis(id: string, year: string) {
     <radialGradient id="bg-${id}" cx="50%" cy="42%" r="62%"><stop offset="0" stop-color="#193957"/><stop offset=".55" stop-color="#0c1a2e"/><stop offset="1" stop-color="#05070c"/></radialGradient>
     <radialGradient id="oc-${id}" cx="30%" cy="24%" r="85%"><stop offset="0" stop-color="#87dfff"/><stop offset=".26" stop-color="#2b6ea4"/><stop offset=".66" stop-color="#132340"/><stop offset="1" stop-color="#070d18"/></radialGradient>
     <linearGradient id="nt-${id}" x1="0" y1="0" x2="1" y2="1"><stop offset=".42" stop-color="#03060d" stop-opacity="0"/><stop offset=".78" stop-color="#03060d" stop-opacity=".72"/></linearGradient>
-    <radialGradient id="at-${id}"><stop offset=".74" stop-color="#7cc8ff" stop-opacity="0"/><stop offset=".86" stop-color="#7cc8ff" stop-opacity=".5"/><stop offset="1" stop-color="#7cc8ff" stop-opacity="0"/></radialGradient>
     <filter id="nb-${id}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.4"/></filter>
     <filter id="sb-${id}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3.4"/></filter>
     <clipPath id="ec-${id}"><circle cx="${CX}" cy="${CY}" r="${ER}"/></clipPath>
@@ -833,13 +905,16 @@ function aegis(id: string, year: string) {
   <circle cx="60" cy="60" r="56.5" fill="none" stroke="#867966" stroke-opacity=".8"/>
 
   <!-- far halves of both paths, and the objects while they are behind -->
-  <path d="${track(trA, false)}" fill="none" stroke="#7cc8ff" stroke-width=".7" stroke-opacity=".4" stroke-linecap="round"/>
-  <path d="${track(trB, false)}" fill="none" stroke="#ffb347" stroke-width=".6" stroke-opacity=".35" stroke-dasharray="1.6 1.6"/>
-  <g>${motion(frag)}${vis(frag, false)}<g>${size(frag)}<g transform="scale(.8)">${shard}</g></g></g>
-  <g>${motion(sat)}${vis(sat, false)}<g>${size(sat)}<g transform="scale(.66)">${satBody(0.9)}</g></g></g>
+  ${lineTrack(trA, RA, '#8fd3ff', 0.85, false)}
+  ${dotTrack(trB, RB, '#ffb347', 64, false)}
+  ${flownLine(false)}
+  ${trail(frag, '#ffb347', 5, 0.08, 0.7, false)}${trail(sat, '#9fd6ff', 6, 0.06, 0.6, false)}
+  <g>${motion(frag)}${vis(frag, false)}<g>${size(frag)}<g transform="scale(1.05)">${shard}</g></g></g>
+  <g>${motion(sat)}${vis(sat, false)}<g>${size(sat)}<g transform="scale(.8)">${satBody(0.9)}</g></g></g>
 
   <!-- Earth: lit from the upper left, land and clouds drifting, city lights on the night side -->
-  <circle cx="${CX}" cy="${CY}" r="${ER + 7}" fill="url(#at-${id})"/>
+  <g transform="translate(${CX} ${CY}) scale(${EK}) translate(${-CX} ${-CY})">
+  <circle cx="${CX}" cy="${CY}" r="${ER + 0.9}" fill="none" stroke="#6fc0ff" stroke-width="2.6" stroke-opacity=".42" filter="url(#nb-${id})"/>
   <circle cx="${CX}" cy="${CY}" r="${ER}" fill="url(#oc-${id})"/>
   <g clip-path="url(#ec-${id})">
     <g><animateTransform attributeName="transform" type="translate" values="${CX - 40} ${CY};${CX + 40} ${CY}" dur="48s" repeatCount="indefinite"/>
@@ -851,20 +926,16 @@ function aegis(id: string, year: string) {
     <circle cx="${CX}" cy="${CY}" r="${ER}" fill="url(#nt-${id})"/>
     <circle cx="${CX - 7}" cy="${CY - 8}" r="7" fill="#d8f4ff" opacity=".18" filter="url(#sb-${id})"/>
   </g>
-  <path d="M${CX - 15.2} ${CY + 7} A${ER} ${ER} 0 0 1 ${CX + 4} ${CY - 18}" fill="none" stroke="#bfe8ff" stroke-width="1.6" stroke-opacity=".55" filter="url(#nb-${id})"/>
-  <path d="M${CX - 15.2} ${CY + 7} A${ER} ${ER} 0 0 1 ${CX + 4} ${CY - 18}" fill="none" stroke="#e6f7ff" stroke-width=".5" stroke-opacity=".8" stroke-linecap="round"/>
-  <circle cx="${CX}" cy="${CY}" r="${ER}" fill="none" stroke="#0a1426" stroke-width=".6"/>
+  <circle cx="${CX}" cy="${CY}" r="${ER + 0.25}" fill="none" stroke="#9fdcff" stroke-width=".4" stroke-opacity=".5"/>
+  </g>
 
   <!-- near halves of both paths -->
-  <path d="${track(trA, true)}" fill="none" stroke="#7cc8ff" stroke-width="2.2" stroke-opacity=".25" filter="url(#nb-${id})"/>
-  <path d="${track(trA, true)}" fill="none" stroke="#a9dcff" stroke-width=".8" stroke-opacity=".85" stroke-linecap="round"/>
-  <path d="${track(trB, true)}" fill="none" stroke="#ffb347" stroke-width=".75" stroke-opacity=".8" stroke-dasharray="1.6 1.6"/>
+  ${lineTrack(trA, RA, '#8fd3ff', 0.85, true)}
+  ${dotTrack(trB, RB, '#ffb347', 64, true)}
+  ${trail(frag, '#ffc46b', 5, 0.08, 0.8, true)}${trail(sat, '#bfe6ff', 6, 0.06, 0.7, true)}
 
-  <!-- the path the satellite flies after the burn -->
-  <g opacity="0">${flash('opacity', '0', '.9', tb + 0.02, tb + 0.08, tc + 0.1)}
-    <path d="${flown}" fill="none" stroke="#bfe8ff" stroke-width="1.8" stroke-opacity=".3" filter="url(#nb-${id})"/>
-    <path d="${flown}" fill="none" stroke="#dff2ff" stroke-width=".5" stroke-dasharray="1 1.2" stroke-linecap="round"/>
-  </g>
+  <!-- the path the satellite flies after the burn, until it returns to its old orbit -->
+  ${flownLine(true)}
   <!-- the ghost: where the satellite would have gone without the burn -->
   <g opacity="0">${flash('opacity', '0', '.55', tb + 0.01, tb + 0.06, tc + 0.05)}
     <g>${motion(ghost)}<circle r="2.4" fill="none" stroke="#cfe6ff" stroke-width=".5" stroke-dasharray=".8 .8"/></g>
@@ -888,14 +959,15 @@ function aegis(id: string, year: string) {
 
   <!-- the objects while they are in front -->
   <g>${motion(frag)}${vis(frag, true)}
-    <circle r="3.2" fill="#ff9d4d" opacity=".55" filter="url(#nb-${id})"/>
-    <g>${size(frag)}<g transform="scale(.9)">${shard}</g></g>
+    <circle r="2.8" fill="#ff9d4d" opacity=".65" filter="url(#nb-${id})"/>
+    <g>${size(frag)}<g transform="scale(1.2)">${shard}</g></g>
   </g>
   <g>${motion(sat)}${vis(sat, true)}
-    <circle r="4" fill="#bfe8ff" opacity=".3" filter="url(#nb-${id})"/>
-    <g>${size(sat)}<g transform="scale(.66)">${satBody()}</g></g>
+    <circle r="3" fill="#8fd3ff" opacity=".45" filter="url(#nb-${id})"/>
+    <g>${size(sat)}<g transform="scale(.76)">${satBody()}</g></g>
   </g>
   <g>${motion(sat)}${burn}</g>
+  <g>${motion(sat)}${back}</g>
 
   <text font-family="JetBrains Mono, monospace" font-size="6.4" letter-spacing="1.6" fill="currentColor" fill-opacity=".75"><textPath href="#tx-${id}" startOffset="50%" text-anchor="middle">AEGIS · ${year}</textPath></text>
 </g>`;
