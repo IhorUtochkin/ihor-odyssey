@@ -199,6 +199,7 @@ export const missions: {
       'Tested with two players so far. The goal is 3v3 and 5v5',
     ],
     world: 'desert',
+    emblem: 'p300',
     name: 'Project 300: a multiplayer arena game',
     kind: 'Team lead · 4 people',
     status: 'In flight',
