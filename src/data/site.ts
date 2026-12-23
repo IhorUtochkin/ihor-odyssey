@@ -197,7 +197,7 @@ export const missions: {
     kind: 'Team lead · 4 people',
     status: 'In flight',
     disc: ['games', 'software'],
-    year: '2026',
+    year: '2026–2027',
     text: 'A competitive multiplayer game in Unity. I lead the team and built server replication with Netcode for GameObjects, where server and client both simulate and the server verifies they agree.',
     stack: ['Unity', 'C#', 'Netcode for GameObjects'],
     // DRAFT — check every line and make it yours.

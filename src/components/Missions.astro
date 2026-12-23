@@ -38,6 +38,7 @@ const filters = [
               <span class={`status status--${m.status.replace(' ', '-').toLowerCase()}`}>{m.status}</span>
               <span class="label">{m.year}</span>
             </div>
+            <i class="card__rings" aria-hidden="true"></i>
           </div>
           <p class="label card__kind">{m.kind}</p>
           <h3 class="card__t">{m.name}</h3>
@@ -135,7 +136,6 @@ const filters = [
     min-height: 0; padding: 40px 26px 30px;
     background:
       radial-gradient(46% 52% at 50% 50%, color-mix(in srgb, var(--glow) 30%, transparent), transparent 72%),
-      repeating-radial-gradient(circle at 50% 50%, transparent 0 34px, color-mix(in srgb, var(--glow) 10%, transparent) 34px 35px),
       radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--glow) 10%, transparent), transparent 70%),
       linear-gradient(180deg, #0b0e18, rgba(11, 14, 24, 0.2));
   }
@@ -161,8 +161,24 @@ const filters = [
   :global(html[data-theme='day']) .card.card--emblem .card__top {
     background:
       radial-gradient(46% 52% at 50% 50%, color-mix(in srgb, var(--glow) 32%, transparent), transparent 72%),
-      repeating-radial-gradient(circle at 50% 50%, transparent 0 34px, color-mix(in srgb, var(--glow) 12%, transparent) 34px 35px),
       linear-gradient(180deg, #121624, #1d2232);
   }
   :global(html[data-theme='day']) .card.card--emblem .card__meta .label { color: #efe6d6; }
+
+  /* rings around the emblem: they ripple outwards from it, fading in and out, and the whole set breathes */
+  .card__rings { display: none; }
+  .card.card--emblem .card__rings {
+    display: block; position: absolute; inset: -20%; z-index: -1; pointer-events: none; font-style: normal;
+    background: repeating-radial-gradient(circle at 50% 50%,
+      transparent calc(var(--ring) - 36px) calc(var(--ring) - 2px),
+      color-mix(in srgb, var(--glow) 52%, transparent) calc(var(--ring) - 2px) var(--ring));
+    -webkit-mask: radial-gradient(circle at 50% 50%, transparent 21%, #000 30%, #000 40%, transparent 56%);
+            mask: radial-gradient(circle at 50% 50%, transparent 21%, #000 30%, #000 40%, transparent 56%);
+    animation: ripple 3.6s linear infinite, breathe 3.6s ease-in-out infinite;
+  }
+  .card.card--emblem:hover .card__rings { animation-duration: 2.2s, 2.2s; }
+  @property --ring { syntax: '<length>'; inherits: false; initial-value: 36px; }
+  @keyframes ripple { from { --ring: 36px; } to { --ring: 72px; } }
+  @keyframes breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .card.card--emblem .card__rings { animation: none; } }
 </style>
