@@ -1,6 +1,12 @@
 ---
 import Chapter from './Chapter.astro';
-import { manifesto, telemetry, toolkit, crew, person, now } from '../data/site';
+import { manifesto, telemetry, toolkit, crew, person, now, missions } from '../data/site';
+const pad = (n: number) => String(n).padStart(2, '0');
+const live = missions.filter((m) => m.status === 'Deployed');
+const flight = missions.filter((m) => m.status === 'In flight');
+const BARS = 28;
+const liveBars = live.length + flight.length ? Math.round((BARS * live.length) / (live.length + flight.length)) : 0;
+const href = (code: string) => `mission-${code.toLowerCase()}.html`;
 const words = manifesto.split(' ');
 
 const t0 = new Date(telemetry.degree.start).getTime();
@@ -67,11 +73,20 @@ const C = 2 * Math.PI * 42;
       </div>
 
       <div class="inst">
-        <div class="cell" data-reveal>
-          <p class="cell__k">{telemetry.production.label}</p>
-          <p class="cell__v">{telemetry.production.value}</p>
-          <div class="bars" aria-hidden="true">{Array.from({ length: 28 }, (_, i) => <i style={`--d:${(i * 0.13) % 2.4}s`}></i>)}</div>
-          <p class="cell__n">{telemetry.production.note}</p>
+        <div class="cell cell--fleet" data-reveal>
+          <p class="cell__k">{telemetry.fleet.label}</p>
+          <p class="cell__v">{pad(live.length)}<span class="slash">/</span>{pad(flight.length)}</p>
+          <div class="bars" aria-hidden="true">
+            {Array.from({ length: BARS }, (_, i) => <i class:list={{ wip: i >= liveBars, gap: i === liveBars && i > 0 }} style={`--d:${(i * 0.13) % 2.4}s`}></i>)}
+          </div>
+          <div class="fleet">
+            {[{ k: 'Deployed', cls: 'live', list: live }, { k: 'In flight', cls: 'wip', list: flight }].filter((g) => g.list.length).map((g) => (
+              <div class={`fleet__g fleet__g--${g.cls}`}>
+                <span class="fleet__k"><i></i>{g.k}</span>
+                <ul>{g.list.map((m) => <li><a class="pchip" href={href(m.code)}>{m.short ?? m.name}</a></li>)}</ul>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div class="cell" data-reveal>
@@ -201,6 +216,12 @@ const C = 2 * Math.PI * 42;
   @keyframes blink { 50% { opacity: 0.3; } }
 
   .inst { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 14px; margin-top: 24px; }
+  /* wide screens: the two cells with chips get more room, the gauge and the crew less */
+  @media (min-width: 640px) and (max-width: 1099px) { .inst { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) {
+    .inst { grid-template-columns: 1.3fr 1.3fr 0.85fr 0.85fr; }
+    .cell__k { min-height: 2.8em; } /* two lines for every label, so all the big numbers sit on one line */
+  }
   .cell { display: flex; flex-direction: column; gap: 12px; padding: 22px 20px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.015); min-height: 230px; }
   .cell__k { font: 400 12.5px/1.4 var(--mono); color: var(--dim); }
   .cell__v { font: 400 clamp(40px, 4vw, 54px)/1 var(--display); color: var(--ivory); }
@@ -213,6 +234,21 @@ const C = 2 * Math.PI * 42;
   .bars { display: flex; align-items: flex-end; gap: 3px; height: 30px; }
   .bars i { flex: 1; height: 100%; border-radius: 1px; background: #7bd88f; opacity: 0.75; transform-origin: bottom; animation: bar 2.4s ease-in-out var(--d) infinite; }
   @keyframes bar { 0%, 100% { transform: scaleY(0.55); } 50% { transform: scaleY(1); opacity: 0.95; } }
+  .bars i.wip { background: var(--spice); opacity: 0.7; box-shadow: 0 0 9px rgba(226, 121, 58, 0.75); animation-name: bar-wip; }
+  .bars i.gap { margin-left: 7px; }
+  @keyframes bar-wip { 0%, 100% { transform: scaleY(0.32); } 50% { transform: scaleY(0.7); opacity: 0.9; } }
+  .fleet { display: grid; gap: 12px; }
+  .fleet__g { display: grid; gap: 7px; }
+  .fleet__k { display: flex; align-items: center; gap: 7px; font: 400 11.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+  .fleet__k i { width: 6px; height: 6px; border-radius: 50%; background: #7bd88f; box-shadow: 0 0 8px #7bd88f; }
+  .fleet__g--wip .fleet__k i { background: var(--spice); box-shadow: 0 0 8px var(--spice); animation: blink 2.4s infinite; }
+  .fleet ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+  .pchip { display: inline-block; font: 400 12px/1 var(--mono); padding: 5px 8px; border-radius: 6px; color: var(--ivory); text-decoration: none; border: 1px solid rgba(123, 216, 143, 0.45); background: rgba(123, 216, 143, 0.07); transition: background-color 0.3s, border-color 0.3s; }
+  .fleet__g--wip .pchip { border-color: rgba(226, 121, 58, 0.5); background: rgba(226, 121, 58, 0.08); }
+  .pchip:hover, .pchip:focus-visible { background: rgba(123, 216, 143, 0.18); border-color: #7bd88f; }
+  .fleet__g--wip .pchip:hover, .fleet__g--wip .pchip:focus-visible { background: rgba(226, 121, 58, 0.2); border-color: var(--spice); }
+  :global(html[data-theme='day']) .pchip { border-color: rgba(40, 120, 60, 0.55); background: rgba(40, 120, 60, 0.08); }
+  :global(html[data-theme='day']) .fleet__k i { background: #2f8a46; box-shadow: none; }
   .chips { display: flex; flex-wrap: wrap; gap: 5px; }
   .chip { font: 400 12px/1 var(--mono); padding: 5px 7px; border-radius: 6px; border: 1px solid var(--line); color: var(--dim); }
   .chip--h { color: var(--ivory); border-color: rgba(226, 121, 58, 0.5); background: rgba(226, 121, 58, 0.08); }

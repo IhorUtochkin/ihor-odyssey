@@ -275,7 +275,7 @@ html.adm-editing [contenteditable="true"] { outline: 1px dashed rgba(226,121,58,
 html.adm-editing [contenteditable="true"]:focus { outline: 2px solid #e2793a; background: rgba(226,121,58,.08); }
 html.adm-editing .cursor { display: none !important; }
 /* in edit mode, full-card links step aside so the text under them can be clicked and edited */
-html.adm-editing :is(.card__open, [class$='__open']) { pointer-events: none; }
+html.adm-editing :is(.card__open, [class$='__open'], .pchip) { pointer-events: none; }
 html.adm-editing, html.adm-editing * { cursor: auto; }
 html.adm-open .toast { bottom: 96px; }
 

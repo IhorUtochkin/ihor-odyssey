@@ -52,7 +52,8 @@ export const manifesto =
 
 // Origin "flight console": four instruments. Degree progress is calculated live.
 export const telemetry = {
-  production: { value: '01', label: 'Production system, built solo', note: 'Future Cast · on Azure' },
+  // counted from `missions` below: every 'Deployed' and 'In flight' mission shows up here by itself
+  fleet: { label: 'Projects — deployed / in flight' },
   languages: { human: ['EN', 'UK', 'RU', 'BG'], code: ['C#', 'TS', 'JS', 'SQL', 'Kotlin', 'Python', 'C++', 'Java'] },
   degree: { start: '2024-09-01', end: '2028-05-31', label: 'BSc (Hons) progress', note: 'Graduating May 2028' },
   crew: { value: '04', label: 'Engineers on the team I lead', note: 'Project 300' },
@@ -136,6 +137,7 @@ export type MissionStatus = 'Deployed' | 'In flight' | 'Planned' | 'Concept' | '
 export const missions: {
   code: string;
   name: string;
+  short?: string; // a short name for small places (the Telemetry chips)
   kind: string;
   status: MissionStatus;
   disc: string[];
@@ -168,6 +170,7 @@ export const missions: {
     world: 'ocean',
     emblem: 'futurecast',
     name: 'Future Cast production system',
+    short: 'Future Cast',
     kind: 'Professional',
     status: 'Deployed',
     disc: ['software'],
@@ -224,6 +227,7 @@ export const missions: {
     world: 'desert',
     emblem: 'p300',
     name: 'Project 300: a multiplayer arena game',
+    short: 'Project 300',
     kind: 'Team lead · 4 people',
     status: 'In flight',
     disc: ['games', 'software'],
