@@ -75,8 +75,23 @@ export const aegis: Research = {
   ],
   links: [
     { label: 'Watch the experiment', href: '#watch', solid: true },
+    { label: 'See the live sky ↗', href: 'https://aegis.ihorutochkin.com' },
     { label: 'Explore the results', href: '#results' },
   ],
+  companion: {
+    kicker: 'Live companion · aegis.ihorutochkin.com',
+    title: 'The crowded sky',
+    text: 'AEGIS works with simulated orbits. This page shows the real ones: every tracked satellite and piece of debris, about 19,700 objects, where it is right now. Positions are worked out in your browser from public CelesTrak data, refreshed every day.',
+    points: [
+      'Real close calls predicted for this week, which you can watch pass by',
+      'AEGIS at work: one small push opening the gap, shown on a real pass',
+      'Tap any point, search by name, or ride along with the ISS',
+    ],
+    href: 'https://aegis.ihorutochkin.com',
+    label: 'Open the live sky ↗',
+    img: { src: ver('media/aegis/crowded-sky.webp'), small: ver('media/aegis/crowded-sky-1280.webp'), w: 2560, h: 1440,
+      alt: 'Earth seen from space at night, ringed by thousands of glowing points: gold active satellites and pink debris, with the Americas lit below.' },
+  },
   hero,
   film: {
     t: 'video' as const, id: 'watch', src: ver('media/aegis/aegis-v2.mp4'), poster: ver('media/aegis/aegis-v2-poster.webp'), captions: ver('media/aegis/aegis-v2.vtt'), w: 1600, h: 900,

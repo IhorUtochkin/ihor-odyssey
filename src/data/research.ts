@@ -45,6 +45,8 @@ export type Research = {
   links: { label: string; href: string; solid?: boolean }[];
   hero: Media;
   film?: Extract<Block, { t: 'video' }>; // when set, the page opens with this video instead of the hero picture
+  // a separate live page that goes with this research (opens in a new tab), shown as a card after the numbers
+  companion?: { kicker: string; title: string; text: string; points: string[]; href: string; label: string; img: Media };
   meta: string[]; // small chips under the hero
   stats: [string, string][];
   chapters: Chapter[];

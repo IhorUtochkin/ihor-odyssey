@@ -53,6 +53,24 @@ const dedent = (c: string) => {
     {rs.stats.map(([n, t]) => <div class="rs-stat"><dt>{n}</dt><dd>{t}</dd></div>)}
   </dl>
 
+  <!-- the live companion page, when there is one -->
+  {rs.companion && (
+    <a class="rs-live" href={rs.companion.href} target="_blank" rel="noopener" data-hover data-reveal>
+      <span class="rs-live__pic">
+        <img src={rs.companion.img.src} srcset={rs.companion.img.small ? `${rs.companion.img.small} 1280w, ${rs.companion.img.src} ${rs.companion.img.w}w` : undefined}
+          sizes="(min-width: 900px) 56vw, 100vw" width={rs.companion.img.w} height={rs.companion.img.h} alt={rs.companion.img.alt} loading="lazy" decoding="async" />
+        <span class="rs-live__tag label"><i aria-hidden="true"></i>Live</span>
+      </span>
+      <span class="rs-live__body">
+        <span class="label rs-live__k">{rs.companion.kicker}</span>
+        <span class="rs-live__t">{rs.companion.title}</span>
+        <span class="rs-live__p">{rs.companion.text}</span>
+        <span class="rs-live__list">{rs.companion.points.map((t) => <span>{t}</span>)}</span>
+        <span class="btn btn--solid rs-live__go">{rs.companion.label}</span>
+      </span>
+    </a>
+  )}
+
   <!-- the experiment -->
   <div class="dos__block">
     <p class="dos__h">The experiment, step by step</p>
@@ -344,6 +362,25 @@ const dedent = (c: string) => {
   .rs-meta { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .rs-meta li { padding: 7px 12px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--sand); }
 
+  /* the live companion: a wide card, picture and words, the whole card is the link */
+  .rs-live { display: grid; grid-template-columns: 1fr; margin: clamp(44px, 5vw, 70px) 0 0; border: 1px solid var(--line-strong); border-radius: 20px; overflow: hidden; color: inherit; text-decoration: none; background: linear-gradient(135deg, rgba(226, 121, 58, 0.1), rgba(226, 121, 58, 0) 55%), var(--deep); transition: border-color 0.4s, box-shadow 0.5s var(--ease); }
+  .rs-live:hover, .rs-live:focus-visible { border-color: var(--spice); box-shadow: 0 30px 80px -40px rgba(226, 121, 58, 0.55); outline: none; }
+  .rs-live__pic { position: relative; display: block; overflow: hidden; background: #030208; aspect-ratio: 16 / 9; }
+  .rs-live__pic img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); transition: transform 1.2s var(--ease); }
+  .rs-live:hover .rs-live__pic img { transform: scale(1.06); }
+  .rs-live__tag { position: absolute; top: 14px; left: 14px; display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border-radius: 999px; background: rgba(3, 2, 8, 0.72); border: 1px solid rgba(95, 240, 208, 0.4); color: #5ff0d0; }
+  .rs-live__tag i { width: 7px; height: 7px; border-radius: 50%; background: #5ff0d0; box-shadow: 0 0 10px #5ff0d0; animation: rsLive 2s ease-in-out infinite; }
+  @keyframes rsLive { 50% { opacity: 0.35; } }
+  .rs-live__body { display: grid; align-content: center; gap: 14px; padding: clamp(22px, 3vw, 40px); }
+  .rs-live__k { color: var(--spice); }
+  .rs-live__t { font: 400 clamp(24px, 2.6vw, 34px)/1.2 var(--display); color: var(--ivory); }
+  .rs-live__p { color: var(--dim); font-size: 15.5px; line-height: 1.65; max-width: 52ch; }
+  .rs-live__list { display: grid; gap: 8px; }
+  .rs-live__list span { position: relative; padding-left: 18px; color: var(--ivory); font-size: 14.5px; line-height: 1.5; }
+  .rs-live__list span::before { content: ''; position: absolute; left: 2px; top: 0.6em; width: 6px; height: 6px; border-radius: 50%; background: var(--spice); }
+  .rs-live__go { justify-self: start; margin-top: 6px; }
+  @media (min-width: 900px) { .rs-live { grid-template-columns: 1.25fr 1fr; } .rs-live__pic { aspect-ratio: auto; min-height: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .rs-live__pic img, .rs-live__tag i { transition: none; animation: none; } }
   .rs-lede { display: grid; gap: 18px; max-width: 64ch; margin: clamp(40px, 5vw, 64px) 0 0; }
   .rs-lede p { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.6; color: var(--ivory); }
   .rs-lede__first { font: 400 clamp(21px, 2.2vw, 28px)/1.45 var(--display) !important; color: var(--ivory); }

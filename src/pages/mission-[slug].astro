@@ -38,7 +38,9 @@ const rs = m.caseStudy === 'aegis' ? aegis : null; // a research page: the exper
         <p class="dos__lede">{rs?.question || cs?.intro || m.text}</p>
         {rs ? (
           <div class="dos__ctas">
-            {rs.links.map((l) => <a class={`btn${l.solid ? ' btn--solid' : ''}`} href={l.href} data-hover>{l.label}</a>)}
+            {rs.links.map((l) => /^https?:/.test(l.href)
+              ? <a class={`btn${l.solid ? ' btn--solid' : ''}`} href={l.href} target="_blank" rel="noopener" data-hover>{l.label}</a>
+              : <a class={`btn${l.solid ? ' btn--solid' : ''}`} href={l.href} data-hover>{l.label}</a>)}
           </div>
         ) : cs ? (cs.links.length > 0 &&
           <div class="dos__ctas">
